@@ -1,0 +1,58 @@
+{
+  "id": "tips_instruction_leak",
+  "desc": "复盘 tips 泄漏提示词指令 / 无出处改写 → 拒绝；有出处的规范化保留",
+  "endpoint": "/api/chats/t_r4_replay_1/report",
+  "seed_chat": {
+    "id": "t_r4_replay_1",
+    "scene": "cafe",
+    "startedAt": 1767000000000,
+    "endedAt": 1767000600000,
+    "turns": 2,
+    "messages": [
+      {
+        "role": "assistant",
+        "text": "Hi! What can I get for you today?",
+        "time": 1767000000000
+      },
+      {
+        "role": "user",
+        "text": "he want go to school and order a iced latte",
+        "time": 1767000100000
+      },
+      {
+        "role": "assistant",
+        "text": "Sure! Coming right up.",
+        "time": 1767000200000
+      },
+      {
+        "role": "user",
+        "text": "I want order a iced latte please",
+        "time": 1767000300000
+      }
+    ],
+    "fixes": [
+      {
+        "before": "he want",
+        "after": "he wants",
+        "why": "主语是三单，动词加 -s"
+      }
+    ],
+    "newWords": [
+      "latte",
+      "iced"
+    ],
+    "report": null
+  },
+  "request": {
+    "endpoint": "http://127.0.0.1:8080",
+    "model": "qwen2.5-3b"
+  },
+  "llm_reply": "{\"tips\": [\"She go\\u2192She goes\\u8bf7\\u4f7f\\u7528\\u539f\\u8bcd\", \"\\u8bf7\\u4f7f\\u7528\\u539f\\u8bcd\\u6b63\\u786e\\u4f5c\\u7b54\", \"iced latte\\u2192iced coffee\", \"he want\\u2192he wants\"]}",
+  "expect": {
+    "status": 200,
+    "tipsSource": "llm",
+    "tips_equals": [
+      "「he want」→「he wants」"
+    ]
+  }
+}

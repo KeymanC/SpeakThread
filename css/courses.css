@@ -1,0 +1,166 @@
+/* P0-4 课程详情右侧抽屉组件：从右侧滑入，遮罩/✕/Esc 关闭；窄屏（<900px）退化为全屏弹层 */
+.drawer-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40;
+}
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 720px; max-width: 92vw; /* 2026-12-29：400→720，课时列表+小测左右分栏 */
+  background: var(--panel); border-left: 1px solid var(--line);
+  transform: translateX(105%); transition: transform .25s ease;
+  z-index: 50; display: flex; flex-direction: column; box-shadow: var(--shadow);
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4); border-bottom: 1px solid var(--line); }
+.drawer-emoji { font-size: var(--fs-xl); }
+.drawer-title { font-weight: 700; font-size: var(--fs-md); }
+.drawer-meta { font-size: var(--fs-sm); color: var(--text-dim); }
+.drawer-close { margin-left: auto; }
+.drawer-body { flex: 1; overflow-y: auto; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+/* 2026-12-29：抽屉内左右分栏——左课时列表 / 右课后小测（小测右侧常驻可见） */
+.drawer-split { display: flex; gap: var(--sp-3); align-items: flex-start; flex: 1; }
+/* 2026-12-29（用户反馈）：课程内容列加宽——课时列表 6 : 小测面板 5，
+   目标/句型一行能放下更多字，不再被挤成竖排窄条 */
+.drawer-split-lessons { flex: 6 1 0; min-width: 0; }
+.drawer-split .quiz-panel { flex: 5 1 0; min-width: 0; margin-top: 0; }
+@media (max-width: 1080px) { .drawer-split { flex-direction: column; } } /* 窄屏退化为上下堆叠 */
+.drawer-foot { padding: var(--sp-4); border-top: 1px solid var(--line); background: var(--panel); } /* sticky：练习按钮永远在视线内 */
+.drawer-intro { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.6; }
+@media (max-width: 900px) { .drawer { width: 100vw; border-left: none; } }
+/* P0-4 课时完成态绿勾（口径与 progress.json 一致） */
+.lesson-check { color: var(--accent-2); font-weight: 700; margin-right: 2px; }
+/* P0-2/2.3 课程内搜索行 + 收藏 ⭐ 角标 */
+.course-search-row { margin-bottom: var(--sp-3); }
+.course-card { position: relative; }
+.fav-star {
+  position: absolute; top: 10px; right: 10px; background: none; border: none;
+  cursor: pointer; font-size: var(--fs-md); color: var(--text-dim); opacity: .4; transition: all .15s;
+}
+.fav-star:hover { opacity: 1; }
+.fav-star.on { opacity: 1; color: var(--warn); }
+.lesson-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+/* 2026-12-29（用户要求）：课时改折叠卡片——默认只一行标题，点 ⌄ 展开内容分区 */
+.lesson-item {
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 12px 14px; cursor: pointer;
+  transition: border-color .15s;
+}
+.lesson-item:hover { border-color: var(--accent); }
+.lesson-item.selected { border-color: var(--accent); background: rgba(108,140,255,.10); } /* FIX-06 §C：选中考时高亮 */
+.lesson-head { display: flex; align-items: center; gap: 10px; }
+.lesson-num { flex: 0 0 auto; white-space: nowrap; font-size: var(--fs-xs); color: var(--accent); font-weight: 700; min-width: 44px; }
+.lesson-meta { flex: 0 0 auto; margin-left: auto; white-space: nowrap; font-size: var(--fs-xs); color: var(--text-dim); }
+.lesson-main { flex: 1; min-width: 0; }
+.lesson-title { font-weight: 600; font-size: var(--fs-sm); }
+.lesson-expand {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 99px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text-dim);
+  cursor: pointer; font-size: var(--fs-sm); line-height: 1; transition: all .15s;
+}
+.lesson-expand:hover { border-color: var(--accent); color: var(--accent); }
+.lesson-item.expanded .lesson-expand { transform: rotate(180deg); color: var(--accent); border-color: var(--accent); }
+/* 展开内容：分区卡片（目标 / 句型 / 生词 / 对话） */
+.lesson-body { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.lesson-block { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
+.lesson-block-title { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); margin-bottom: 6px; letter-spacing: .5px; }
+.lesson-block-body { font-size: var(--fs-sm); color: var(--text); line-height: 1.55; }
+.lesson-empty { color: var(--text-dim); }
+/* 核心句型：每句一行 + 朗读/慢速/跟读三个小按钮 */
+.lesson-sent { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-top: 1px dashed var(--line); }
+.lesson-sent:first-child { border-top: none; padding-top: 2px; }
+.lesson-sent-text { flex: 1; min-width: 0; }
+/* 2026-12-30：句型中文翻译（灰字小行，跟在英文句子下方） */
+.lesson-sent-zh { display: block; margin-top: 2px; color: var(--text-dim); font-size: var(--fs-xs); }
+.lesson-sent-btns { flex: 0 0 auto; display: flex; gap: 4px; }
+.l-btn { padding: 4px 8px; font-size: var(--fs-xs); border-radius: 99px; }
+/* 跟读打分结果挂在句型分区底部 */
+.shadow-score:empty { display: none; }
+.shadow-score .score-panel { margin-top: 8px; }
+/* 生词 chips：点击朗读 */
+.lesson-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.lesson-word {
+  font-size: var(--fs-xs); padding: 5px 10px; border-radius: 99px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  cursor: pointer; transition: border-color .15s;
+}
+.lesson-word:hover { border-color: var(--accent); }
+.lesson-word-ico { opacity: .55; font-size: 10px; }
+/* 2026-12-30：生词中文释义（chip 内灰字） */
+.lesson-word-zh { color: var(--text-dim); font-size: 10px; }
+/* 情景对话：说话人 + 台词分行 */
+.lesson-script { display: flex; flex-direction: column; gap: 6px; }
+.lesson-script-line { display: flex; gap: 8px; font-size: var(--fs-sm); line-height: 1.55; }
+.lesson-script-who { flex: 0 0 auto; font-weight: 700; color: var(--accent); font-size: var(--fs-xs); white-space: nowrap; }
+.lesson-script-say { flex: 1; min-width: 0; color: var(--text); }
+/* 2026-12-30：对话行中文翻译（灰字小行，跟在英文台词下方） */
+.lesson-script-zh { display: block; margin-top: 1px; color: var(--text-dim); font-size: var(--fs-xs); }
+.lesson-note { font-size: var(--fs-xs); color: var(--text-dim); }
+
+/* K-03 课后小测（quiz 卡片） */
+.quiz-panel { margin-top: 12px; }
+.quiz-card {
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 14px 16px;
+}
+.quiz-title { font-size: var(--fs-sm); color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+.quiz-question { font-size: var(--fs-sm); font-weight: 600; margin-bottom: 10px; line-height: 1.5; }
+.quiz-options { display: flex; flex-direction: column; gap: var(--sp-2); }
+.quiz-opt {
+  text-align: left; font-size: var(--fs-sm); padding: 9px 12px; border-radius: var(--r-md);
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-opt:disabled { cursor: default; opacity: .85; }
+.quiz-opt.right { border-color: var(--accent-2); background: rgba(56,211,159,.12); }
+.quiz-opt.wrong { border-color: var(--warn, #ff6b6b); background: rgba(255,80,80,.10); }
+/* FE-17（pm-round3 M2）：小测面板底部「↻ 重做」——重置答题状态重新出题 */
+.quiz-foot { margin-top: var(--sp-2); }
+.quiz-redo { border-style: dashed; }
+.quiz-feedback { margin-top: 10px; font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.5; }
+/* 产品建议 1.4：题库化多题小测（题间分隔线） */
+.quiz-item { padding: 10px 0; border-top: 1px dashed var(--line); }
+.quiz-item:first-child { border-top: none; padding-top: 4px; }
+.quiz-count { font-size: var(--fs-xs); color: var(--text-dim); font-weight: 500; margin-left: 6px; }
+/* 2026-12-29：首页「今日三件事」已删除，任务卡样式一并移除（.task-no 保留——首访引导卡还在用） */
+.task-no {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--panel-2); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: var(--fs-sm); color: var(--accent);
+}
+
+/* 复习面板（必须用 block，因为 .page 默认 display:none，只有 .page.active 才显示） */
+.review-panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 22px; margin-bottom: 16px;
+  display: block;
+}
+.review-stage { display: flex; flex-direction: column; gap: var(--sp-2); align-items: center; }
+.review-word { font-size: var(--fs-xl); font-weight: 700; }
+.review-phonetic { font-size: var(--fs-sm); color: var(--text-dim); }
+.review-meaning { font-size: var(--fs-md); font-weight: 600; }
+.review-example { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.5; }
+.review-actions { display: flex; gap: 10px; margin-top: 10px; }
+.review-progress { display: flex; gap: 10px; }
+.chip.warn { color: var(--warn); border-color: rgba(255,180,84,.35); background: rgba(255,180,84,.08); }
+
+
+/* ---- FEAT-01（Lesson Debrief）：课时行「最近一次」徽章 + 成果卡 ---- */
+.lesson-recap {
+  display: inline-block; margin-top: 2px; padding: 3px 10px; border-radius: 99px;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text-dim);
+  font-size: var(--fs-xs); cursor: pointer; transition: all .15s;
+}
+.lesson-recap:hover { border-color: var(--accent); color: var(--accent); }
+.debrief-card { display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-sm); }
+.debrief-stats { color: var(--text-dim); font-size: var(--fs-xs); }
+.debrief-block-title { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); letter-spacing: .5px; }
+.debrief-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.debrief-target { flex: 1; min-width: 0; }
+.debrief-fix { font-weight: 600; }
+.debrief-match { font-size: var(--fs-xs); white-space: nowrap; }
+.debrief-match.good { color: var(--ok, var(--accent)); }
+.debrief-match.soft { color: var(--warn); }
+.debrief-sub { font-size: var(--fs-xs); color: var(--text-dim); }
+.debrief-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.debrief-chip { padding: 3px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); font-size: var(--fs-xs); }
+.debrief-actions { display: flex; gap: 8px; margin-top: 4px; }

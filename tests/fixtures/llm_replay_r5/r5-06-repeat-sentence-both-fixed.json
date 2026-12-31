@@ -1,0 +1,19 @@
+{
+  "id": "r5-06-repeat-sentence-both-fixed",
+  "note": "重复句两处都要改（finditer 每规则最多 2 处 + apply 全局替换）",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I want order a latte. I want order a latte.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": true, \"issues\": [], \"better\": \"\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "source": "rule",
+    "corrected_equals": "I want to order a latte. I want to order a latte.",
+    "llm_calls": 1
+  }
+}

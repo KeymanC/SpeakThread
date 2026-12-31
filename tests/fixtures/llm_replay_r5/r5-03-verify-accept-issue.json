@@ -1,0 +1,24 @@
+{
+  "id": "r5-03-verify-accept-issue",
+  "note": "同句，二段核验 ok:true → 采纳：source=llm、verified=true、confidence=medium",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "He is much more happer than his brother.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"more happer\", \"fix\": \"happier\", \"why\": \"happy 的比较级是 happier\"}], \"better\": \"\"}",
+    "{\"ok\": true, \"reason\": \"改对了\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "source": "llm",
+    "corrected_contains": [
+      "much happier"
+    ],
+    "verified": true,
+    "confidence": "medium",
+    "llm_calls": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "grammar_want_order_coffee",
+  "desc": "I want order a coffee. → 规则补 to，模型乱抄也被拦",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I want order a coffee.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"correct\": true, \"issues\": [], \"better\": \"\"}",
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "applied": true,
+    "source": "rule",
+    "corrected_equals": "I want to order a coffee."
+  }
+}

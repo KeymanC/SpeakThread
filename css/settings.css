@@ -1,0 +1,154 @@
+/* ============ 设置 ============ */
+.settings-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); max-width: 640px;
+}
+.set-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 22px; border-bottom: 1px solid var(--line);
+}
+.set-row:last-child { border-bottom: none; }
+.set-name { font-size: var(--fs-base); font-weight: 600; }
+.set-sub { font-size: var(--fs-sm); color: var(--text-dim); margin-top: 3px; }
+.select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 8px 12px; font-size: var(--fs-sm); outline: none; font-family: inherit;
+}
+/* 本地 AI 部署设置 */
+.settings-head { max-width: 640px; margin-top: 36px; }
+.settings-head h3 { font-size: var(--fs-md); }
+.settings-head-sub { font-size: var(--fs-sm); color: var(--text-dim); margin-top: 4px; }
+#appearance-card { margin-top: 0; padding: 0; }
+/* 外观组标题：与上方 set-row 对齐（左侧 22px 内边距、字号与 set-name 一致）
+   BUG-10（Sprint 1）：padding-right 留出折叠按钮位 + 与其余分区卡一致的分隔线 */
+#appearance-card .settings-head { margin: 0; padding: 18px 84px 14px 22px; border-bottom: 1px solid var(--line); }
+#appearance-card .settings-head h3 { font-size: var(--fs-base); font-weight: 600; margin: 0; }
+#appearance-card .settings-head-sub { margin-top: 3px; }
+#local-ai-card { max-width: 640px; margin-top: 14px; padding: 0; overflow: hidden; }
+.ai-group { padding: 20px 22px; border-bottom: 1px solid var(--line); }
+.ai-group:last-of-type { border-bottom: none; }
+/* 2026-12-31 修复（P1-3）：模型服务区组头布局崩坏——
+   ① 中间「标题块」是无类名 div，没有 flex → 被右侧状态文字挤成竖排单字；
+   ② 右侧 .ai-status 原来 flex-shrink:0 且不换行 → 长状态文案溢出截断 */
+.ai-group-head { display: flex; align-items: flex-start; gap: var(--sp-3); margin-bottom: 14px; }
+.ai-group-head > div:not(.ai-status) { flex: 1 1 auto; min-width: 0; }
+.ai-group-ico { font-size: var(--fs-xl); width: 44px; height: 44px; border-radius: var(--r-md); background: var(--panel-2); display: grid; place-items: center; flex-shrink: 0; }
+.ai-group-title { font-weight: 700; font-size: var(--fs-base); line-height: 1.35; }
+.ai-group-sub { font-size: var(--fs-sm); color: var(--text-dim); margin-top: 2px; line-height: 1.4; }
+.ai-status { margin-left: auto; padding-top: 2px; font-size: var(--fs-sm); color: var(--text-dim); display: flex; align-items: flex-start; justify-content: flex-end; flex-wrap: wrap; gap: 3px 6px; flex: 0 1 58%; max-width: 58%; min-width: 0; text-align: right; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; }
+.ai-status .dot { flex-shrink: 0; margin-top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.ai-status.testing .dot { background: var(--warn); }
+.ai-status.ok { color: var(--accent-2); } .ai-status.ok .dot { background: var(--accent-2); }
+.ai-status.bad { color: #ff8a8a; } .ai-status.bad .dot { background: #ff6e6e; }
+/* 2026-12-31：下方所选模型 ≠ 运行中模型时的提示行 */
+.ai-switch-hint { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--warn, #d97706); line-height: 1.5; }
+.ai-switch-hint[hidden] { display: none; }
+.ai-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.ai-field { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); color: var(--text-dim); }
+.ai-field > span { font-weight: 600; }
+.ai-field .select, .ai-field .text-input { width: 100%; box-sizing: border-box; }
+.ai-field.check-field { flex-direction: row; align-items: center; justify-content: space-between; }
+.ai-field.check-field .switch { cursor: pointer; }
+.ai-fields .btn { grid-column: 1 / -1; justify-self: start; }
+/* 2026-12-31 用户要求：按钮横向排列（测试连接 + 切换模型并排） */
+.ai-fields .btn-row { display: flex; gap: var(--sp-3); grid-column: 1 / -1; }
+.ai-fields .btn-row .btn { grid-column: auto; justify-self: auto; }
+.text-input {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 8px 12px; font-size: var(--fs-sm); outline: none; font-family: inherit;
+}
+.text-input:focus { border-color: var(--accent); }
+.ai-footer { display: flex; align-items: center; gap: 14px; padding: 18px 22px; }
+.ai-saved { font-size: var(--fs-sm); color: var(--text-dim); }
+
+.empty-tip {
+  grid-column: 1 / -1; text-align: center; color: var(--text-dim);
+  padding: 40px 0; font-size: var(--fs-base);
+}
+
+/* 提示条关闭按钮（P1-1） */
+.notice-close { background: transparent; border: none; color: #ffd97a; font-size: var(--fs-base); cursor: pointer; padding: 2px 6px; }
+.notice-close:hover { color: #fff; }
+
+/* 模型库 */
+.backend-tip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: 10px;
+  font-size: var(--fs-sm); color: var(--text-dim);
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 99px; padding: 6px 12px;
+}
+.backend-tip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.backend-tip.ok { color: var(--accent-2); } .backend-tip.ok .dot { background: var(--accent-2); }
+.backend-tip.bad { color: #ff8a8a; } .backend-tip.bad .dot { background: #ff6e6e; }
+.model-filters { display: flex; gap: var(--sp-2); margin: 14px 0; flex-wrap: wrap; }
+.model-filter.active { background: rgba(108,140,255,.15); color: var(--accent); border-color: rgba(108,140,255,.4); }
+.model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; max-width: 960px; }
+.model-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.model-card.installed { border-color: rgba(56,211,159,.45); }
+.model-card-head { display: flex; align-items: center; gap: 10px; }
+.model-kind { font-size: var(--fs-lg); }
+.model-name { font-weight: 700; font-size: var(--fs-md); }
+.model-id { font-size: var(--fs-xs); color: var(--text-dim); font-family: Consolas, monospace; }
+.model-installed-tag { margin-left: auto; font-size: var(--fs-xs); color: var(--accent-2); background: rgba(56,211,159,.12); padding: 3px 8px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; } /* FIX-R2-16：「✅ 已下载」徽标不再被标题挤压折行 */
+/* FIX-R2-16：标题容器可被压缩（min-width:0），长模型 id 允许任意位置折行，不挤压徽标 */
+.model-head-info { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+/* 2026-12-30 用户要求：模型卡片「⭐ 推荐」标签已取消，样式一并移除 */
+/* FIX-04：麦克风按钮预热中状态 */
+.mic-btn.warming, #mic-btn.warming { opacity: .75; }
+.model-desc { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.55; }
+.model-meta { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.model-meta span { font-size: var(--fs-xs); background: var(--panel-2); border: 1px solid var(--line); padding: 4px 8px; border-radius: var(--r-sm); color: var(--text-dim); }
+.model-install { font-family: Consolas, monospace; font-size: var(--fs-xs); color: var(--accent-2); background: rgba(56,211,159,.07); padding: 8px 10px; border-radius: var(--r-sm); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+
+/* FIX-R3-11: model install command stays on ONE line (ellipsis + hover title for full text) */
+.model-install code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.model-install code { flex: 1; }
+.model-install-note { font-size: var(--fs-xs); color: var(--warn); font-family: "Segoe UI", sans-serif; }
+/* FIX-R4-11（v0.7.12）：模型卡的「安装命令 / 手动下载」折叠区 + Ollama 说明折叠条——默认收起，卡片更短 */
+.model-advanced { margin: 6px 0 0; font-size: var(--fs-xs); }
+.model-advanced > summary,
+.model-ollama-note > summary {
+  cursor: pointer; color: var(--text-dim); user-select: none; padding: 4px 0;
+}
+.model-advanced > summary:hover,
+.model-ollama-note > summary:hover { color: var(--text); }
+.model-advanced[open] > summary { margin-bottom: 4px; }
+.model-ollama-note { margin-top: var(--sp-3, 12px); font-size: var(--fs-sm); color: var(--text-dim); }
+.model-ollama-note .empty-tip { margin-top: 4px; padding: 8px 10px; }
+.model-install-hint { font-size: var(--fs-sm); color: var(--warn); align-self: center; }
+.model-install-hint.err { color: #ff8a8a; }
+/* 2026-12-31：模型库三态——「● 当前使用」标签 / 卡片描边 / 「已启用」绿色提示 */
+.model-installed-tag.running { color: #fff; background: var(--accent, #4f79ff); }
+.model-card.running { border-color: var(--accent, #4f79ff); }
+.model-install-hint.ok { color: var(--accent-2); }
+.model-progress { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; display: none; }
+.model-progress.on { display: block; }
+.model-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s; }
+/* M-14：下载进度条下方的速度/ETA 行 */
+.model-progress-info { display: none; margin-top: 4px; font-size: 12px; color: var(--muted, #888); }
+.model-progress-info.on { display: block; }
+.model-actions { display: flex; gap: var(--sp-2); margin-top: auto; flex-wrap: wrap; }
+
+/* 历史会话列表 */
+.history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.history-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 16px 18px; cursor: pointer;
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  transition: border-color .15s;
+}
+.history-card:hover { border-color: var(--accent); }
+.history-head { display: flex; align-items: center; gap: 10px; }
+.history-emoji { font-size: var(--fs-lg); }
+.history-title { font-weight: 700; font-size: var(--fs-base); }
+.history-meta { font-size: var(--fs-xs); color: var(--text-dim); }
+.history-preview { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.5; }
+/* 4 个操作按钮在 280px 窄卡里会被挤成竖排字（.btn 的 padding + 不换行文字撑不下）：
+   允许换行折行，且单个按钮自身不换行 */
+.history-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: auto; }
+.history-actions .btn { white-space: nowrap; }
+

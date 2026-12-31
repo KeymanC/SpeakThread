@@ -1,0 +1,8 @@
+# SpeakThread: CUDA runtime wheels (NVIDIA GPUs only).
+# Installed by env/setup.ps1 step 4 and backend/env_check.py repair,
+# ONLY when an NVIDIA GPU with compute_cap >= 5.0 (Maxwell+) is detected.
+# cu12 wheels dropped support below this; pre-Maxwell GPUs use CPU instead.
+# Same versions as previously pinned in requirements.lock.txt.
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cuda-nvrtc-cu12==12.9.86
+nvidia-cudnn-cu12==9.29.0.40

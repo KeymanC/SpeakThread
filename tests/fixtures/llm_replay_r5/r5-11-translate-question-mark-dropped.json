@@ -1,0 +1,17 @@
+{
+  "id": "r5-11-translate-question-mark-dropped",
+  "note": "问句译文丢了问号 → 闸门拒收（闸门拒收 → 502 TRANSLATE_BAD_OUTPUT + degraded:true，前端回退显示原文）",
+  "endpoint": "/api/translate",
+  "request": {
+    "text": "Did you sleep well last night?",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "你昨晚睡得挺好的吧",
+    "你昨晚睡得挺好的吧"
+  ],
+  "expect": {
+    "status": 502,
+    "direction": "en→zh"
+  }
+}

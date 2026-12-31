@@ -1,0 +1,19 @@
+{
+  "id": "define_serendipity_bad",
+  "desc": "3B 给英文释义（不合格）两次 → 200 found:false unverified，不 502",
+  "endpoint": "/api/llm/define",
+  "request": {
+    "word": "serendipity",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"phonetic\": \"/\\u02ccser\\u0259n\\u02c8d\\u026ap\\u0259ti/\", \"meaning\": \"the occurrence of happy events by chance\", \"example\": \"It was pure serendipity.\"}",
+    "{\"phonetic\": \"/\\u02ccser\\u0259n\\u02c8d\\u026ap\\u0259ti/\", \"meaning\": \"finding good things by accident\", \"example\": \"Serendipity brought them together.\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "found": false,
+    "reason": "unverified",
+    "llm_calls": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "define_chinese_word_400",
+  "desc": "中文「谢谢」查词 → 400 INVALID_FIELD，不调 LLM",
+  "endpoint": "/api/llm/define",
+  "request": {
+    "word": "谢谢",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"phonetic\": \"/x/\", \"meaning\": \"n. \\u611f\\u8c22\", \"example\": \"\\u8c22\\u8c22\"}",
+  "expect": {
+    "status": 400,
+    "llm_not_called": true
+  }
+}

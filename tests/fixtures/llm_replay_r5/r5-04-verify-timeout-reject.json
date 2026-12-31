@@ -1,0 +1,22 @@
+{
+  "id": "r5-04-verify-timeout-reject",
+  "note": "二段核验超时 → 当没把握处理（unverified），绝不把错改当修正",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "He is much more happer than his brother.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"more happer\", \"fix\": \"happier\", \"why\": \"happy 的比较级是 happier\"}], \"better\": \"\"}",
+    {
+      "raise": "TimeoutError: timed out"
+    }
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "unverified",
+    "source": "none",
+    "corrected_equals": "",
+    "llm_calls": 2
+  }
+}

@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<title> SpeakThread · AI 英语学习</title>
+<!-- FEAT-10（M4）防闪烁：首帧前把外观设置写成 html 属性，避免深色/浅色切换闪一帧。
+     CSP 是 script-src 'self'，内联脚本会被拦 → 抽成外部文件同步加载（阻塞渲染，首帧前执行）。
+     键与 js/pages/settings.js 的 APPEARANCE_KEY（lingoleap:appearance）一致；改这里要同步改那边。 -->
+<script src="js/core/theme-boot.js"></script>
+<link rel="stylesheet" href="css/base.css?v=20261230b">
+<link rel="stylesheet" href="css/layout.css?v=20261230a">
+<link rel="stylesheet" href="css/components.css?v=20261231b"><!-- FIX-R2-17：回放标题让开侧栏 Logo -->
+<link rel="stylesheet" href="css/chat.css?v=20261231d">
+<link rel="stylesheet" href="css/cards.css?v=20261230a">
+<link rel="stylesheet" href="css/settings.css?v=20261231c"><!-- FIX-R2-16：模型卡徽标/标题折行修复 -->
+<link rel="stylesheet" href="css/courses.css?v=20261230a">
+<link rel="stylesheet" href="css/responsive.css?v=20261230b">
+<link rel="stylesheet" href="css/theme.css?v=20261231b"><!-- FIX-R2-17/19：周报分布表不折行 + 错题类型标签样式；NEW-R2-03：错题本筛选 chips -->
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <!-- SpeakThread LOGO：圆角徽章 + 一笔白色缝线 S（针脚阴影 + 针眼环），见 assets/logo.svg -->
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#6c8cff"/><stop offset="1" stop-color="#38d39f"/>
+          </linearGradient></defs>
+          <rect width="64" height="64" rx="16" fill="url(#logoGrad)"/>
+          <path d="M 45.5 17.5 C 29.5 13.5 19.5 25.5 33.5 33.5 C 47.5 41.5 45.5 53.5 21.5 49.5"
+                fill="none" stroke="#0d2042" stroke-opacity=".38" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M 44 16 C 28 12 18 24 32 32 C 46 40 44 52 20 48"
+                fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="44" cy="16" r="3.2" fill="none" stroke="#fff" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="logo-name">SpeakThread</div>
+    </div>
+
+    <!-- P0-2：侧边栏按「学 / 词汇 / 系统」分三组，角标读现有数据源；图标改内联 SVG（currentColor 跟随文字色） -->
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-group-label">学习</div>
+        <a class="nav-item active" data-page="home" href="#home" title="首页">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span class="nav-label">首页</span>
+        </a>
+        <a class="nav-item" data-page="chat" href="#chat" title="AI 语音聊天">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="nav-label">AI 语音聊天</span><span class="nav-live"></span>
+        </a>
+        <!-- 2026-12-29 用户要求：听写练习改为「听读练习」，移入学习模块（AI 语音聊天与情景课程之间） -->
+        <a class="nav-item" data-page="listening" href="#listening" title="听读练习">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 1 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="nav-label">听读练习</span>
+        </a>
+        <a class="nav-item" data-page="courses" href="#courses" title="情景课程">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-label">情景课程</span><span class="nav-badge" id="nav-badge-courses" hidden></span>
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">词汇</div>
+        <a class="nav-item" data-page="vocab" href="#vocab" title="词汇卡">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span class="nav-label">词汇卡</span><span class="nav-badge warn" id="nav-badge-vocab" hidden></span>
+        </a>
+        <a class="nav-item" data-page="wordbook" href="#wordbook" title="生词本">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 3v14a2 2 0 0 0 2-2h8"/><path d="M22 3h-6a4 4 0 0 0-4 3v14a2 2 0 0 1-2-2H2"/></svg><span class="nav-label">生词本</span><span class="nav-badge" id="nav-badge-wordbook" hidden></span>
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">系统</div>
+        <a class="nav-item" data-page="settings" href="#settings" title="设置">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.18a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.18a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.18a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.18a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="nav-label">设置</span>
+        </a>
+        <a class="nav-item" data-page="history" href="#history" title="历史会话">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="nav-label">历史会话</span>
+        </a>
+        <!-- 2026-12-29 用户要求：启动窗口已隐藏，在这里查看后端服务的加载情况与日志 -->
+        <a class="nav-item" data-page="backend" href="#backend" title="后台">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1.5"/><circle cx="6" cy="18" r="1.5"/></svg><span class="nav-label">后台</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <!-- P2-2 用户名可编辑：点头像/名字即可改名（存 localStorage，侧边栏与首页同步） -->
+      <div class="user-row">
+        <div class="avatar" id="avatar" title="点击可编辑头像首字母"></div>
+        <div class="user-info">
+          <div class="user-name" id="user-name" title="点击可编辑用户名"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-switch-user" title="切换用户">🔁</button>
+        <button class="btn btn-ghost btn-sm" id="btn-edit-user" title="编辑用户名">✏️</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 主区域 ============ -->
+  <main class="main">
+
+    <!-- ======== 首页 ======== -->
+    <section class="page active" id="page-home">
+      <header class="page-head">
+        <div>
+          <h1>欢迎使用 SpeakThread 👋</h1>
+          <p class="page-sub">今天想练点什么？打开语音聊天，和 AI 老师聊几句吧。</p>
+        </div>
+        <div class="page-head-actions">
+          <!-- 2026-12-30 用户需求：手动重新打开首跑体检向导（onboarding.js 遮罩），忽略已完成的 onboarded 标记 -->
+          <button class="btn btn-ghost" id="btn-onboarding" title="重新体检：后端 / TTS / STT / 麦克风">🩺 体检向导</button>
+          <button class="btn btn-primary" data-goto="chat">🎙️ 开始语音对话</button>
+        </div>
+      </header>
+
+      <!-- 产品建议 2.1：首访用户显示「四步上手」引导卡（JS 按 lingoleap-visited 标记切换）。
+           2026-12-31：补上第 2 步「启用」——下载≠加载，模型下完要在卡片上点「▶ 立即启用」才算生效 -->
+      <div class="firstvisit-card" id="firstvisit-card" style="display:none">
+        <h2>👋 四步上手</h2>
+        <div class="firstvisit-models" id="firstvisit-models" hidden></div>
+        <div class="firstvisit-step"><span class="task-no">1</span><span>打开<b>设置页 → 模型库</b>，下载三类模型：<b>对话模型（LLM）</b>——聊天回复必需；<b>语音识别（STT）</b>——麦克风语音输入；<b>语音模型（TTS）</b>——英语朗读示范。没下载也能先用离线课程和演示聊天</span></div>
+        <div class="firstvisit-step"><span class="task-no">2</span><span>下载完在模型库卡片上点<b>「▶ 立即启用」</b>把对话模型加载起来——卡片显示<b>「● 当前使用」</b>才算真的生效（体检向导里也有同一个按钮）</span></div>
+        <div class="firstvisit-step"><span class="task-no">3</span><span>用首页 <b>🩺 体检向导</b>确认三类模型都是 ✅、麦克风可正常录音；缺哪项按提示去模型库补下载</span></div>
+        <div class="firstvisit-step"><span class="task-no">4</span><span>进入<b>聊天页</b>，点击麦克风开始第一次英语对话</span></div>
+        <div class="firstvisit-actions">
+          <button class="btn btn-primary btn-sm" data-goto="chat">🎙️ 开始聊天</button>
+          <button class="btn btn-ghost btn-sm" data-goto="settings">⬇️ 去模型库下载模型</button>
+        </div>
+      </div>
+
+      <!-- round2 每日一句（P3）：/api/daily 按 dayOfYear 取句——🔊 听（TTS 缓存命中）+ 🎤 跟读打分 -->
+      <!-- FE-16（pm-round3 M2）：卡片上移（hero 之前，减少首页留白）+ 🔄 换一句 + ＋ 加入生词本 -->
+      <div class="daily-card" id="daily-card" hidden>
+        <div class="daily-head">
+          <span class="daily-tag">📜 每日一句</span>
+          <span class="daily-scene" id="daily-scene"></span>
+        </div>
+        <div class="daily-en" id="daily-en">…</div>
+        <div class="daily-zh" id="daily-zh"></div>
+        <div class="daily-tip" id="daily-tip"></div>
+        <div class="daily-actions">
+          <button class="btn btn-ghost btn-sm" id="daily-listen" title="朗读这句（复用 TTS 缓存）">🔊 听</button>
+          <button class="btn btn-primary btn-sm" id="daily-shadow" title="录音跟读这句并给发音打分">🎤 跟读打分</button>
+          <button class="btn btn-ghost btn-sm" id="daily-next" title="换一句（当天轮播，跨天回到今日句）">🔄 换一句</button>
+          <button class="btn btn-ghost btn-sm" id="daily-word" title="把这句加入生词本">＋ 加入生词本</button>
+        </div>
+        <div id="daily-score"></div>
+        <!-- NF-06（pm-round3 M4）：加载失败 → 提示 + 重试按钮（FE-16 之前失败静默隐藏） -->
+        <div class="daily-fail" id="daily-fail" hidden>
+          <span>⚠️ 每日一句加载失败</span>
+          <button class="btn btn-ghost btn-sm" id="daily-retry">↻ 重试</button>
+        </div>
+      </div>
+
+      <div class="hero-row" id="hero-row">
+        <div class="hero-card hero-chat" data-goto="chat">
+          <div class="hero-text">
+            <div class="hero-tag">AI Speaking Partner</div>
+            <h2>和AI 老师实时英语聊天</h2>
+            <p>选择场景，开口说英语。AI 会即时纠正你的表达与语法。</p>
+            <span class="hero-link">开始聊天 →</span>
+          </div>
+          <div class="hero-wave">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="hero-card hero-daily" id="hero-daily">
+          <div class="hero-tag">Daily Goal</div>
+          <h2 id="daily-title">今日进度 …</h2>
+          <!-- 2.1：横条改环形进度（conic-gradient，环中心显示分钟数） -->
+          <div class="ring-wrap">
+            <div class="ring" id="daily-ring"><span class="ring-num" id="ring-num">…</span></div>
+            <p class="goal-sub" id="daily-sub">正在读取今日学习数据…</p>
+          </div>
+          <div class="goal-chips" id="daily-chips">
+            <span class="chip">⬇ 加载中</span>
+          </div>
+          <!-- FEAT-07（M4）：学习周报入口——弹窗展示最近 7/30 天 SVG 柱状图与聚合数据 -->
+          <button class="btn btn-ghost btn-sm report-link" id="btn-report">📈 查看周报 →</button>
+          <div class="streak-row" id="streak-row" style="display:none">
+            <span class="streak-flame">🔥</span>
+            <span class="streak-num" id="streak-num">连续打卡 0 天</span>
+            <span class="streak-sub" id="streak-sub"></span>
+          </div>
+          <!-- FEAT-01（M3）：打卡周点阵——最近 7 天学习达标情况，点击展开 12 周热力图 -->
+          <div class="week-dots" id="week-dots" style="display:none" role="button" tabindex="0"
+               aria-label="最近 7 天打卡情况，点击查看 12 周热力图" title="点击查看 12 周学习热力图"></div>
+        </div>
+      </div>
+
+      <!-- F-01（评审文档）今日学习任务清单：GET /api/today-plan（progress/reviews/vocab 同源），
+           行点击 = 跳转对应页面；后端离线或请求失败时整卡隐藏，不影响首页其它模块 -->
+      <div class="today-plan-card" id="today-plan-card" hidden>
+        <div class="today-plan-head">
+          <span class="today-plan-tag">✅ 今日任务</span>
+          <span class="today-plan-count" id="today-plan-count"></span>
+        </div>
+        <div class="today-plan-items" id="today-plan-items"></div>
+        <div class="today-plan-done" id="today-plan-done" hidden>🎉 今日任务全部完成！休息一下吧～</div>
+      </div>
+
+      <!-- FEAT-02：今日重点 2.0——GET /api/weakness/profile 取加权分最高的 3 类弱点，
+           每类一张紧凑卡（标签+依据+预计分钟+开始/打卡）；无信号时显示引导文案，
+           后端离线/请求失败时整卡隐藏（与今日任务清单同口径） -->
+      <div class="focus-card" id="focus-card" hidden>
+        <div class="focus-head">
+          <span class="focus-tag">🎯 今日重点</span>
+          <span class="focus-sub">根据你的错题生成 · 每项 3–5 分钟</span>
+        </div>
+        <div class="focus-items" id="focus-items"></div>
+      </div>
+
+      <!-- round2 每日一句已上移到 hero-row 之前（FE-16，见上方） -->
+
+      <div class="section-head">
+        <h3>推荐课程</h3>
+        <!-- 2.1：换一批——从未开始的课程里按难度匹配轮转挑选 -->
+        <button class="btn btn-ghost btn-sm" id="btn-shuffle" title="从未完成的课程里换一批推荐">🔄 换一批</button>
+        <a class="see-all" data-goto="courses">查看全部 →</a>
+      </div>
+      <div class="course-grid" id="home-courses"></div>
+
+    </section>
+
+    <!-- ======== AI 语音聊天 ======== -->
+    <section class="page" id="page-chat">
+      <header class="page-head slim">
+        <div>
+          <h1>AI 语音聊天</h1>
+          <p class="page-sub">选择左侧场景，点击麦克风即可实时对话。</p>
+        </div>
+      </header>
+
+      <!-- FIX-07A §7.2：≤1100px 聊天配置栏（chip 唤起底部配置面板；桌面隐藏）
+           2026-12-29：练习偏好移到输入框下方横条常驻显示，「偏好」chip 随之移除，只剩场景 chip -->
+      <div class="chat-config-bar" id="chat-config-bar">
+        <button class="cfg-chip" id="cfg-scene">☕ <span>咖啡馆</span> ▾</button>
+      </div>
+      <div class="sheet-mask" id="sheet-mask" hidden></div>
+
+      <div class="chat-layout" id="chat-layout">
+        <!-- 场景选择（产品建议 2.2：对话开始后可折叠为窄栏）。2026-12-29：角色概念已整体移除，只保留场景 -->
+        <div class="chat-side" id="chat-side">
+          <button class="btn btn-ghost btn-sm side-toggle" id="btn-side-toggle" title="折叠 / 展开左侧面板">◀ 折叠</button>
+          <div class="side-block">
+            <div class="side-title">场景</div>
+            <div class="scene-chips" id="scene-chips"></div>
+          </div>
+        </div>
+
+        <!-- 聊天主区 -->
+        <div class="chat-main">
+          <div class="chat-head">
+            <div class="chat-peer">
+              <div class="peer-avatar" id="peer-avatar">☕</div>
+              <div>
+                <div class="peer-name" id="peer-name">咖啡馆</div>
+                <div class="peer-status" id="peer-status">AI 对话伙伴 · 口语练习</div>
+              </div>
+            </div>
+            <div class="chat-head-actions">
+              <!-- 产品建议 2.2：「完成本课」移到课时横幅里（按钮跟着任务走，不跟着页面走） -->
+              <button class="btn btn-ghost btn-sm" id="btn-hint">💡 提示</button>
+              <button class="btn btn-ghost btn-sm" id="btn-history">📂 历史会话</button>
+              <button class="btn btn-ghost btn-sm" id="btn-end">结束会话</button>
+            </div>
+          </div>
+
+          <!-- 产品建议 2.2：课时练习横幅（目标句 + 完成按钮；K-03 的 #btn-finish-lesson 挪到这里） -->
+          <div class="lesson-banner" id="lesson-banner" style="display:none">
+            <div class="lesson-banner-text"><b>📖 课时练习</b><span id="lesson-banner-goal"></span></div>
+            <button class="btn btn-primary btn-sm" id="btn-finish-lesson">✅ 完成本课</button>
+          </div>
+
+          <!-- 2026-12-29 用户要求：为已点击过的场景做标签页——点过的场景在这里出现标签，
+               点标签即可切回该场景的对话（会话按场景归档/恢复，与左侧场景 chip 联动） -->
+          <div class="scene-tabs" id="scene-tabs" role="tablist" aria-label="已聊过的场景"></div>
+
+          <!-- 2026-12-31：聊天页顶部状态条——由 render.js 的 refreshLlmBanner() 按运行态刷新：
+               运行中隐藏 / 切换中提示加载 / 已下载未启用给「▶ 立即启用」/ 一个模型都没有给「去模型库」 -->
+          <div class="demo-banner" id="demo-banner" style="display:none">
+            <span id="demo-banner-text">⚠️ 演示模式：回复由内置样例生成，下载模型后可真实对话</span>
+            <button class="btn btn-primary btn-sm" id="demo-banner-action" type="button" style="display:none"></button>
+          </div>
+
+          <!-- C-03/C-04：不再内置示例消息；聊天区内容由 initChatSession() 在启动时
+               恢复上次会话或注入当前场景问候，避免示例被误当成真实记录归档 -->
+          <div class="chat-scroll" id="chat-scroll"></div>
+
+          <div class="chat-input-bar">
+            <button class="mic-btn" id="btn-mic" title="点击开始说话 / 再点一次停止">
+              <span class="mic-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg></span>
+              <span class="mic-ring"></span>
+            </button>
+            <div class="chat-input-mid">
+              <input type="text" id="chat-input" placeholder="也可以打字输入（Enter 发送）">
+              <div class="mic-hint" id="mic-hint" aria-live="polite">点击麦克风开始说话</div>
+              <!-- BUG-07：识别失败兜底——重录 / 改用文字输入 -->
+              <div class="mic-fallback" id="mic-fallback" hidden>
+                <button class="btn btn-ghost btn-sm" id="btn-mic-retry">🎙️ 重录一次</button>
+                <button class="btn btn-ghost btn-sm" id="btn-mic-text">⌨️ 改用文字输入</button>
+              </div>
+              <!-- FEAT-03（M3）：语音确认条——识别结果先展示，用户确认发送/重录/取消；
+                   「识别后自动发送」开关开启时 8 秒倒计时自动发送 -->
+              <div class="stt-review" id="stt-review" hidden>
+                <div class="stt-review-text" id="stt-review-text"></div>
+                <div class="stt-review-actions">
+                  <button class="btn btn-primary btn-sm" id="stt-send-btn">📤 发送</button>
+                  <button class="btn btn-ghost btn-sm" id="stt-rerecord-btn">🎙️ 重录</button>
+                  <button class="btn btn-ghost btn-sm" id="stt-cancel-btn">✕ 取消</button>
+                  <span class="stt-countdown" id="stt-countdown"></span>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-send">发送</button>
+            <!-- P1-8：取消正在生成的 LLM 回复 -->
+            <button class="btn btn-ghost" id="btn-cancel-llm" style="display:none">✋ 取消</button>
+          </div>
+          <!-- 2026-12-29 用户要求：练习偏好从左侧栏移到聊天框下部，三个开关横向排列
+               （听写练习已改为独立的「听读练习」页，见学习模块导航；按钮不再放在这里） -->
+          <div class="chat-pref-bar" id="chat-pref-bar">
+            <!-- FIX-26（无障碍）：开关改为原生按钮 role=switch，读屏可感知开/关状态；
+                 aria-checked 由 voice.js 的 MutationObserver 随 class 'on' 统一同步 -->
+            <label class="pref-item"><span>实时纠正语法</span>
+              <button type="button" class="switch on" role="switch" aria-checked="true" aria-label="实时纠正语法" data-switch="grammar"></button></label>
+            <label class="pref-item"><span>显示字幕翻译</span>
+              <button type="button" class="switch on" role="switch" aria-checked="true" aria-label="显示字幕翻译" data-switch="subtitle"></button></label>
+            <label class="pref-item"><span>AI 自动朗读</span>
+              <button type="button" class="switch on" role="switch" aria-checked="true" aria-label="AI 自动朗读" data-switch="tts"></button></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== 听读练习（2026-12-29 用户要求：学习模块新页面，位于 AI 语音聊天与情景课程之间） ========
+         玩法：听音频 → 跟读打分（发音评分）→ 揭示句子对照文本。题库 data/listening.json。 -->
+    <section class="page" id="page-listening">
+      <header class="page-head">
+        <div>
+          <h1>听读练习</h1>
+          <p class="page-sub">先听音 → 跟读打分或听写拼句（词级判分）。适合通勤、碎片时间练耳朵和嘴巴。</p>
+        </div>
+      </header>
+      <!-- 筛选工具条（2026-12-29 重新设计：分组带标签 + 实时句数计数 + 清除按钮） -->
+      <div class="listen-toolbar">
+        <div class="filter-group">
+          <span class="filter-label">分类</span>
+          <div class="filter-chips" id="listen-cat-filter" role="group" aria-label="按分类筛选">
+            <button class="fchip active" data-cat="all" tabindex="0" role="button">全部</button>
+            <button class="fchip" data-cat="daily" tabindex="0" role="button">日常</button>
+            <button class="fchip" data-cat="travel" tabindex="0" role="button">出行</button>
+            <button class="fchip" data-cat="work" tabindex="0" role="button">职场</button>
+            <button class="fchip" data-cat="life" tabindex="0" role="button">生活</button>
+            <button class="fchip" data-cat="study" tabindex="0" role="button">学习</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">难度</span>
+          <div class="filter-chips" id="listen-level-filter" role="group" aria-label="按难度筛选">
+            <button class="fchip active" data-level="all" tabindex="0" role="button">全部</button>
+            <button class="fchip" data-level="easy" tabindex="0" role="button">简单</button>
+            <button class="fchip" data-level="medium" tabindex="0" role="button">中等</button>
+            <button class="fchip" data-level="hard" tabindex="0" role="button">挑战</button>
+          </div>
+        </div>
+        <!-- FE-15（pm-round3 M2）：只看未掌握开关——按 ll-listen-best-v1（无记录或 <85 分）过滤 -->
+        <div class="filter-group">
+          <span class="filter-label">状态</span>
+          <button class="fchip" id="btn-listen-unmastered" tabindex="0" role="button" title="只出还没练会的句子（未练过或最高分低于 85）">🎯 只看未掌握</button>
+        </div>
+        <div class="filter-status">
+          <span class="filter-count" id="listen-filter-count" aria-live="polite"></span>
+          <button class="btn btn-ghost btn-sm listen-reset-btn" id="btn-listen-reset" title="清除分类、难度和「只看未掌握」，回到全部题目" hidden>↺ 清除筛选</button>
+        </div>
+      </div>
+      <div class="listen-card" id="listen-card">
+        <div class="listen-meta" id="listen-meta"></div>
+        <div class="listen-actions">
+          <button class="btn btn-primary btn-sm" id="btn-listen-play" title="播放这句的英文音频">🔊 播放音频</button>
+          <button class="btn btn-ghost btn-sm" id="btn-listen-slow" title="按「慢速播放速度」设置慢放，听清连读和弱读">🐢 慢速播放</button>
+          <button class="btn btn-ghost btn-sm" id="btn-listen-shadow" title="跟读这句并打分" hidden>🎤 跟读打分</button>
+          <button class="btn btn-ghost btn-sm" id="btn-listen-reveal" title="显示这句的英文文本和中文">👀 揭示句子</button>
+          <button class="btn btn-ghost btn-sm" id="btn-listen-next" title="换一句继续练">🔄 换一题</button>
+          <button class="btn btn-ghost btn-sm" id="btn-listen-mode" title="切换出题顺序（随机 / 顺序）">🔀 随机出题</button>
+          <!-- NEW-01（评审 N-1）：听写模式开关——听音写出整句，提交后词级比对判分 -->
+          <button class="btn btn-ghost btn-sm" id="btn-listen-dict" title="切换到听写模式：听音写出整句并提交判分">✍️ 听写模式</button>
+        </div>
+        <!-- NEW-01：听写输入区（听写模式下显示，提交后揭示句子 + 词级比对面板） -->
+        <div class="listen-dict" id="listen-dict" hidden>
+          <input type="text" id="listen-dict-input" autocomplete="off" spellcheck="false"
+            placeholder="先听音频（可慢速），把这句英文写出来…" aria-label="听写答案">
+          <button class="btn btn-primary btn-sm" id="btn-listen-dict-submit" title="提交听写答案并逐词判分">✅ 提交判分</button>
+        </div>
+        <div class="listen-sentence" id="listen-sentence" hidden></div>
+        <div class="listen-zh" id="listen-zh" hidden></div>
+        <div class="listen-tip" id="listen-tip" hidden></div>
+        <div id="listen-score"></div>
+        <div class="listen-empty" id="listen-empty" hidden>题库加载失败——请确认后端服务在运行。</div>
+        <button class="btn btn-ghost btn-sm" id="btn-listen-retry" hidden>🔄 重试加载题库</button>
+      </div>
+      <div class="listen-foot" id="listen-foot">
+        <span id="listen-count"></span>
+        <span id="listen-done"></span>
+        <span id="listen-mastered"></span>
+        <!-- NF-02（pm-round3）：清空掌握度记录（confirm 后清 ll-listen-best-v1）；无记录时隐藏 -->
+        <button class="btn btn-ghost btn-sm listen-best-reset-btn" id="btn-listen-best-reset" title="清空所有句子的掌握度记录，重新开始积累" hidden>↻ 重置掌握度</button>
+      </div>
+    </section>
+
+    <!-- ======== 情景课程 ======== -->
+    <section class="page" id="page-courses">
+      <header class="page-head">
+        <div>
+          <h1>情景课程</h1>
+          <p class="page-sub">围绕真实生活场景学习实用表达。</p>
+        </div>
+        <!-- A11Y-01：筛选按钮键盘可达（tabindex + role） -->
+        <div class="filter-chips" id="course-filter">
+          <span class="fchip active" data-cat="all" tabindex="0" role="button" aria-label="筛选分类：全部">全部</span>
+          <span class="fchip" data-cat="daily" tabindex="0" role="button" aria-label="筛选分类：日常生活">日常生活</span>
+          <span class="fchip" data-cat="travel" tabindex="0" role="button" aria-label="筛选分类：旅行">旅行</span>
+          <span class="fchip" data-cat="work" tabindex="0" role="button" aria-label="筛选分类：职场">职场</span>
+          <span class="fchip" data-cat="life" tabindex="0" role="button" aria-label="筛选分类：生活">生活</span>
+        </div>
+        <!-- 产品建议 1.4：难度筛选（直接读 courses.json 现有 tag 字段，零数据改动） -->
+        <div class="filter-chips" id="course-tag-filter">
+          <span class="fchip active" data-tag="all" tabindex="0" role="button" aria-label="筛选难度：全部难度">全部难度</span>
+          <span class="fchip" data-tag="beginner" tabindex="0" role="button" aria-label="筛选难度：入门">入门</span>
+          <span class="fchip" data-tag="intermediate" tabindex="0" role="button" aria-label="筛选难度：进阶">进阶</span>
+          <span class="fchip" data-tag="advanced" tabindex="0" role="button" aria-label="筛选难度：挑战">挑战</span>
+        </div>
+      </header>
+      <!-- 产品建议 2.3：课程内搜索（与词汇卡/生词本同款样式）；详情改右侧抽屉 -->
+      <div class="course-search-row">
+        <input class="text-input" id="course-search" placeholder="🔍 搜索课程名 / 分类 / 课时…">
+      </div>
+      <div class="course-grid" id="course-list"></div>
+    </section>
+
+    <!-- ======== 词汇卡 ======== -->
+    <section class="page" id="page-vocab">
+      <header class="page-head">
+        <div>
+          <h1>词汇卡</h1>
+          <p class="page-sub" id="vocab-sub">今日待复习· 点击卡片翻转查看释义</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-primary" id="btn-review">开始复习</button>
+          <!-- FIX-03：次级链接——不做 SRS 筛选，全量复习（应对「今天到期词太少想加练」） -->
+          <button class="btn btn-ghost btn-sm" id="btn-review-all" title="不按到期筛选，复习全部词库">加练全部</button>
+          <!-- round2 语法错题本：聊天纠错自动归档，此处查看 / 清空 -->
+          <button class="btn btn-ghost btn-sm" id="btn-mistakes" title="语法错题本（聊天纠错自动归档）">📝 错题本</button>
+        </div>
+      </header>
+      <!-- V-02：分类筛选 + 搜索（与生词本页的 fchip 组同款样式） -->
+      <div class="vocab-toolbar">
+        <div class="filter-chips" id="vocab-cat-filter">
+          <!-- A11Y-01：筛选按钮键盘可达 -->
+          <span class="fchip active" data-cat="all" tabindex="0" role="button" aria-label="筛选分类：全部">全部</span>
+          <span class="fchip" data-cat="daily" tabindex="0" role="button" aria-label="筛选分类：日常">日常</span>
+          <span class="fchip" data-cat="travel" tabindex="0" role="button" aria-label="筛选分类：旅行">旅行</span>
+          <span class="fchip" data-cat="work" tabindex="0" role="button" aria-label="筛选分类：职场">职场</span>
+          <span class="fchip" data-cat="life" tabindex="0" role="button" aria-label="筛选分类：生活">生活</span>
+          <span class="fchip" data-cat="study" tabindex="0" role="button" aria-label="筛选分类：学习">学习</span>
+        </div>
+        <input class="text-input" id="vocab-search" placeholder="🔍 搜索单词或释义…">
+      </div>
+      <div class="review-panel" id="review-panel" style="display:none">
+        <!-- F-02（Sprint 1）：复习进度条——可视化本轮进度，配合下方卡片流 -->
+        <div class="review-head">
+          <div class="review-bar" role="progressbar" aria-label="复习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="review-bar">
+            <div class="review-bar-fill" id="review-bar-fill"></div>
+          </div>
+          <span class="review-bar-pct" id="review-bar-pct">0%</span>
+        </div>
+        <div class="review-stage">
+          <div class="review-word" id="review-word">词</div>
+          <div class="review-phonetic" id="review-phonetic"></div>
+          <div class="review-meaning" id="review-meaning" style="display:none"></div>
+          <div class="review-example" id="review-example" style="display:none"></div>
+          <div class="review-actions">
+            <!-- F-02（Sprint 1）：卡片流配「重播」按钮——忘了发音可再听 -->
+            <button class="btn btn-ghost btn-sm" id="btn-review-replay" title="重播当前单词发音">🔊 重播</button>
+            <button class="btn btn-ghost btn-sm" id="btn-reveal">翻卡看释义</button>
+            <button class="btn btn-ghost btn-sm" id="btn-know" style="display:none">✓ 认识</button>
+            <button class="btn btn-ghost btn-sm" id="btn-dont-know" style="display:none">❌ 不认识</button>
+          </div>
+        </div>
+        <div class="review-progress" id="review-progress">
+          <span class="chip">0 / 0 已复习</span>
+          <span class="chip warn" id="review-unfamiliar">0 个待重排</span>
+        </div>
+      </div>
+      <div class="vocab-grid" id="vocab-list"></div>
+      <button class="btn btn-ghost btn-sm" id="btn-vocab-more" hidden>加载更多</button>
+    </section>
+
+    <!-- ======== 设置 ======== -->
+    <section class="page" id="page-settings">
+      <header class="page-head">
+        <div>
+          <h1>设置</h1>
+          <p class="page-sub">本机多用户档案 · 数据保存在本机 data/users/<span id="cur-user-name"></span>/</p>
+        </div>
+      </header>
+      <!-- P0-3：设置页分 4 个 tab（学习设置 / 模型服务 / 模型库 / 数据），一次只展示一组，降低滚动成本 -->
+      <div class="set-tabs" id="set-tabs">
+        <button class="tab-chip active" data-pane="learning">🎧 学习设置</button>
+        <button class="tab-chip" data-pane="models">🖥️ 模型服务</button>
+        <button class="tab-chip" data-pane="env">🩺 环境检测</button>
+    <button class="tab-chip" data-pane="library">📦 模型库</button>
+        <button class="tab-chip" data-pane="data">📤 数据</button>
+        <button class="tab-chip" data-pane="about">ℹ️ 关于</button>
+      </div>
+      <div class="settings-pane active" data-pane="learning">
+      <div class="settings-card" id="voice-settings-card">
+        <div class="set-row">
+          <div><div class="set-name">界面语言</div><div class="set-sub">当前仅简体中文</div></div>
+        </div>
+        <div class="set-row">
+          <!-- SET-04：去掉「澳洲」——可用 Piper 音色只有美式 lessac/amy、英式 alan，没有澳洲音色-->
+          <div><div class="set-name">AI 语音口音</div><div class="set-sub">AI speaking accent</div></div>
+          <select class="select" id="set-accent"><option>🇺🇸 美式</option><option>🇬🇧 英式</option></select>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">语速</div><div class="set-sub">Speech speed</div></div>
+          <select class="select" id="set-speed"><option>慢速</option><option selected>正常</option><option>快速</option></select>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">慢速播放速度</div><div class="set-sub">所有 🐢 慢速按钮（聊天重播 / 课程句型 / 听读练习）的倍率</div></div>
+          <select class="select" id="set-slow-rate"><option>0.75×</option><option selected>0.5×</option></select>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">每日学习目标</div><div class="set-sub">Daily goal</div></div>
+          <select class="select" id="set-goal"><option>10 分钟</option><option selected>25 分钟</option><option>45 分钟</option></select>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">AI 自动朗读</div><div class="set-sub">AI 回复自动用语音播报</div></div>
+          <button type="button" class="switch on" id="sw-tts" role="switch" aria-checked="true" aria-label="AI 自动朗读"></button>
+        </div>
+        <!-- FEAT-03（M3）：语音识别后自动发送开关（默认关——识别完先展示确认条） -->
+        <div class="set-row">
+          <div><div class="set-name">语音识别后自动发送</div><div class="set-sub">开启：识别完成 8 秒后自动发送；关闭：显示确认条，由你决定发送/重录/取消</div></div>
+          <button type="button" class="switch" id="sw-voice-autosend" role="switch" aria-checked="false" aria-label="语音识别后自动发送"></button>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">试听效果</div><div class="set-sub">按上面的口音和语速读一段话</div></div>
+          <button class="btn btn-ghost btn-sm" id="btn-audio-test">🔊 试听</button>
+        </div>
+
+      </div>
+      <!-- FEAT-10（M4）：外观组——主题/字号/减少动效，持久化 lingoleap:appearance，首帧前由 head 内联脚本应用 -->
+      <div class="settings-card" id="appearance-card">
+        <div class="settings-head">
+          <h3>🎨 外观</h3>
+          <p class="settings-head-sub">主题、字号与动效偏好，保存在本机并即时生效。</p>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">主题</div><div class="set-sub">深色 / 浅色 / 跟随系统</div></div>
+          <select class="select" id="set-theme"><option selected>深色</option><option>浅色</option><option>跟随系统</option></select>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">字号</div><div class="set-sub">界面文字大小</div></div>
+          <select class="select" id="set-font"><option selected>标准</option><option>大</option><option>特大</option></select>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">减少动效</div><div class="set-sub">关闭过渡动画（弱视/低配友好）</div></div>
+          <select class="select" id="set-motion"><option selected>关闭</option><option>开启</option><option>跟随系统</option></select>
+        </div>
+      </div>
+      </div><!-- /pane-learning -->
+
+      <div class="settings-pane" data-pane="models">
+      <!-- 本地 AI 部署 -->
+      <div class="settings-head">
+        <h3>🖥️ 本地模型服务</h3><!-- FIX-R2-15：与设置 tab 标签「模型服务」同口径，UI 不再出现「AI 部署」 -->
+        <p class="settings-head-sub">把大模型、语音识别和语音合成都跑在自己的电脑上，数据不出本机。</p>
+      </div>
+      <div class="settings-card" id="local-ai-card">
+        <div class="ai-group">
+          <div class="ai-group-head">
+            <span class="ai-group-ico">🧠</span>
+            <div>
+              <div class="ai-group-title">大语言模型 LLM</div>
+              <div class="ai-group-sub">负责 AI 对话、纠错与翻译</div>
+            </div>
+            <span class="ai-status" id="llm-status"><span class="dot"></span>未连接</span>
+          </div>
+          <div class="ai-fields">
+            <!-- 2026-12-30 用户需求：后端下拉只保留 llama.cpp 一项；
+                 模型下拉只列「已下载」的本地模型（进设置页时按 /api/models 清单过滤，
+                 未下载项到模型库下载后自动出现） -->
+            <label class="ai-field">
+              <span>后端</span>
+              <select class="select" id="llm-backend">
+                <option selected>llama.cpp</option>
+              </select>
+            </label>
+            <label class="ai-field">
+              <span>服务地址</span>
+              <!-- 2026-12-31：默认地址用 127.0.0.1（不是 localhost）——Windows 上 localhost 先连 ::1 会白等超时 -->
+              <input class="text-input" id="llm-endpoint" value="http://127.0.0.1:8080">
+            </label>
+            <label class="ai-field">
+              <span>模型</span>
+              <!-- 2026-12-30 用户要求：只列已下载的本地模型——进设置页由 refreshLlmModelOptions()
+                   从 GET /api/models 动态填充（value=--alias 别名，显示名=模型名） -->
+              <select class="select" id="llm-model">
+                <option value="" disabled selected>加载中…（按已下载清单填充）</option>
+              </select>
+            </label>
+            <label class="ai-field">
+              <span>温度（随机性）</span>
+              <input class="text-input" id="llm-temp" type="number" min="0" max="2" step="0.1" value="0.7">
+            </label>
+            <!-- 2026-12-31 用户要求：测试连接与切换模型横向并排 -->
+            <div class="btn-row">
+              <button class="btn btn-ghost btn-sm" id="llm-test" type="button">🔌 测试连接</button>
+              <!-- 2026-12-30 用户需求：热加载其他 LLM 模型——停旧 llama-server → 起所选模型 →
+                   探活（90 秒）→ 失败自动回滚上一版本，全程不用重启应用 -->
+              <button class="btn btn-ghost btn-sm" id="llm-activate" type="button" title="热切换到「模型」下拉框选中的本地模型（自动停旧起新，失败回滚）">🔄 切换模型</button>
+            </div>
+            <!-- 2026-12-31：下拉所选 ≠ 当前运行中的模型时，提示「所选尚未启用」（ai-config.js 维护） -->
+            <div class="ai-switch-hint" id="llm-switch-hint" hidden></div>
+          </div>
+        </div>
+
+        <div class="ai-group">
+          <div class="ai-group-head">
+            <span class="ai-group-ico">🎙️</span>
+            <div>
+              <div class="ai-group-title">语音识别 STT</div>
+              <div class="ai-group-sub">麦克风输入 → 文字</div>
+            </div>
+            <span class="ai-status" id="stt-status"><span class="dot"></span>未连接</span>
+          </div>
+          <div class="ai-fields">
+            <label class="ai-field">
+              <span>后端</span>
+              <select class="select" id="stt-backend">
+                <option selected>Whisper 本地</option><option>浏览器内置</option>
+                <!-- P1-9：不支持的 whisper.cpp/FunASR 已移除，保留后端实际支持的两项-->
+              </select>
+            </label>
+            <label class="ai-field">
+              <span>服务地址</span>
+              <input class="text-input" id="stt-endpoint" value="local" placeholder="local 或 http://localhost:9000">
+            </label>
+            <label class="ai-field">
+              <span>模型</span>
+              <select class="select" id="stt-model">
+                <option>whisper-tiny</option>
+                <option selected>whisper-small</option><option>whisper-large-v3-turbo</option>
+              </select>
+            </label>
+            <label class="ai-field">
+              <span>识别语言</span>
+              <select class="select" id="stt-lang">
+                <option value="en-US" selected>英语（美式）</option>
+                <option value="en-GB">英语（英式）</option>
+                <option value="auto">自动检测</option>
+              </select>
+            </label>
+            <label class="ai-field check-field"><span>实时中间结果</span><button type="button" class="switch on" role="switch" aria-checked="true" aria-label="实时中间结果" data-switch="stt-interim"></button></label>
+            <button class="btn btn-ghost btn-sm" id="stt-test" type="button">🔌 测试连接</button>
+          </div>
+        </div>
+
+        <div class="ai-group">
+          <div class="ai-group-head">
+            <span class="ai-group-ico">🔊</span>
+            <div>
+              <div class="ai-group-title">语音合成 TTS</div>
+              <div class="ai-group-sub">AI 回复 →语音朗读</div>
+            </div>
+            <span class="ai-status" id="tts-status"><span class="dot"></span>未连接</span>
+          </div>
+          <div class="ai-fields">
+            <label class="ai-field">
+              <span>后端</span>
+              <select class="select" id="tts-backend">
+                <option selected>Piper</option>
+                <!-- 2026-12-29 用户要求：所有语音一律由本地 TTS（Piper）生成，
+                     「浏览器内置」音色选项与兜底已整体删除 -->
+              </select>
+            </label>
+            <label class="ai-field">
+              <span>服务地址</span>
+              <input class="text-input" id="tts-endpoint" value="local" placeholder="local 或 http://localhost:5000">
+            </label>
+            <label class="ai-field">
+              <span>音色</span>
+              <select class="select" id="tts-voice">
+                <option>en_US-lessac-medium</option>
+                <option>en_GB-alan-medium</option>
+                <option>en_US-amy-medium</option>
+              </select>
+            </label>
+            <!-- FEAT-03：选定音色前先试听（播放一段示例语音，不受 TTS 开关限制） -->
+            <button class="btn btn-ghost btn-sm" id="tts-voice-test" type="button">🔊 试听该音色</button>
+            <label class="ai-field">
+              <span>语速（倍率，随上方「语速」下拉同步）</span>
+              <input class="text-input" id="tts-rate" type="number" min="0.5" max="2" step="0.1" value="1.0">
+            </label>
+            <button class="btn btn-ghost btn-sm" id="tts-test" type="button">🔌 测试连接</button>
+          </div>
+        </div>
+
+        <div class="ai-footer">
+          <button class="btn btn-primary btn-sm" id="btn-ai-save" type="button">💾 保存本地 AI 配置</button>
+          <button class="btn btn-ghost btn-sm" id="btn-reset" type="button">🔄 恢复默认设置</button>
+          <span class="ai-saved" id="ai-saved-tip">所有本地 AI 设置保存在本机浏览器（localStorage）。</span>
+        </div>
+      </div>
+
+      </div><!-- /pane-models -->
+
+      <!-- 环境检测（2026-12-30 新增，后独立成 Tab：换电脑时体检 Python/依赖/CUDA/模型，缺什么补什么） -->
+      <div class="settings-pane" data-pane="env">
+      <div class="settings-head">
+        <h3>🩺 环境检测</h3>
+        <p class="settings-head-sub">体检本机运行环境：Python / 依赖 / CUDA / 模型文件。进本 Tab 自动检测，也可手动重新检测。</p>
+      </div>
+      <div class="settings-card" id="env-card">
+        <div class="ai-group">
+          <div class="ai-group-head">
+            <span class="ai-group-ico">🖥️</span>
+            <div>
+              <div class="ai-group-title">运行环境体检</div>
+              <div class="ai-group-sub">对照 env/manifest.json 检查 Python、依赖、CUDA 与模型文件</div>
+            </div>
+            <span class="ai-status" id="env-status"><span class="dot"></span>未检测</span>
+          </div>
+          <div class="ai-fields">
+            <div id="env-report" style="width:100%;font-size:13px;line-height:1.6;">检测中…</div>
+            <button class="btn btn-ghost btn-sm" id="env-check-btn" type="button">🔄 重新检测</button>
+            <button class="btn btn-primary btn-sm" id="env-repair-btn" type="button" style="display:none;">🔧 一键修复</button>
+          </div>
+        </div>
+      </div>
+      </div><!-- /pane-env -->
+
+      <div class="settings-pane" data-pane="library">
+      <!-- 模型库 -->
+      <div class="settings-head">
+        <h3>📦 模型库</h3>
+        <div class="settings-head-sub">
+          Python 后端内置的模型清单（LLM / STT / TTS），点「⬇ 下载」经后端流式下载到 <code>models/</code>（断点续传）；也可点「官方下载」打开官方页面手动下载。下载链接来自 <code>/api/models</code>。        </div>
+        <div class="backend-tip" id="backend-tip"><span class="dot"></span><span>后端状态：检测中…</span></div>
+      </div>
+      <div class="model-filters">
+        <button class="btn btn-ghost btn-sm model-filter active" data-kind="all">全部</button>
+        <button class="btn btn-ghost btn-sm model-filter" data-kind="llm">🧠 LLM</button>
+        <button class="btn btn-ghost btn-sm model-filter" data-kind="stt">🎙️ STT</button>
+        <button class="btn btn-ghost btn-sm model-filter" data-kind="tts">🔊 TTS</button>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh-models">🔄 刷新状态</button>
+      </div>
+      <div class="model-grid" id="model-grid"></div>
+      </div><!-- /pane-library -->
+
+      <div class="settings-pane" data-pane="data">
+      <!-- FIX-12（M3）：数据管理重做——概览 / 导出备份 / 导入恢复 / 自动备份说明 / 清空 -->
+      <div class="settings-card" id="users-card">
+        <div class="settings-head">
+          <h3>👥 用户管理</h3>
+          <div class="settings-head-sub">每个用户的学习数据独立保存（data/users/&lt;用户&gt;/）；切换用户会重新加载页面并使用该用户的数据。</div>
+        </div>
+        <div class="goal-chips" id="user-mgr-status"><span class="chip">⬇ 读取中…</span></div>
+        <div id="user-mgr-list"></div>
+        <div class="set-row">
+          <div><div class="set-name">新建用户</div><div class="set-sub">用户名 1~20 字；创建后自动登录为该用户（数据从空开始）</div></div>
+          <input class="text-input" id="user-mgr-name" maxlength="20" placeholder="用户名">
+          <button class="btn btn-ghost btn-sm" id="btn-user-create" type="button">➕ 新建</button>
+        </div>
+      </div>
+      <div class="settings-card" id="data-overview-card">
+        <div class="settings-head">
+          <h3>📊 数据概览</h3>
+          <div class="settings-head-sub">本机学习数据的实时状态。</div>
+        </div>
+        <div class="goal-chips" id="data-stats"><span class="chip">⬇ 读取中…</span></div>
+        <!-- F-05（Sprint 1）：近 14 天学习时长柱状图（纯 CSS，目标虚线 + 达标色） -->
+        <div class="data-chart" id="data-chart" hidden></div>
+        <button class="btn btn-ghost btn-sm" id="btn-data-refresh" type="button">🔄 刷新概览</button>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>📦 备份与恢复</h3>
+          <div class="settings-head-sub">导出完整备份 v2（学习进度 + 复习记录 + 会话归档 + 生词本/收藏/设置）为 JSON；导入恢复到本机，恢复前会自动备份当前数据。</div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">导出备份</div><div class="set-sub">下载 lingoleap-backup JSON 文件</div></div>
+          <button class="btn btn-primary btn-sm" id="btn-export" type="button">📤 导出</button>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">导入恢复</div><div class="set-sub">选择之前导出的备份文件恢复到本机</div></div>
+          <button class="btn btn-ghost btn-sm" id="btn-import" type="button">📥 选择文件…</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>🗄️ 自动备份</h3>
+          <div class="settings-head-sub">每日首次写入学习数据时，自动备份到 data/users/<span id="cur-user-backup"></span>/backups/（保留最近 7 天）；导入恢复前也会留一份 pre-restore 备份。</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>🧹 清空数据</h3>
+          <div class="settings-head-sub">危险操作：需要输入「清空」两个字确认。清空前后端会自动备份当前数据。</div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">清空学习数据</div><div class="set-sub">全部学习数据（进度 / 复习 / 归档 / 错题本 / 自定义场景）/ 单项可清</div></div>
+          <select class="select" id="reset-scope">
+            <option value="all">全部学习数据</option>
+            <option value="progress">学习进度</option>
+            <option value="reviews">复习记录</option>
+            <option value="chats">会话归档</option>
+            <option value="mistakes">错题本</option>
+            <option value="custom">自定义场景</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-data-clear" type="button">🗑️ 清空…</button>
+        </div>
+        <!-- FIX-20：应用设置（语音/AI 端点/外观）与学习数据分开——想重置设置不必丢进度 -->
+        <div class="set-row">
+          <div><div class="set-name">重置应用设置</div><div class="set-sub">语音设置 / AI 端点配置 / 外观主题（不动学习数据）</div></div>
+          <button class="btn btn-ghost btn-sm" id="btn-app-reset" type="button">⚙️ 重置…</button>
+        </div>
+      </div>
+      </div><!-- /pane-data -->
+
+      <div class="settings-pane" data-pane="about">
+      <!-- 2026-12-30 用户要求：新增「关于」页——产品信息 / 隐私与数据 / 技术架构 / 运行环境 -->
+      <div class="settings-card" id="about-card">
+        <div class="settings-head">
+          <h3>ℹ️ 关于 SpeakThread</h3>
+          <div class="settings-head-sub">一款跑在自己电脑上的英语口语练习助手：AI 对话、情景课程、听读练习、生词复习，全部离线可用。</div>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">版本</div><div class="set-sub">本地单机版 · 免注册 · 数据只保存在本机</div></div>
+          <span class="chip" id="about-version">v0.7.12</span>
+        </div>
+        <div class="set-row">
+          <div><div class="set-name">核心功能</div><div class="set-sub">AI 语音对话 · 情景课程 · 听读练习 · 生词本 / SRS 复习 · 语法纠错 · 学习周报</div></div>
+        </div>
+        <div class="set-row" id="about-user-row">
+          <div><div class="set-name">当前用户</div><div class="set-sub">每个用户的学习数据独立保存</div></div>
+          <span class="chip">⬇ 读取中…</span>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>🔒 隐私与数据</h3>
+          <div class="settings-head-sub">所有学习数据保存在本机 data/users/<span id="cur-user-about"></span>/ 目录；对话生成、语音识别、语音合成均由本地模型完成，内容不会上传到任何服务器。可在「数据」页导出 / 导入 / 清空。</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>🧩 技术架构</h3>
+          <div class="settings-head-sub">前端：原生 ES Modules（无构建工具链）；后端：Python 标准库 HTTP 服务（端口 8766）；模型：llama.cpp（Qwen2.5 对话）· faster-whisper（语音识别）· Piper（语音合成）。模型可在「模型库」页一键下载。</div>
+        </div>
+      </div>
+      </div><!-- /pane-about -->
+    </section>
+
+    <!-- ======== 生词本 ======== -->
+    <section class="page" id="page-wordbook">
+      <header class="page-head">
+        <div>
+          <h1>生词本</h1>
+          <p class="page-sub" id="wb-sub">点击词条即可朗读发音。</p>
+        </div>
+        <!-- W-03：复习生词本入口（只复习生词本里的词）-->
+        <button class="btn btn-primary btn-sm" id="btn-review-wb">🔁 复习生词本</button>
+        <div class="filter-chips" id="wb-cat-filter">
+          <!-- W-02：补「学习」分类——vocab.json 里还有 study 类词，否则任何分类下都筛不到 -->
+          <span class="fchip active" data-cat="all" tabindex="0" role="button" aria-label="筛选分类：全部">全部</span>
+          <span class="fchip" data-cat="daily" tabindex="0" role="button" aria-label="筛选分类：日常">日常</span>
+          <span class="fchip" data-cat="travel" tabindex="0" role="button" aria-label="筛选分类：旅行">旅行</span>
+          <span class="fchip" data-cat="work" tabindex="0" role="button" aria-label="筛选分类：职场">职场</span>
+          <span class="fchip" data-cat="life" tabindex="0" role="button" aria-label="筛选分类：生活">生活</span>
+          <span class="fchip" data-cat="study" tabindex="0" role="button" aria-label="筛选分类：学习">学习</span>
+        </div>
+      </header>
+      <!-- 产品建议 1.5：生词本搜索 + 导出本册 -->
+      <div class="vocab-toolbar">
+        <input class="text-input" id="wb-search" placeholder="🔍 搜索单词或释义…">
+        <button class="btn btn-ghost btn-sm" id="btn-wb-export" type="button" title="把生词本导出成 JSON 文件">📤 导出本册</button>
+      </div>
+      <div class="wb-grid" id="wb-list"></div>
+    </section>
+
+    <!-- ======== 历史会话 ======== -->
+    <section class="page" id="page-history">
+      <header class="page-head">
+        <div>
+          <h1>历史会话</h1>
+          <p class="page-sub">每次「结束会话」都会归档到这里，随时可以回顾上次的对话。</p>
+        </div>
+      </header>
+      <div class="history-grid" id="history-list"></div>
+    </section>
+
+    <!-- ======== 后台 ======== -->
+    <section class="page" id="page-backend">
+      <header class="page-head">
+        <div>
+          <h1>后台</h1>
+          <p class="page-sub">本地服务的加载情况与运行日志。启动窗口已隐藏，排障看这里。</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-backend-refresh">🔄 刷新</button>
+        </div>
+      </header>
+
+      <!-- 服务状态卡片：Python 后端(8766) / llama-server(8080) / 模型安装情况 -->
+      <div class="backend-status-row" id="backend-status-row">
+        <div class="backend-card" id="backend-card-main">
+          <div class="backend-card-title">🐍 Python 后端</div>
+          <div class="backend-card-body" id="backend-main-body">检测中…</div>
+        </div>
+        <div class="backend-card" id="backend-card-llm">
+          <div class="backend-card-title">🦙 llama-server（LLM，端口 8080）</div>
+          <div class="backend-card-body" id="backend-llm-body">检测中…</div>
+        </div>
+      </div>
+
+      <div class="backend-card backend-card-wide" id="backend-card-models">
+        <div class="backend-card-title">📦 模型安装情况</div>
+        <div class="backend-card-body" id="backend-models-body">读取中…</div>
+      </div>
+
+      <!-- 日志面板：后端 / llama-server 两份日志，可手动刷新或自动刷新 -->
+      <div class="backend-logs">
+        <div class="backend-logs-head">
+          <div class="backend-log-tabs">
+            <button class="tab-chip active" data-log="backend">后端日志</button>
+            <button class="tab-chip" data-log="llm">llama-server 日志</button>
+            <button class="tab-chip" data-log="runtime">切换事件</button>
+          </div>
+          <label class="backend-auto"><input type="checkbox" id="chk-backend-auto"> 自动刷新（5 秒）</label>
+          <span class="backend-log-meta" id="backend-log-meta"></span>
+        </div>
+        <pre class="backend-log-view" id="backend-log-view">加载中…</pre>
+      </div>
+    </section>
+
+  </main>
+
+    <!-- P0-4 课程详情右侧抽屉：从右侧滑入，点遮罩 / ✕ / Esc 关闭；窄屏退化为全屏弹层。
+         修复「课程假死」：抽屉与遮罩必须在 <main> 之外——openCourseDrawer 会给 main 设
+         inert=true（焦点/点击不逃出抽屉），抽屉若是 main 的子节点会被一并 inert，
+         导致抽屉内滚动与关闭按钮全部失效。两者都是 position:fixed，移出后视觉不变。 -->
+    <div class="drawer-mask" id="drawer-mask" hidden></div>
+    <aside class="drawer" id="course-drawer" aria-label="课程详情" aria-hidden="true">
+      <div class="drawer-head">
+        <span class="drawer-emoji" id="drawer-emoji"></span>
+        <div class="drawer-headtext">
+          <div class="drawer-title" id="drawer-title"></div>
+          <div class="drawer-meta" id="drawer-meta"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm drawer-close" id="drawer-close" title="关闭详情">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-foot">
+        <button class="btn btn-primary btn-sm" id="drawer-start">🎙️ 开始练习（进入聊天）</button>
+      </div>
+    </aside>
+</div>
+
+<!-- FIX-16：入口不带 query——各模块 import './../main.js'（无 query）必须解析到同一 URL，
+     否则浏览器把带 query 的入口视为另一个模块 → main.js 被求值两次（启动序列跑两遍）。
+     缓存问题由后端 Cache-Control: no-store 解决，不需要 query 兜底。 -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

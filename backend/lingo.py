@@ -1,0 +1,602 @@
+# -*- coding: utf-8 -*-
+"""SpeakThread 后端模块：lingo（FIX-05 从 server.py 纯搬移拆分，逻辑零改动）"""
+
+import argparse
+import datetime
+import difflib
+import hashlib
+import json
+import mimetypes
+import os
+import re
+import shutil
+import socket
+import subprocess
+import ipaddress
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+
+__all__ = ['_CONTRA_MAP', '_norm_sentence', '_norm_word', 'score_pronunciation', '_BE_AGREE', '_DID_PAST', 'GRAMMAR_RULES', '_STT_FILLER', 'clean_transcript', 'grammar_rules', 'normalize_sentence', 'apply_grammar_fixes', 'PROTECTED_PHRASES', '_protect_ok', 'llm_correction_reasonable', '_VAGUE_WHY', 'sanitize_why', 'merge_grammar', 'build_issue_lines',
+           # FIX-R4-01（v0.7.12）：纠错护栏 + 规则补全
+           'GRAMMAR_MAX_CHARS', 'correction_is_copy_paste', 'fix_is_noop_copy', '_BARE_VERBS', '_BARE_VERB_SET', '_WANT_VERBS',
+           # FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory 清单）
+           'COLLOQUIAL_FORMS']
+
+_CONTRA_MAP = {
+    "i'm": "i am", "i've": "i have", "i'll": "i will", "i'd": "i would",
+    "don't": "do not", "doesn't": "does not", "didn't": "did not",
+    "can't": "cannot", "won't": "will not", "wouldn't": "would not",
+    "shouldn't": "should not", "isn't": "is not", "aren't": "are not",
+    "wasn't": "was not", "weren't": "were not", "haven't": "have not",
+    "hasn't": "has not", "it's": "it is", "that's": "that is",
+    "you're": "you are", "we're": "we are", "they're": "they are",
+    "he's": "he is", "she's": "she is", "what's": "what is",
+    "let's": "let us", "here's": "here is", "there's": "there is",
+}
+
+def _norm_sentence(s):
+    s = str(s or "").lower()
+    for k, v in _CONTRA_MAP.items():
+        s = re.sub(r"\b" + re.escape(k) + r"\b", v, s)
+    s = re.sub(r"[^a-z0-9]+", " ", s)   # 标点全部替换为空格
+    return re.sub(r"\s+", " ", s).strip()
+
+def _norm_word(w):
+    return re.sub(r"[^a-z0-9'’-]", "", str(w).lower())
+
+def _confidence(score, exact):
+    """FIX-01（Step A）：置信度分级——评分只是 ASR 转写对齐，不是声学发音判定。
+    exact 且 score>=90 → high；score>=85 非 exact → medium；其余 → low。"""
+    if exact and score >= 90:
+        return "high"
+    if score >= 85:
+        return "medium"
+    return "low"
+
+
+def score_pronunciation(target, transcript):
+    """逐词对齐打分 → {score, exact, words:[{w,status,heard?}], extra:[...]}。
+    status: ok=读对 / wrong=读成别的词 / missing=漏读。extra=多说的词。
+    评审BUG-09：分母取两侧较大值——旧公式 (ok+wrong)/len(tw) 让「多说一整句」
+    也能拿高分；现在 base=ok/max(|tw|,|hw|)，多词按比例扣 extra 分（封顶 50%）。
+    FIX-01（Step A）：新增 basis/advisory/confidence——口径是「转写匹配」而非
+    「发音评分」；ASR 误识（with oat→without、I'd→I）不得输出为确定性错误。"""
+    tw = [w for w in target.split() if _norm_word(w)]
+    hw = [w for w in transcript.split() if _norm_word(w)]
+    if not tw:
+        return {"score": 0, "exact": False, "target": target,
+                "transcript": transcript.strip(), "words": [], "extra": [],
+                "basis": "asr_transcript_alignment", "advisory": True,
+                "confidence": _confidence(0, False)}
+    sm = difflib.SequenceMatcher(None, [_norm_word(w) for w in tw],
+                                 [_norm_word(w) for w in hw], autojunk=False)
+    statuses, extra, ok = [], [], 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for w in tw[i1:i2]:
+                statuses.append({"w": w, "status": "ok"}); ok += 1
+        elif tag == "replace":
+            for k in range(max(i2 - i1, j2 - j1)):
+                if k < i2 - i1 and k < j2 - j1:
+                    statuses.append({"w": tw[i1 + k], "status": "wrong", "heard": hw[j1 + k]})
+                elif k < i2 - i1:
+                    statuses.append({"w": tw[i1 + k], "status": "missing"})
+        elif tag == "delete":
+            for k in range(i1, i2):
+                statuses.append({"w": tw[k], "status": "missing"})
+        elif tag == "insert":
+            extra.extend(hw[j1:j2])
+    denom = max(len(tw), len(hw), 1)            # 关键：分母取两侧较大值
+    base = ok / denom
+    extra_pen = min(0.5, len(extra) / max(len(tw), 1) * 0.5)
+    score = int(round(100 * max(0.0, base - extra_pen)))
+    exact = (ok == len(tw) and not extra)
+    score = max(0, min(100, score))
+    conf = _confidence(score, exact)
+    return {"score": score, "exact": exact, "target": target,
+            "transcript": transcript.strip(), "words": statuses, "extra": extra,
+            "basis": "asr_transcript_alignment",
+            "advisory": conf != "high", "confidence": conf}
+
+
+# 2026-12-29 用户要求：FEAT-11「桌面提醒任务」整体移除——
+# run_notify / schtasks_reminder / REMINDER_TASK 及 /api/reminder/test、/api/reminder/task 已删除。
+
+# ------------------------------------------------------------------
+# FIX-12（M3）：数据模型 v2 —— history + schemaVersion + 每日自动备份
+# ------------------------------------------------------------------
+_BE_AGREE = {
+    "i is": "I am", "he are": "he is", "she are": "she is",
+    "they is": "they are", "you is": "you are", "we is": "we are",
+}
+_DID_PAST = {
+    "went": "go", "ate": "eat", "saw": "see", "came": "come", "bought": "buy",
+    "had": "have", "got": "get", "took": "take", "made": "make", "found": "find",
+    "said": "say", "knew": "know", "thought": "think", "told": "tell",
+    "left": "leave", "felt": "feel", "met": "meet", "wrote": "write",
+    "drank": "drink", "gave": "give", "ran": "run",
+}
+
+# FIX-R4-01（v0.7.12，评审 P0-1 / P1-4）：
+#   · want/need/like… 后直接跟动词原形 → 补 to（I want to order，不是 I want order）
+#   · 三单规则补 go/do/have 等高频动词（不规则映射单列）
+#   · 双重比较级从 15 个词枚举改为全量 -er 形容词表（more taller → taller）
+_BARE_VERBS = (
+    "order|go|see|buy|eat|drink|ask|know|learn|start|stop|stay|come|get|make|take|have|find|"
+    "tell|say|play|watch|read|write|meet|call|help|work|study|live|travel|book|pay|check|sit|"
+    "stand|wait|talk|speak|try|use|open|bring|give|send|do|swim|run|cook|clean|sleep|dance|"
+    "sing|drive|walk|join|visit|finish|practice|relax|rest|chat|keep|borrow|change|move"
+)
+_BARE_VERB_SET = set(_BARE_VERBS.split("|"))
+_WANT_VERBS = "want|need|like|love|hate|hope|plan|try|decide"
+_TP_IRREGULAR = {"go": "goes", "do": "does", "have": "has"}
+_ER_ADJ = (
+    "better|worse|easier|older|younger|bigger|smaller|faster|slower|cheaper|higher|lower|nicer|"
+    "warmer|colder|taller|longer|harder|stronger|louder|cleaner|brighter|darker|deeper|nearer|"
+    "richer|poorer|simpler|larger|happier|busier|prettier|heavier|earlier|shorter|thicker|"
+    "thinner|wider|safer|smarter|further|farther|closer|funnier|drier|wetter"
+)
+# 前置护栏：did/does/do/don't 等助动词后的原形是正确的（Did she say…）
+_TP_AUX_GUARD = re.compile(
+    r"(?:^|\s)(?:did|does|do|didn'?t|doesn'?t|don'?t|will|would|can|could|should|must|may|to|let)\s+$",
+    re.IGNORECASE)
+
+
+def _third_person_skip(m):
+    if _TP_AUX_GUARD.search(m.string[:m.start()]):
+        return True
+    verb = m.group(2).lower()
+    if verb in _WANT_VERBS.split("|"):
+        nxt = re.match(r"\s+([A-Za-z']+)", m.string[m.end():])
+        if nxt and nxt.group(1).lower() in _BARE_VERB_SET:
+            return True   # he want go → 交给「he wants to go」组合规则
+    return False
+
+
+def _third_person_fix(m):
+    verb = m.group(2)
+    low = verb.lower()
+    if low in _TP_IRREGULAR:
+        return f"{m.group(1)} {_TP_IRREGULAR[low]}"
+    return f"{m.group(1)} {verb}s"
+
+
+# FIX-R5-07（v0.7.12，评审 P1-4）：口语缩音是自然口语，不是语法错误 → 移出 GRAMMAR_RULES，
+# 不再判 issue、不进错题本/弱点画像。保留在清单里只作文档/可选提示（advisory）用途。
+COLLOQUIAL_FORMS = (
+    r"\bgonna\b", r"\bwanna\b", r"\bgotta\b", r"\bkinda\b", r"\bsorta\b",
+    r"\blemmes?\b", r"\bgimme\b", r"\bshoulda\b", r"\bcoulda\b", r"\bwoulda\b",
+)
+
+GRAMMAR_RULES = [
+    # ---- 原有：同音词（保守语境限定） ----
+    # (正则, 修正, 中文解释, 弱点分类 cat)  ← FIX-R5-04（v0.7.12）：第 4 元素必须是 data/weakness_rules.json 的规则 id
+    (r"\byour\b(?=\s+(?:the|this|that|is|are|was|were|am|'m|'s|not|very|really|so|best|better|"
+     r"going|coming|leaving|waiting|trying|doing|working|sleeping|looking|listening|reading|running)\b)",
+     "you're", "your 是「你的」，这里应为 you're（you are）", "word_choice"),
+    # 「can here the bird」类：情态动词后几乎必然是 hear（听见），不是 here（这里）
+    (r"\b(can|could|will|would|should|must|did)\s+here\b",
+     "{1} hear", "情态动词后应为 hear（听见），不是 here（这里）", "word_choice"),
+    (r"\btheir\b(?=\s+(?:going|coming|not|here|right|left|very|waiting|already|always|trying)\b)",
+     "they're", "their 是「他们的」，这里应为 they're（they are）", "word_choice"),
+    (r"\bthere\b(?=\s+(?:own|money|books|car|house|friend|parents|name|idea|people|wife|husband|kids)\b)",
+     "their", "there 是「那里」，这里应为 their（他们的）", "word_choice"),
+    (r"\bits\b(?=\s+(?:raining|going|snowing|cold|hot|late|dark|not|been|fine|okay|ok|sunny|windy)\b)",
+     "it's", "its 是「它的」，这里应为 it's（it is）", "word_choice"),
+    (r"\bloose\b(?=\s+(?:weight|a|my|the|your)\b)",
+     "lose", "loose 是「松的」，这里应为 lose（丢失/减掉）", "word_choice"),
+    # ---- A. STT 同音误听（语音转写高频形态） ----
+    # 「to much / two much」→ too much：STT 常把 too 转成 to/two
+    (r"\b(?:to|two)\s+much\b", "too much", "STT 常把 too much 误听成 to/two much", "word_choice"),
+    # 「to + 形容词」→ too：语法上不存在「to 形容词」，必为 too（太……）
+    (r"\bto\b(?=\s+(?:very\s+)?(?:nice|good|bad|cold|hot|tired|expensive|funny|boring|"
+     r"interesting|dark|bright|slow|fast|cheap|dear|old|young|busy|hungry|thirsty)\b)",
+     "too", "这里应为 too（太……），不是 to；形容词前用 too", "word_choice"),
+    # 「their is/was」→ there：their 后必接名词，接 be 动词必为 there be 句型
+    (r"\btheir\b(?=\s+(?:is|was|are|been|being)\b)",
+     "there", "their is/are 应为 there is/are（there be 句型）", "word_choice"),
+    # 「its a/an」→ it's：后接冠词必为 it is
+    (r"\bits\b(?=\s+(?:a|an)\b)", "it's", "后接冠词时应为 it's（it is），不是 its", "word_choice"),
+    # ---- C. 中式口语高频语法错误 ----
+    # 三单 + want/need/like… + 动词原形（he want go home → he wants to go home）
+    # 必须排在通用三单规则之前，且通用三单规则的 lambda 会让位给本条
+    (r"\b(he|she|it)\s+(" + _WANT_VERBS + r")\s+(" + _BARE_VERBS + r")\b",
+     lambda m: None if _TP_AUX_GUARD.search(m.string[:m.start()])
+     else f"{m.group(1)} {m.group(2)}s to {m.group(3)}",
+     "第三人称单数 + want/need/like 后接动词：he wants to go / she likes to order", "verb_pattern"),
+    # want/need/like… 后直接跟动词原形 → 加 to（I want order → I want to order）
+    (r"\b(" + _WANT_VERBS + r")\s+(" + _BARE_VERBS + r")\b",
+     lambda m: None if re.search(r"(?:^|\s)(?:he|she|it)\s+$", m.string[:m.start()], re.IGNORECASE)
+     else f"{m.group(1)} to {m.group(2)}",
+     "want/need/like 后接动词要加 to：want to order / need to go", "verb_pattern"),
+    # 三单：he/she/it + 规则动词原形 → 加 -s（go/do/have 不规则单列）
+    (r"\b(he|she|it)\s+(want|like|need|say|look|work|live|come|speak|play|use|help|call|"
+     r"open|clean|cook|drive|walk|stay|ask|finish|smoke|listen|order|go|do|have|get|make|take|"
+     r"know|think|give|find|tell|feel|put|bring|begin|keep|hold|write|stand|hear|mean|set|meet|"
+     r"run|pay|sit|read|grow|lose|fall|send|build|understand|draw|break|spend|cut|rise)\b",
+     lambda m: None if _third_person_skip(m) else _third_person_fix(m),
+     "第三人称单数：he/she/it 后动词加 -s（he wants / she likes）", "agreement"),
+    (r"\b(he|she|it)\s+don't\b", "{1} doesn't", "第三人称单数否定：he/she/it 用 doesn't，不用 don't", "agreement"),
+    # be 动词搭配错误（I is / he are 类）
+    (r"\b(I\s+is|he\s+are|she\s+are|they\s+is|you\s+is|we\s+is)\b",
+     lambda m: _BE_AGREE.get(re.sub(r"\s+", " ", m.group(1)).lower(), m.group(1)),
+     "主谓一致：I am / he is / they are", "agreement"),
+    # 「I am agree」（「我同意」直译）→ I agree
+    (r"\bI\s+am\s+agree\b", "I agree", "agree 是动词，不加 am：I agree", "verb_pattern"),
+    # 「I no + 动词」（「我不……」直译）→ I don't + 动词
+    (r"\bI\s+no\s+(have|like|want|need|know|understand|smoke|drink|play|work|go|eat)\b",
+     lambda m: f"I don't {m.group(1)}", "否定用 don't：I don't have，不是 I no have", "negation"),
+    # 情态动词后不加 to
+    (r"\b(can|could|will|would|should|must)\s+to\b", "{1}", "情态动词（can/will/must…）后不加 to", "modal_aux"),
+    # did / didn't 后动词原形
+    (r"(\bdidn'?t|\bdid\s+not|\bdid)\s+(went|ate|saw|came|bought|had|got|took|made|found|"
+     r"said|knew|thought|told|left|felt|met|wrote|drank|gave|ran)\b",
+     lambda m: f"{m.group(1)} {_DID_PAST[m.group(2)]}", "did/didn't 后动词用原形：didn't go，不是 didn't went", "modal_aux"),
+    # FIX-R4-02（v0.7.12 真机补充）：助动词否定后接 has → have
+    # 真机案例：「Don't has any idea.」旧版规则没命中 → 落到 3B 被改成「Don't know any idea.」（错改）
+    (r"\b(don'?t|doesn'?t|didn'?t|do\s+not|does\s+not|did\s+not|do|does|did)\s+has\b",
+     "{1} have", "助动词 do/does/did（含否定）后接动词原形：don't have，不是 don't has", "modal_aux"),
+    # 「for to」→ for
+    (r"\bfor\s+to\b", "for", "介词 for 后不加 to", "verb_pattern"),
+    # ---- D. 冗余表达 ----
+    # FIX-R4-01：双重比较级改为全量 -er 形容词表（more taller → taller，more easier → easier）
+    (r"\bmore\s+(" + _ER_ADJ + r")\b", "{1}", "双重比较级冗余：直接用 better/easier/taller，不说 more better", "comparison"),
+    (r"\breturn\s+back\b", "return", "return 本身含「返回」，去掉 back", "redundancy"),
+    (r"\brepeat\s+again\b", "repeat", "repeat 本身含「重复」，去掉 again", "redundancy"),
+    (r"\bdiscuss\s+about\b", "discuss", "discuss 是及物动词，不加 about：discuss the plan", "prepositions"),
+    (r"\bexplain\s+(me|us|him|her|them)\b", "explain to {1}", "explain 接人要用 to：explain to me", "prepositions"),
+    (r"\bmarried\s+with\b", "married", "「与某人结婚」用 marry sb / be married to，不说 married with", "prepositions"),
+    (r"\benter\s+in(?:to)?\b", "enter", "enter 是及物动词，不加 in：enter the room", "prepositions"),
+    # ---- E. FIX-R5-02（v0.7.12，评审 P0-2）：真机高频错句的确定性规则（不交给 3B，避免错改） ----
+    # there be 主谓一致（复数限定词）：There is many/several/few books → There are …
+    (r"\bthere\s+(is|was)\s+(many|several|few|a\s+number\s+of|two|three|four|five|six|seven|eight|nine|ten)\b",
+     lambda m: f"there {'are' if m.group(1).lower() == 'is' else 'were'} {m.group(2)}",
+     "there be 就近一致：后面的主语是复数，用 there are/were", "agreement"),
+    # 助动词 + 情态动词叠用：Do you can … → Can you …（do/does/did 与情态动词不能叠用）
+    (r"\b(do|does|did)\s+(i|you|he|she|it|we|they)\s+(can|could|will|would|should|must)\b",
+     lambda m: f"{m.group(3)} {m.group(2)}",
+     "疑问句里 do/does/did 与情态动词不能叠用：Do you can → Can you", "modal_aux"),
+    (r"\b(do|does|did)\s+(can|could|will|would|should|must)\b",
+     lambda m: m.group(2),
+     "do/does/did 与情态动词不能叠用：去掉 do/does/did", "modal_aux"),
+    # It's rain / It's snow → It's raining / It's snowing（天气用现在进行时）
+    (r"\bit'?s\s+(rain|snow)\b(?=\s*(?:now|today|outside|here|hard|heavily|,|\.|!|\?|$))",
+     lambda m: f"it's {m.group(1)}ing",
+     "天气用现在进行时：It's raining / It's snowing", "tense"),
+    # said me that → told me that（said 不直接接人）
+    (r"\bsaid\s+(me|him|her|us|them)\s+that\b",
+     lambda m: f"told {m.group(1)} that", "said 不直接接人：say to sb 或 tell sb that", "tense"),
+]
+
+# ---------- STT 转写预处理（确定性，不占 issues） ----------
+_STT_FILLER = re.compile(r"^(?:um+|uh+|er+|erm+|mm+|hmm+|ah+)\s*[.,!]?\s+", re.IGNORECASE)
+
+def clean_transcript(text):
+    """剥离语音识别文本开头的填充词（um/uh/er…）并折叠多余空格。
+    「um, I want…」→「I want…」；只在 /api/llm/grammar 入口调用，
+    不算纠错 issue、不影响 golden 规则层。"""
+    t = re.sub(r"\s+", " ", (text or "").strip())
+    for _ in range(3):  # 连续多个填充词，防呆上限
+        m = _STT_FILLER.match(t)
+        if not m:
+            break
+        t = t[m.end():]
+    return t
+
+def grammar_rules(text):
+    """跑确定性同音词/语法/冗余规则，返回 [{fragment, fix, why, cat}]。
+    FIX-R5-13（v0.7.12）：同一规则在句中出现多处时逐处匹配（旧版 re.search 只改第一处）；
+    FIX-R5-04（v0.7.12）：每条带 cat（弱点分类 id，对应 data/weakness_rules.json）。"""
+    out, seen = [], set()
+    for rule in GRAMMAR_RULES:
+        pattern, fix, why = rule[0], rule[1], rule[2]
+        cat = rule[3] if len(rule) > 3 else ""
+        for m in list(re.finditer(pattern, text, re.IGNORECASE))[:2]:
+            # fix 三种形态：函数（不规则变化；返回 None → 上下文护栏跳过本条）/ 模板 {1} / 纯文本
+            f = fix
+            if callable(f):
+                f = f(m)
+                if not f:
+                    continue  # 规则自带的上下文护栏判定「此处无错」→ 跳过
+            elif "{" in f:
+                f = re.sub(r"\{(\d)\}", lambda mm: m.group(int(mm.group(1))) or "", f)
+            k = (m.group(0).lower(), f.lower())
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append({"fragment": m.group(0), "fix": f, "why": why, "cat": cat})
+    # FIX-02（BUG-02）：「句首大写」不再占用 issue——它是规范化步骤（normalize_sentence），
+    # 原实现命中后把 LLM 纠错结果整体吞掉（规则优先 + 短路），现在两者合并。
+    return out
+
+def normalize_sentence(text):
+    """FIX-02：句首小写→大写规范化。不占用 issue、不触发短路、不进 issues 体系。"""
+    t = (text or '').strip()
+    return (t[0].upper() + t[1:]) if t and 'a' <= t[0] <= 'z' else t
+
+def apply_grammar_fixes(text, detail):
+    """把 issues 逐条替换回原句，得到「修正后的完整句子」（BUG-04 对照展示用）。
+    结尾统一走 normalize_sentence（FIX-02：句首大写规范化，规则 + LLM 替换一起应用）。"""
+    out = text
+    for it in detail or []:
+        frag = (it.get("fragment") or "").strip()
+        fix = (it.get("fix") or "").strip()
+        if not frag or not fix or len(frag) <= 1:
+            # 单字符条目：跳过全局 sub，防止把词中的单字母误替换
+            continue
+        out = re.sub(re.escape(frag), lambda _m: fix, out, flags=re.IGNORECASE)   # FIX-R5-13：同句多处全部替换
+    return normalize_sentence(out)
+
+# ---------- 评审BUG-03（P0-3）：纠错保守合并 + 护栏 ----------
+# 固定搭配保护表：纠错不得吞掉原文里的这些搭配（3B 常把 going to 当错误改写）
+PROTECTED_PHRASES = (
+    "going to", "want to", "wanna", "have to", "has to", "had to", "used to",
+    "able to", "supposed to", "looking forward to", "would like to", "there is",
+    "there are", "a lot of", "kind of", "sort of", "in order to",
+)
+
+def _protect_ok(text, corrected):
+    """纠错不得吞掉原文中的固定搭配（评审BUG-03）。"""
+    if not corrected:
+        return False
+    low_t, low_c = text.lower(), corrected.lower()
+    return all(p not in low_t or p in low_c
+               or (p == "there is" and "there are" in low_c)
+               or (p == "there are" and "there is" in low_c)
+               for p in PROTECTED_PHRASES)
+
+# ---------- FIX-R4-01（v0.7.12，评审 P0-1）：纠错护栏 2.0 ----------
+GRAMMAR_MAX_CHARS = 300   # /api/llm/grammar 的 text 长度上限（超长直接 400，不再截断/硬判）
+
+def _tokens(text):
+    return re.findall(r"[a-z0-9']+", (text or "").lower())
+
+
+def _fold_repeats(tokens):
+    """折叠紧邻重复的 n-gram（n=4,3,2）：['a','b','c','b','c'] → ['a','b','c']"""
+    toks = list(tokens)
+    changed = True
+    while changed:
+        changed = False
+        i = 0
+        while i < len(toks):
+            hit = False
+            for n in (4, 3, 2):
+                if i + 2 * n <= len(toks) and toks[i:i + n] == toks[i + n:i + 2 * n]:
+                    del toks[i + n:i + 2 * n]
+                    changed = True
+                    hit = True
+                    break
+            if not hit:
+                i += 1
+    return toks
+
+
+def correction_is_copy_paste(orig, corrected):
+    """3B 的 corrected 把原文片段再抄一遍（'...flat white flat white'）→ 判为异常修正。
+    规则：① corrected 新增了原句没有的「紧邻重复 n-gram」；② 新增三连重复词；
+    ③ 词数异常膨胀（增量 > max(2, 原词数/2)）。"""
+    if not orig or not corrected:
+        return False
+    ot, ct = _tokens(orig), _tokens(corrected)
+    if not ct:
+        return False
+    # ① 紧邻重复 n-gram（原句没有这种重复）
+    if _fold_repeats(ot) == ot and _fold_repeats(ct) != ct:
+        return True
+    # ② 三连重复词（原句没有）
+    for i in range(len(ct) - 2):
+        if ct[i] == ct[i + 1] == ct[i + 2]:
+            if not any(ot[j] == ot[j + 1] == ot[j + 2] for j in range(len(ot) - 2)):
+                return True
+    # ③ 词数异常膨胀
+    if len(ct) - len(ot) > max(2, len(ot) // 2):
+        return True
+    return False
+
+
+def fix_is_noop_copy(text, fragment, fix):
+    """单条改写「把 fragment 后面的原文再抄一遍」：
+    text='I want order a flat white.'，fragment='order a'，fix='order a flat white' → True。"""
+    t, frag, fx = (text or ""), (fragment or "").strip(), (fix or "").strip()
+    if not t or not frag or not fx:
+        return False
+    if not fx.lower().startswith(frag.lower()) or len(fx) <= len(frag):
+        return False
+    m = re.search(re.escape(frag), t, re.IGNORECASE)
+    if not m:
+        return False
+    rest = fx[len(frag):].strip()
+    tail = t[m.end():].lstrip()
+    if not rest or not tail:
+        return False
+    return tail.lower().startswith(rest.lower())
+
+
+def llm_correction_reasonable(orig, corrected, detail):
+    """整句改写护栏（评审BUG-03）：LLM 的 corrected 不得重写整句、不得增删否定/时态词。
+    FIX-R4-01：额外的「复制粘贴式修正」（flat white flat white）一律判为不可信。"""
+    if not corrected or corrected.strip() == orig.strip():
+        return False
+    if correction_is_copy_paste(orig, corrected):
+        return False
+    if not _protect_ok(orig, corrected):
+        return False
+    import difflib
+    ow, cw = orig.split(), corrected.split()
+    sm = difflib.SequenceMatcher(None, ow, cw, autojunk=False)
+    changed = sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in sm.get_opcodes() if tag != "equal")
+    if changed > max(2, len(ow) // 3 + 1):
+        return False
+    # 否定/时态词不得凭空增删（to 的增删交给搭配保护与 detail 明示）
+    for w in ("not", "no", "n't", "never", "already", "yet"):
+        if (w in orig.lower().split()) != (w in corrected.lower().split()):
+            return False
+    return True
+
+# why 模糊/错误模板黑名单 → 中性表述（评审BUG-03：不让 3B 自由生成语法术语）
+_VAGUE_WHY = re.compile(r"(主语前加|直接使用动词原形|不需要在|去掉\s*s|不加\s*s)", re.IGNORECASE)
+
+def sanitize_why(fix, why):
+    if not why:
+        return ""
+    if _VAGUE_WHY.search(why):
+        return (f"建议改为「{fix}」，请对照标准说法朗读记忆" if fix else "请对照标准说法朗读记忆")
+    return why
+
+# ---------- FIX-R3-03：LLM 纠错的 why 模板化（宁可不说理由，也不说错理由） ----------
+_BAD_TERM = re.compile(
+    r"助动词过去式|感官动词|正在进行|单数第三人称形式不一致|形式不匹配|be动词.*不(匹配|一致)|"
+    r"固定搭配，不能单独使用|不需要修正|不需要在|主语前加|表示已经完成", re.IGNORECASE)
+
+def _canon_third_person(f, x):
+    m = re.fullmatch(r"\s*(he|she|it)\s+([A-Za-z]+)\s*", f, re.IGNORECASE)
+    m2 = re.fullmatch(r"\s*(he|she|it)\s+([A-Za-z]+)\s*", x, re.IGNORECASE)
+    if not m or not m2:
+        return False
+    return m2.group(2).lower() == m.group(2).lower() + "s"
+
+_CANON = [
+    (_canon_third_person, "主语是第三人称单数，动词加 -s"),
+    (lambda f, x: bool(re.search(r"\b(have|has)\b", f, re.I)) and
+                  bool(re.search(r"\b(gone|been)\b", x, re.I)), "have/has 后接过去分词"),
+    (lambda f, x: bool(re.search(r"\b(did|didn't|did not|does|doesn't|do|don't)\b\s+\S+", f, re.I)),
+     "助动词 did/does/do 后动词用原形"),
+    (lambda f, x: "looking forward to" in f.lower() or "look forward to" in f.lower(),
+     "look forward to 后接名词或动名词（-ing）"),
+    (lambda f, x: "there is" in f.lower() and x.lower().strip().startswith("there are"),
+     "there be 就近一致：复数用 there are"),
+    # FIX-R5-02（v0.7.12）：新增 3 条标准表述（LLM 建议命中这些模式时 why 用模板，不让 3B 自由发挥）
+    (lambda f, x: bool(re.search(r"\bsaid\s+(me|him|her|us|them)\b", f, re.I))
+                  and bool(re.search(r"\btold\s+", x, re.I)),
+     "said 不直接接人：用 told me that 或 said to me that"),
+    (lambda f, x: bool(re.search(r"\b(do|does|did)\s+(i|you|he|she|it|we|they)?\s*(can|could|will|would|should|must)\b", f, re.I))
+                  and not re.search(r"\b(do|does|did)\b", x, re.I),
+     "疑问句里 do/does/did 与情态动词不能叠用：Can you…，不说 Do you can…"),
+    (lambda f, x: bool(re.search(r"\b(rain|snow)\b", f, re.I)) and bool(re.search(r"\b(rain|snow)ing\b", x, re.I)),
+     "天气用现在进行时：It's raining / It's snowing"),
+]
+
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+def canonical_why(fragment, fix, why):
+    """FIX-R3-03：LLM 条目的中文理由模板化——命中已知模式用标准表述；
+    原文含错误术语/空/过长 → 返回 ""（不如不说）。
+    FIX-R5-02（v0.7.12，评审 P2-5）：理由必须是中文——纯英文（"help me alone sounds incomplete"）
+    或中文夹整句英文（≥4 个英文词）一律丢弃。"""
+    f, x = str(fragment or ""), str(fix or "")
+    for pred, text in _CANON:
+        try:
+            if pred(f, x):
+                return text
+        except Exception:
+            pass
+    w = (why or "").strip()
+    if not w or _BAD_TERM.search(w) or len(w) > 40:
+        return ""
+    if not _CJK_RE.search(w):
+        return ""
+    if len(re.findall(r"[A-Za-z]{2,}", w)) > 3:
+        return ""
+    return w
+
+def synthesize_detail_from_better(text, better, max_issues=2, max_changed=4):
+    """FIX-R3-01：把整句 better 拆成逐条 {fragment, fix, why}；拆不动返回 []。
+    仅接受『等长替换块』（go→goes / is→are），避免把大改写硬塞成片段。"""
+    a = re.findall(r"\S+", text or "")
+    b = re.findall(r"\S+", better or "")
+    if not a or not b or a == b:
+        return []
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    out, changed = [], 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag != "replace" or (i2 - i1) != (j2 - j1):
+            return []                      # 有增删/不等长 → 拆不动
+        changed += (i2 - i1)
+        frag, fix = " ".join(a[i1:i2]), " ".join(b[j1:j2])
+        if frag and fix and frag.lower() != fix.lower():
+            out.append({"fragment": frag, "fix": fix, "why": ""})
+    if not out or changed > max_changed or len(out) > max_issues:
+        return []
+    return out
+
+def build_template_tips(chat, limit=2):
+    """FIX-R3-02：复盘建议的确定性模板兜底——只用会话里真实出现过的事实，不产生空话。"""
+    tips = []
+    for f in (chat.get("fixes") or [])[:limit]:
+        if not isinstance(f, dict):
+            continue
+        b, a = str(f.get("before") or "").strip(), str(f.get("after") or "").strip()
+        if b and a and b.lower() != a.lower():
+            tips.append(f"「{b}」→「{a}」")
+    if not tips:
+        words = [str(w).strip() for w in (chat.get("newWords") or []) if str(w).strip()][:2]
+        try:
+            turns = int(chat.get("turns") or 0)
+        except Exception:
+            turns = 0
+        if words and turns >= 2:
+            tips.append("本次新词：" + "、".join(f"「{w}」" for w in words) + "，下次对话试着用出来")
+    return tips[:limit]
+
+def merge_grammar(rule_detail, llm_detail, text=""):
+    """评审BUG-03（P0-3）：规则命中即保守——规则有命中时只返回规则结果，
+    LLM 不参与本句的 issues/corrected（避免 3B 在规则命中后乱改其他片段）。
+    无规则命中时，LLM 结果逐条过护栏：fragment 必须在原句、替换后固定搭配不丢失、
+    忽略单字符零碎改写、去重；最多 4 条，防刷屏。"""
+    merged = [d for d in (rule_detail or []) if d.get("fragment")][:4]
+    if merged:
+        return merged
+    low_text = (text or "").lower()
+    seen = set()
+    out = []
+    for d in llm_detail or []:
+        frag = (d.get("fragment") or "").strip()
+        fix = (d.get("fix") or "").strip()
+        if not frag or frag.lower() not in low_text:
+            continue  # fragment 不在原句 → LLM 乱改，丢弃
+        if fix and frag.lower() == fix.lower():
+            continue  # 「修正」与原文相同 → 3B 无效改写，丢弃（评审BUG-03）
+        if fix and fix_is_noop_copy(text, frag, fix):
+            continue  # FIX-R4-01：「把后文再抄一遍」式假修正（order a→order a flat white）→ 丢弃
+        if fix and not _protect_ok(text, text.replace(frag, fix, 1)):
+            continue  # 替换会吞掉固定搭配 → 丢弃
+        if len(frag) == 1 and frag.isalpha():
+            continue  # 单字符零碎改写（大小写由 normalize_sentence 处理）
+        k = (frag.lower(), fix.lower())
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append({"fragment": frag, "fix": fix,
+                    "why": canonical_why(frag, fix, str(d.get("why") or "").strip())})
+    return out[:4]
+
+def build_issue_lines(detail, extra=None):
+    """把结构化 issues 拼成前端旧解析用的字符串行（原 do_POST 内联逻辑抽出）。"""
+    strs = []
+    for d in detail or []:
+        line = "；".join(x for x in [
+            (f'问题片段 "{d["fragment"]}"' if d.get("fragment") else ""),
+            (f"改为 {d['fix']}" if d.get("fix") else ""),
+            d.get("why") or ""] if x)
+        if line:
+            strs.append(line)
+    if extra:
+        strs.extend(extra)
+    return strs
+
+# MU-2（2026-12-29 多用户隔离）：原来的「PROGRESS_FILE 不存在则写空骨架」已移除——
+# 私有数据按用户存 data/users/<uid>/，骨架由 users.ensure_skeleton() 在建用户/迁移时写入。
+
+# ------------------------------------------------------------------
+# 模型库（内置清单；下载链接均为官方直链）
+# ------------------------------------------------------------------

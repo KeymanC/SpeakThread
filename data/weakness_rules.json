@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-31",
+  "halfLifeDays": 14,
+  "listenLowScore": 70,
+  "lessonScoreLine": 85,
+  "rules": [
+    {
+      "id": "past_tense",
+      "label": "一般过去时",
+      "zh": ["过去式", "过去时"],
+      "en": "\\b(?:goed|writed|thinked|speaked|teached|finded|buyed|drinked|sleeped|runned|swimmed|comeed|holded|keeped|breaked|choosed|broughted|taked|gived|haved|catched|fighted|getted|seeed|telled|wented|doed|sawed|hitted)\\b",
+      "task": { "title": "5 分钟重练过去式", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "past_tense" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "articles",
+      "label": "冠词（a/an/the）",
+      "zh": ["冠词"],
+      "en": "\\b(?:a|an|the)\\s+(?:a|an|the)\\b|\\bthe\\s+(?:hour|honour)\\b",
+      "task": { "title": "5 分钟重练冠词", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "articles" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "agreement",
+      "label": "主谓一致 / 单复数",
+      "zh": ["主谓", "一致", "单数", "复数", "三单"],
+      "en": "",
+      "task": { "title": "5 分钟重练主谓一致", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "agreement" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "prepositions",
+      "label": "介词搭配",
+      "zh": ["介词"],
+      "en": "",
+      "task": { "title": "5 分钟重练介词搭配", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "prepositions" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "sentence_pattern",
+      "label": "句型 / 语序",
+      "zh": ["语序", "句型", "疑问句", "陈述语序"],
+      "en": "",
+      "task": { "title": "5 分钟重练目标句型", "minutes": 5, "action": { "kind": "lesson_target", "params": {} }, "cta": "#courses" }
+    },
+    {
+      "id": "verb_pattern",
+      "label": "动词搭配（want to do 等）",
+      "zh": ["动词搭配", "后接动词", "want to"],
+      "en": "",
+      "task": { "title": "5 分钟重练动词搭配", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "verb_pattern" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "modal_aux",
+      "label": "情态动词 / 助动词",
+      "zh": ["情态动词", "助动词", "情态"],
+      "en": "",
+      "task": { "title": "5 分钟重练情态动词/助动词", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "modal_aux" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "tense",
+      "label": "时态（进行时 / 过去时）",
+      "zh": ["时态", "进行时", "过去时"],
+      "en": "",
+      "task": { "title": "5 分钟重练时态", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "tense" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "comparison",
+      "label": "比较级",
+      "zh": ["比较级"],
+      "en": "",
+      "task": { "title": "5 分钟重练比较级", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "comparison" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "negation",
+      "label": "否定句",
+      "zh": ["否定"],
+      "en": "",
+      "task": { "title": "5 分钟重练否定句", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "negation" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "word_choice",
+      "label": "易混词 / 同音词",
+      "zh": ["同音", "易混", "用词", "拼错"],
+      "en": "",
+      "task": { "title": "5 分钟辨析易混词", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "word_choice" } }, "cta": "#vocab" }
+    },
+    {
+      "id": "redundancy",
+      "label": "冗余表达",
+      "zh": ["冗余", "重复"],
+      "en": "",
+      "task": { "title": "5 分钟纠冗余表达", "minutes": 5, "action": { "kind": "mistake_review", "params": { "tag": "redundancy" } }, "cta": "#vocab" }
+    }
+  ],
+  "special": {
+    "vocab_lapse": { "label": "词汇遗忘", "task": { "title": "5 分钟复习到期单词", "minutes": 5, "action": { "kind": "review_due", "params": {} }, "cta": "#vocab" } },
+    "listening": { "label": "听读失分句", "task": { "title": "重练 1 句听读", "minutes": 3, "action": { "kind": "listen_one", "params": {} }, "cta": "#listening" } }
+  }
+}

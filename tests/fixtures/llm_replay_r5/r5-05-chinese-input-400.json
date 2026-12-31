@@ -1,0 +1,16 @@
+{
+  "id": "r5-05-chinese-input-400",
+  "note": "非英文输入直接 400 INVALID_FIELD，不再交给 3B 判 clean",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "我昨天去了公园玩得很开心",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": true, \"issues\": [], \"better\": \"\"}"
+  ],
+  "expect": {
+    "status": 400,
+    "llm_not_called": true
+  }
+}

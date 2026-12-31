@@ -1,0 +1,121 @@
+﻿# NEW-07 发布门禁一键脚本（v0.7.12 更新）
+# 用法：在任意位置运行  powershell -File "<项目根>\tools\smoke_release.ps1"
+# 任一步失败即中止并返回非零退出码；全绿才可发布。
+#
+# v0.7.12 变更（FIX-R4-15）：
+#   - Step 改为 try/catch + $LASTEXITCODE + $global:LASTEXITCODE 复位：旧版只查 $LASTEXITCODE，
+#     PowerShell 函数里 throw 出来的错误（如 node 找不到）不会计入失败；
+#   - 第 2 步改成显式文件列表（tests\*.test.mjs + js\core\core.test.mjs）：旧版只扫 tests\，
+#     core.test.mjs 从来没被门禁跑过；
+#   - 第 5 步：没有 .git 目录（解压包/拷贝分发）时跳过并明确提示，不再误报失败；
+#   - 新增第 6 步：tests\run_llm_replay.py（录制 LLM 回复离线回放，不依赖模型在跑，≤5 秒）。
+
+# PS 5.1 坑：$ErrorActionPreference=Stop 时原生进程写 stderr 会变成终止性 NativeCommandError，
+# 且 2>$null / *>$null 重定向拦不住（pytest 未装、后端测试写服务日志都会误杀整个门禁）。
+# 改用 Continue + Step 内显式捕获异常与退出码。
+$ErrorActionPreference = 'Continue'
+$root = Split-Path $PSScriptRoot -Parent
+Set-Location $root
+$py = Join-Path $root 'runtime\python\python.exe'
+if (-not (Test-Path $py)) { throw "缺少 $py —— runtime\python 不存在" }
+$env:PYTHONIOENCODING = 'utf-8'
+
+$failed = @()
+function Step($name, $script) {
+    Write-Host "`n=== $name ===" -ForegroundColor Cyan
+    $ok = $true
+    $why = ''
+    try {
+        & $script
+        if ($LASTEXITCODE -ne 0) { $ok = $false; $why = "exit $LASTEXITCODE" }
+    } catch {
+        $ok = $false
+        $why = $_.Exception.Message
+    }
+    $global:LASTEXITCODE = 0
+    if ($ok) {
+        Write-Host "  ✓ $name 通过" -ForegroundColor Green
+    } else {
+        $script:failed += $name
+        Write-Host "  !! $name 失败（$why）" -ForegroundColor Red
+    }
+}
+
+# 1) 后端单测 + API 契约（pytest 可用则用，否则退回 unittest 逐文件跑）
+Step '后端测试（pytest / unittest）' {
+    $hasPytest = $false
+    try {
+        & $py -m pytest --version *> $null
+        $hasPytest = ($LASTEXITCODE -eq 0)
+    } catch { }
+    if ($hasPytest) {
+        & $py -m pytest tests -q -p no:cacheprovider
+    } else {
+        Get-ChildItem tests -Filter 'test_*.py' | ForEach-Object {
+            Write-Host "-- $($_.Name)"
+            & $py (Join-Path 'tests' $_.Name)
+            if ($LASTEXITCODE -ne 0) { throw "$($_.Name) FAILED" }
+        }
+    }
+}
+
+# 2) 前端纯函数单测（node --test；显式列出 tests\*.test.mjs + js\core\core.test.mjs）
+Step '前端单测（node --test）' {
+    $nodeCmd = if (Get-Command node -ErrorAction SilentlyContinue) { 'node' }
+               elseif (Test-Path (Join-Path $root 'tools\node-v22.14.0-win-x64\node.exe')) { Join-Path $root 'tools\node-v22.14.0-win-x64\node.exe' }
+               else { throw '找不到 node（PATH 或 tools\node-* 均无）' }
+    $files = @()
+    $files += Get-ChildItem tests -Filter '*.test.mjs' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+    $core = Join-Path $root 'js\core\core.test.mjs'
+    if (Test-Path $core) { $files += $core }
+    if (-not $files -or $files.Count -eq 0) { throw '没有任何 *.test.mjs 用例文件' }
+    Write-Host ("  用例文件：" + (($files | ForEach-Object { Split-Path $_ -Leaf }) -join ', '))
+    & $nodeCmd --test $files
+}
+
+# 3) 数据质量门禁（词库/课程数据/术语表）
+Step '数据质量（validate_content.py）' {
+    & $py tools\validate_content.py
+}
+
+# 4) 语法 golden 回归（纯函数，不依赖 LLM 在线）
+Step '语法 golden（run_grammar_golden.py）' {
+    & $py tests\run_grammar_golden.py
+}
+
+# 5) 工作区必须干净（防止「改完没提交」；没有 .git 的分发副本自动跳过）
+Step '工作区干净检查' {
+    if (-not (Test-Path (Join-Path $root '.git'))) {
+        Write-Host '  未检测到 .git 目录（解压包/拷贝分发场景）——跳过本步。'
+        return
+    }
+    $st = git status --porcelain
+    if ($LASTEXITCODE -ne 0) { throw 'git status 执行失败（git 不可用？）' }
+    if ($st) {
+        Write-Host $st
+        throw 'working tree not clean — commit before release'
+    }
+    Write-Host 'working tree clean'
+}
+
+# 6) LLM 回放回归（录制回复 + monkeypatch，不依赖本地模型在跑；v0.7.12 新增）
+Step 'LLM 回放（run_llm_replay.py）' {
+    & $py tests\run_llm_replay.py
+}
+
+# 7) R5 回放（v0.7.12 新增）：纠错二段核验 / 查词退化 / 翻译闸门的 11 条录制回放
+Step 'R5 回放（run_llm_replay_r5.py）' {
+    & $py tests\run_llm_replay_r5.py
+}
+
+Write-Host "`n================ 门禁结果 ================" -ForegroundColor $(if ($failed.Count) { 'Red' } else { 'Green' })
+if ($failed.Count) {
+    Write-Host "失败步骤：$($failed -join ', ')" -ForegroundColor Red
+    exit 1
+}
+Write-Host '全部通过 ✓ 可以发布' -ForegroundColor Green
+exit 0
+
+# —— 浏览器冒烟（可选，装好 playwright 后启用）——
+# & $py -m playwright install chromium
+# & $py -m pytest tests\e2e -q

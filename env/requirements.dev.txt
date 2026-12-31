@@ -1,0 +1,4 @@
+# 开发/测试专用依赖（不随运行时自动安装；runtime 里已装 pytest 时可直接跑测试）
+# 安装：runtime\python\python.exe -m pip install -r env\requirements.dev.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+pytest>=8,<10
+pytest-timeout>=2.3

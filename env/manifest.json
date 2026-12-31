@@ -1,0 +1,89 @@
+﻿{
+  "project": "SpeakThread",
+  "platform": "win-x64",
+  "python": {
+    "version": "3.13.7",
+    "flavor": "embeddable",
+    "url_huawei": "https://mirrors.huaweicloud.com/python/3.13.7/python-3.13.7-embed-amd64.zip",
+    "url_official": "https://www.python.org/ftp/python/3.13.7/python-3.13.7-embed-amd64.zip",
+    "install_dir": "runtime/python",
+    "note": "embeddable zip includes pip via get-pip.py",
+    "get_pip_urls": [
+      "https://bootstrap.pypa.io/get-pip.py"
+    ],
+    "get_pip_note": "bootstrap.pypa.io is tried first: the aliyun mirror serves a stale get-pip.py (pip 21.x) that downloads fine but crashes on Python 3.13 (ModuleNotFoundError: distutils). setup.ps1 runs each URL in order until pip is really installed."
+  },
+  "pip_mirror": "https://pypi.tuna.tsinghua.edu.cn/simple",
+  "requirements_lock": "env/requirements.lock.txt",
+  "requirements_cuda_lock": "env/requirements.cuda.lock.txt",
+  "nvidia_wheels": [
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12",
+    "nvidia-cuda-nvrtc-cu12"
+  ],
+  "llama_cpp": {
+    "cuda_dir": "llama.cpp/cuda",
+    "cpu_dir": "llama.cpp/cpu",
+    "server_exe": "llama-server.exe",
+    "repo": "ggml-org/llama.cpp",
+    "release_tag": "b8832",
+    "installer": "env/setup_llamacpp.ps1",
+    "note": "setup.ps1 step 6/7 auto-downloads release b8832 per-GPU: all GPUs compute_cap>=7.5 -> cuda-13.1, any card in [5.0,7.5) -> cuda-12.4, no/old/unresolvable GPU -> cpu; idempotent"
+  },
+  "models": {
+    "llm": {
+      "dir": "models/llm",
+      "files": [
+        "qwen2.5-3b-gguf.gguf",
+        "qwen2.5-7b-gguf.gguf"
+      ],
+      "any_of": true,
+      "required": [
+        "qwen2.5-3b-gguf.gguf",
+        "qwen2.5-7b-gguf.gguf"
+      ],
+      "size_gb": 1.96,
+      "auto_download": false,
+      "note": "2GB+ model, download via in-app model library, not auto-downloaded by setup.ps1; 任一 gguf 存在即算有可用 LLM（required 为「任一」语义，any_of=true）"
+    },
+    "stt": {
+      "dir": "models/stt",
+      "models": [
+        "whisper-tiny",
+        "whisper-small"
+      ],
+      "required": [
+        "whisper-small"
+      ],
+      "auto_download": false,
+      "source": "hf-mirror.com",
+      "hf_repo": "Systran/faster-whisper",
+      "sizes": {
+        "whisper-tiny": "~75MB",
+        "whisper-small": "~460MB"
+      },
+      "note": "v0.7.12: STT model is NOT auto-downloaded on first use. setup only detects it; the user downloads Whisper Small (~480MB) from the in-app Model Library (Settings -> Models). If missing, the mic hint says so and the Model Library download retries 429/network errors."
+    },
+    "tts": {
+      "dir": "models/tts",
+      "voices": [
+        "en_US-amy-medium",
+        "en_US-lessac-medium",
+        "en_GB-alan-medium"
+      ],
+      "required": [
+        "en_US-lessac-medium"
+      ],
+      "auto_download": false,
+      "note": "piper voices, download via in-app model library; required 之外的是可选音色"
+    }
+  },
+  "env_state_file": "runtime/env_state.json",
+  "cuda_strategy": {
+    "default": "cuda",
+    "fallback": "cpu",
+    "detection": "nvidia-smi",
+    "pip_wheels": true,
+    "dll_search": "prepend nvidia/*/bin to PATH + add_dll_directory (verified 2026-12-30, see env/test_cuda_a.py)"
+  }
+}

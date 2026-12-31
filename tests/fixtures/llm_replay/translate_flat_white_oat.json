@@ -1,0 +1,16 @@
+{
+  "id": "translate_flat_white_oat",
+  "desc": "整句命中 glossary：flat white / oat milk 固定译法",
+  "endpoint": "/api/translate",
+  "request": {
+    "text": "Could I get a flat white with oat milk?",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "我可以要一个平的白色和燕麦牛奶吗？",
+  "expect": {
+    "status": 200,
+    "source": "glossary",
+    "llm_not_called": true,
+    "translation_equals": "我可以来一杯加燕麦奶的馥芮白吗？"
+  }
+}

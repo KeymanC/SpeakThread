@@ -1,0 +1,14 @@
+{
+  "id": "grammar_aaaa_truncate",
+  "desc": "超长乱码（>300 字符）→ 400，不再截断判错、不调 LLM",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"correct\": false, \"issues\": [], \"better\": \"a\"}",
+  "expect": {
+    "status": 400,
+    "llm_not_called": true
+  }
+}

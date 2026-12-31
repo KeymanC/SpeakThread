@@ -1,0 +1,17 @@
+{
+  "id": "r5-08-define-degenerate",
+  "note": "查词：3B 复读死循环 → 200 found:false unverified（不再 502 糊脸）",
+  "endpoint": "/api/llm/define",
+  "request": {
+    "word": "zzzqqq",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"meaning\": \"n. 光 光 光 光 光 光 光 光\", \"example\": \"a b c d a b c d a b c d a b c d\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "found": false,
+    "reason": "unverified"
+  }
+}

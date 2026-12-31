@@ -1,0 +1,17 @@
+{
+  "id": "grammar_gibberish_unverified",
+  "desc": "LLM 输出不是 JSON → unverified 灰标签（不伪造纠错）",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I am a student.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "Sure! The sentence looks fine to me.",
+  "expect": {
+    "status": 200,
+    "verdict": "unverified",
+    "applied": false,
+    "correct": false,
+    "corrected_equals": ""
+  }
+}

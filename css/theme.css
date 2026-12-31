@@ -1,0 +1,300 @@
+/* ---- FEAT-10（M4）：浅色主题（对比度已核算：正文 15.37 / 次要 5.93 / 强调 6.38）---- */
+html[data-theme="light"] {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --panel-2: #eef1f7;
+  --line: #dde2ec;
+  --text: #1b1f2a;
+  --text-dim: #5b6478;
+  --accent: #3f51cf;
+  --accent-2: #0f9d6e;
+  --warn: #b26a00;
+  --shadow: 0 8px 30px rgba(27,31,42,.14);
+  /* FE-18：浅色主题下浮层/弹层阴影改浅色系，避免深底黑影 */
+  --shadow-pop: 0 8px 28px rgba(27,31,42,.18);
+  --shadow-overlay: 0 12px 40px rgba(27,31,42,.18);
+}
+/* 浅色下遮罩/弹窗投影用浅色系 rgba，避免深底黑影（cmd-card/.dict-pop 已走 --shadow-* 变量自动跟随） */
+html[data-theme="light"] .modal-card { box-shadow: 0 12px 40px rgba(27,31,42,.18); }
+
+/* 字号 3 档：标准 / 大（×1.15 取整）/ 特大（×1.3 取整），只改 --fs-* token，全局跟随 */
+html[data-font="large"] { --fs-xs: 13px; --fs-sm: 15px; --fs-base: 16px; --fs-md: 18.5px; --fs-lg: 23px; --fs-xl: 30px; }
+html[data-font="xl"]    { --fs-xs: 14.5px; --fs-sm: 17px; --fs-base: 18px; --fs-md: 21px; --fs-lg: 26px; --fs-xl: 34px; }
+
+/* 减少动效：停掉所有过渡/动画（保留 opacity 瞬时切换，不破坏状态类） */
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ============ round2 新功能：每日一句卡片 / 发音评分面板 / 语法错题本 ============ */
+.daily-card[hidden] { display: none; } /* hidden 属性对 display:flex 元素无效，需显式兜底 */
+.daily-card {
+  /* FE-16（pm-round3 M2）：卡片上移加大——首页 hero 之前，留白更少、句子更醒目 */
+  margin: 0 0 var(--sp-5);
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: var(--sp-5);
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  box-shadow: var(--shadow);
+}
+.daily-head { display: flex; align-items: baseline; gap: var(--sp-3); }
+.daily-tag { font-size: var(--fs-sm); color: var(--accent-2); font-weight: 700; letter-spacing: .5px; }
+.daily-scene { font-size: var(--fs-xs); color: var(--text-dim); }
+.daily-en { font-size: var(--fs-xl); font-weight: 600; line-height: 1.5; } /* FE-16：句子加大 */
+.daily-zh { color: var(--text-dim); font-size: var(--fs-base); }
+.daily-tip { color: var(--warn); font-size: var(--fs-sm); }
+.daily-actions { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+/* NF-06（pm-round3 M4）：每日一句加载失败提示条 + 重试按钮 */
+.daily-fail { display: flex; align-items: center; gap: var(--sp-3); color: var(--warn); font-size: var(--fs-sm); }
+.daily-fail[hidden] { display: none; }
+.daily-en[hidden], .daily-zh[hidden], .daily-tip[hidden], .daily-scene[hidden], .daily-actions[hidden] { display: none; }
+
+/* 发音评分结果面板（聊天消息内 / 每日一句卡片内） */
+.score-panel {
+  margin-top: var(--sp-2); padding: var(--sp-3);
+  background: var(--panel-2); border-radius: var(--r-md);
+  font-size: var(--fs-base); line-height: 1.9;
+}
+.score-badge { display: inline-block; padding: 2px 12px; border-radius: 99px; font-weight: 700; margin-bottom: var(--sp-2); }
+.score-badge.good { background: rgba(56,211,159,.16); color: var(--accent-2); }
+.score-badge.mid  { background: rgba(255,180,84,.16); color: var(--warn); }
+.score-badge.bad  { background: rgba(255,99,99,.16);  color: #ff6b6b; }
+html[data-theme="light"] .score-badge.bad { color: #c62a2a; background: rgba(198,42,42,.10); }
+.sw { padding: 0 3px; border-radius: 4px; white-space: normal; }
+.sw-ok { color: var(--accent-2); }
+html[data-theme="light"] .sw-ok { color: #0f9d6e; }
+.sw-wrong { color: #ff6b6b; text-decoration: underline; }
+html[data-theme="light"] .sw-wrong { color: #c62a2a; }
+.sw-missing { color: var(--text-dim); text-decoration: line-through; opacity: .7; }
+/* FIX-01（Step A）：advisory/低置信或已忽略核对时的「软」标记——不用断言式红词 */
+.sw-soft { color: var(--warn); opacity: .85; border-bottom: 1px dashed var(--warn); }
+html[data-theme="light"] .sw-soft { color: #b26a00; }
+.score-actions { margin-top: var(--sp-2); display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.score-actions button { padding: 4px 12px; border-radius: var(--r-sm, 8px); border: 1px solid var(--line, rgba(255,255,255,.15)); background: var(--panel-2); color: var(--text); font-size: var(--fs-sm); cursor: pointer; }
+.score-actions button:hover { border-color: var(--accent-2); color: var(--accent-2); }
+.score-sub { color: var(--text-dim); font-size: var(--fs-sm); }
+/* 评审BUG-09：评分面板底部的「仅供参考」小字 */
+.score-note { margin-top: 6px; font-size: var(--fs-xs); color: var(--text-dim); opacity: .8; }
+.mt-btn.recording { outline: 2px solid #ff6b6b; animation: rec-pulse 1s infinite; }
+.btn.recording { outline: 2px solid #ff6b6b; animation: rec-pulse 1s infinite; }
+@keyframes rec-pulse { 50% { outline-color: rgba(255,99,99,.35); } }
+
+/* ===== 2026-12-29 用户要求：跟读打分录音提示条（录音期间常驻，评分结束移除） ===== */
+.rec-hint {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: 22px; z-index: 300;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  max-width: min(640px, 92vw); padding: 10px 16px;
+  background: var(--panel); border: 1px solid rgba(255,99,99,.55); border-radius: var(--r-md);
+  box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: var(--fs-sm);
+}
+html[data-theme="light"] .rec-hint { background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
+.rec-hint .rec-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: #ff6b6b;
+  animation: rec-pulse 1s infinite; flex-shrink: 0;
+}
+.rec-hint .rec-target { color: var(--text); font-weight: 600; }
+.rec-hint .rec-left { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.rec-hint .rec-stop {
+  padding: 5px 12px; border-radius: 99px; font-size: var(--fs-sm); font-weight: 600;
+  background: rgba(255,99,99,.16); color: #ff6b6b; border: 1px solid rgba(255,99,99,.55); cursor: pointer;
+}
+html[data-theme="light"] .rec-hint .rec-stop { color: #c62a2a; }
+.rec-hint .rec-stop:hover { opacity: .85; }
+
+/* 语法错题本列表（词汇表页弹窗） */
+.mistake-item { padding: var(--sp-2) 0; border-bottom: 1px dashed var(--line); font-size: var(--fs-base); line-height: 1.6; }
+.mistake-item:last-child { border-bottom: none; }
+.mistake-count { color: var(--accent); font-weight: 700; margin-left: var(--sp-2); }
+.mistake-empty { color: var(--text-dim); font-size: var(--fs-sm); padding: var(--sp-3) 0; }
+
+/* ===== 2026-12-29 用户要求：聊天页「已聊过的场景」标签页 ===== */
+.scene-tabs {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line);
+}
+.scene-tabs:empty { display: none; } /* 没点过任何场景时不占位 */
+.scene-tab {
+  font-size: var(--fs-sm); padding: 6px 13px; border-radius: 99px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  color: var(--text-dim); cursor: pointer; transition: all .15s;
+}
+.scene-tab:hover { color: var(--text); border-color: var(--accent); }
+.scene-tab.active { background: rgba(108,140,255,.15); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.scene-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== 2026-12-29 用户要求：听读练习页（学习模块新页面） ===== */
+.listen-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: var(--sp-4); margin-top: var(--sp-3);
+}
+.listen-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.listen-tag {
+  font-size: var(--fs-xs); padding: 3px 10px; border-radius: 99px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text-dim);
+}
+.listen-tag.scene { border-color: var(--accent); color: var(--accent); }
+.listen-tag.mastered { border-color: var(--accent-2); color: var(--accent-2); font-weight: 600; }
+.listen-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.listen-sentence {
+  font-size: var(--fs-lg, 1.15rem); line-height: 1.6; font-weight: 600;
+  padding: var(--sp-3); border-radius: var(--r-md, 10px);
+  background: var(--panel-2); border: 1px solid var(--line); margin-bottom: var(--sp-2);
+}
+.listen-zh { color: var(--text-dim); font-size: var(--fs-base); margin-bottom: var(--sp-2); }
+.listen-tip { color: var(--warn, #f0a030); font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.listen-empty { color: var(--text-dim); font-size: var(--fs-sm); padding: var(--sp-3) 0; }
+.listen-foot { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); color: var(--text-dim); font-size: var(--fs-sm); }
+/* ===== NEW-01（评审 N-1）：听写模式输入区 ===== */
+.listen-dict { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-3); }
+.listen-dict input {
+  flex: 1; min-width: 220px; font-size: var(--fs-base);
+  padding: 8px 12px; border-radius: var(--r-md, 8px);
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+}
+.listen-dict input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+#btn-listen-dict.active { border-color: var(--accent-2); color: var(--accent-2); font-weight: 600; }
+/* ===== 2026-12-29 重新设计：听读练习页筛选工具条（分组带标签 + 句数计数 + 清除筛选） ===== */
+.listen-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
+  margin-top: var(--sp-2); padding: 10px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.filter-group { display: flex; align-items: center; gap: 8px; }
+/* 2026-12-29 醒目化：分类/难度标签改为主色徽章（白字 + 淡色底），比原来的灰底小字更醒目 */
+.filter-label {
+  font-size: var(--fs-sm); color: var(--accent); font-weight: 700; letter-spacing: .05em;
+  padding: 4px 12px; border-radius: 99px; background: var(--panel-2);
+  border: 1px solid var(--accent); white-space: nowrap;
+}
+.filter-label::before { content: "◈ "; font-size: var(--fs-xs); }
+.filter-status { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+.filter-count { font-size: var(--fs-sm); color: var(--text-dim); white-space: nowrap; }
+.listen-reset-btn { padding: 5px 11px; font-size: var(--fs-xs); border-radius: 99px; white-space: nowrap; }
+
+/* ---------- 后台页（2026-12-29：启动窗口隐藏后的排障入口） ---------- */
+.chip.ok { color: var(--ok, #34d17a); border-color: rgba(52,209,122,.35); background: rgba(52,209,122,.08); }
+.backend-status-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+@media (max-width: 900px) { .backend-status-row { grid-template-columns: 1fr; } }
+.backend-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 14px 16px;
+}
+.backend-card-title { font-size: var(--fs-md); font-weight: 700; margin-bottom: 10px; }
+.backend-card-body { display: flex; flex-wrap: wrap; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text-dim); }
+.backend-card-wide { margin-bottom: var(--sp-4); }
+.backend-logs { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 16px; }
+.backend-logs-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 10px; flex-wrap: wrap; }
+.backend-log-tabs { display: flex; gap: 6px; }
+.backend-auto { font-size: var(--fs-sm); color: var(--text-dim); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.backend-auto input { accent-color: var(--accent); }
+.backend-log-meta { margin-left: auto; font-size: var(--fs-xs); color: var(--text-dim); }
+.backend-log-view {
+  margin: 0; padding: 12px 14px; max-height: 340px; overflow: auto;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-md);
+  font-family: Consolas, 'Courier New', monospace; font-size: var(--fs-xs);
+  line-height: 1.6; white-space: pre-wrap; word-break: break-all; color: var(--text);
+}
+/* NF-05（pm-round3 M4）：周报分布小表（场景/听读分类） */
+.report-dist { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 760px) { .report-dist { grid-template-columns: 1fr; } }
+.report-dist-block h4 { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--text-dim); font-weight: 600; }
+.report-dist-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.report-dist-table td { padding: 4px 6px; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.report-dist-table .rd-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+/* FIX-R2-17：场景名不再逐字折行（「咖啡馆」曾被拆成「咖啡/馆」）——名称列不折行且保底 96px；
+   日钻取表的「场景」是第 2 列表头，同口径 */
+.report-dist-table .rd-key { white-space: nowrap; min-width: 96px; }
+.report-dist-table th:nth-child(2) { white-space: nowrap; min-width: 96px; }
+.report-dist-table .rd-bar { width: 40%; }
+.report-dist-table .rd-bar i { display: block; height: 8px; border-radius: 4px; background: var(--accent); }
+.report-dist-empty { margin: 4px 0; font-size: var(--fs-sm); color: var(--text-dim); }
+/* NEW-02：周报日钻取 + 导出提示 */
+.report-dist-table th { padding: 4px 6px; text-align: left; font-size: var(--fs-sm); color: var(--text-dim); border-bottom: 1px solid var(--line); }
+.report-day-summary { margin: 4px 0 8px; font-size: var(--fs-sm); color: var(--text); font-variant-numeric: tabular-nums; }
+.report-hint { margin: 2px 0 8px; font-size: var(--fs-xs, 11px); color: var(--text-dim); }
+.bar-click { cursor: pointer; }
+.bar-click:hover { opacity: .8; }
+
+/* ============ Sprint 1（2026-12-29）============ */
+/* F-02 复习进度条 + 复习面板头部（认识/不认识 计数与进度） */
+.review-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.review-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.review-bar-fill { height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s ease; }
+.review-bar-pct { font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+
+/* BUG-10 设置页分区折叠：标题行右侧收起/展开按钮，收起时标题行仍完整显示 */
+.settings-card > .settings-head { position: relative; margin-top: 0; padding: 14px 84px 12px 22px; border-bottom: 1px solid var(--line); }
+.settings-card > .settings-head h3 { margin: 0; font-size: var(--fs-base); font-weight: 700; }
+.settings-card > .settings-head .settings-head-sub { margin-top: 3px; }
+.fold-btn { position: absolute; top: 50%; transform: translateY(-50%); right: 14px; font-size: var(--fs-sm); white-space: nowrap; }
+.settings-card.is-collapsed > *:not(.settings-head) { display: none; }
+.settings-card.is-collapsed > .settings-head { border-bottom: none; padding-bottom: 14px; }
+
+/* F-05 数据概览图表：最近 14 天时长柱状图（纯 CSS）+ 目标虚线 + 达标高亮 */
+.data-chart { margin-top: 12px; max-width: 640px; }
+.chart-wrap { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 14px 10px; }
+.chart-bars { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 110px; }
+.chart-bar { flex: 1; background: var(--accent); opacity: .75; border-radius: 5px 5px 0 0; min-height: 2px; }
+.chart-bar.met { background: var(--accent-2); opacity: .95; }
+.chart-bar.zero { background: var(--line); opacity: .5; }
+.chart-goal { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--warn); pointer-events: none; }
+.chart-goal span { position: absolute; left: 4px; top: -16px; font-size: var(--fs-xs); color: var(--warn); font-weight: 600; }
+.chart-labels { display: flex; gap: 6px; margin-top: 5px; }
+.chart-labels span { flex: 1; text-align: center; font-size: var(--fs-xs); color: var(--text-dim); }
+.chart-hint { margin-top: 6px; font-size: var(--fs-xs); color: var(--text-dim); }
+
+/* ============ Sprint 1 正式工单（2026-12-29）============ */
+/* F-01 今日学习任务清单（首页卡片：图标 + 标题 + 进度条 + 分数，行可点击跳转） */
+.today-plan-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-4); margin: var(--sp-4) 0; }
+.today-plan-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.today-plan-tag { font-weight: 700; font-size: var(--fs-base); }
+.today-plan-count { color: var(--text-dim); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.today-plan-items { display: flex; flex-direction: column; gap: 8px; }
+.today-plan-item { display: flex; align-items: center; gap: var(--sp-2); padding: 8px 10px; border-radius: var(--r-md); background: var(--panel-2); cursor: pointer; transition: background .15s ease; }
+.today-plan-item:hover { background: var(--line); }
+.today-plan-item.done { opacity: .65; }
+.today-plan-item.done .tp-bar i { background: var(--accent-2); }
+.tp-icon { font-size: var(--fs-base); }
+.tp-title { flex: 1; font-size: var(--fs-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-bar { width: 90px; height: 8px; border-radius: 99px; background: var(--panel); overflow: hidden; flex-shrink: 0; }
+.tp-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s ease; }
+.tp-frac { font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.tp-check { color: var(--accent-2); font-weight: 700; }
+.today-plan-done { margin-top: var(--sp-3); font-size: var(--fs-base); color: var(--accent-2); font-weight: 700; text-align: center; }
+
+/* F-03 语法错题本 2.0：统计行 + SRS 状态徽章 + 重练输入行 */
+.mistakes-stats { padding: 6px 0 10px; font-size: var(--fs-sm); color: var(--text-dim); font-weight: 600; border-bottom: 1px dashed var(--line); }
+/* NEW-R2-03：错题本筛选 chips 行（全部/语法/句子/听写 + 计数）；空类型 chip 置灰不可点 */
+.mistakes-filter { margin: 8px 0 4px; }
+.mistakes-filter .fchip[disabled] { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.mistake-badge { margin-left: var(--sp-2); padding: 2px 8px; border-radius: 99px; font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.mistake-badge.due { background: rgba(255, 180, 84, .15); color: var(--warn); }
+.mistake-badge.wait { background: rgba(108, 140, 255, .15); color: var(--accent); }
+.mistake-badge.ok { background: rgba(56, 211, 159, .15); color: var(--accent-2); }
+/* FIX-R2-19：条目类型标签（语法/句子/听写） */
+.mistake-kind { margin-right: var(--sp-2); padding: 2px 6px; border-radius: 99px; font-size: var(--fs-xs); background: var(--panel-2); border: 1px solid var(--line); color: var(--text-dim); white-space: nowrap; }
+.mistake-retry { display: flex; align-items: center; gap: var(--sp-2); margin-top: 8px; flex-wrap: wrap; }
+.mistake-input { flex: 1; min-width: 180px; padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: var(--fs-sm); }
+.mistake-input:focus { outline: 2px solid var(--accent); }
+.mistake-fb { font-size: var(--fs-sm); font-weight: 600; }
+.mistake-fb.ok { color: var(--accent-2); }
+.mistake-fb.no { color: var(--warn); }
+
+/* ============ FEAT-02 今日重点 2.0（首页弱点卡：标签+依据+分钟+开始/打卡）============ */
+.focus-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-4); margin: 0 0 var(--sp-4); }
+.focus-head { display: flex; align-items: baseline; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.focus-tag { font-weight: 700; font-size: var(--fs-base); }
+.focus-sub { color: var(--text-dim); font-size: var(--fs-sm); }
+.focus-items { display: flex; flex-direction: column; gap: 8px; }
+.focus-item { padding: 10px 12px; border-radius: var(--r-md); background: var(--panel-2); border: 1px solid var(--line); }
+.focus-item.done { opacity: .65; }
+.focus-item-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: 4px; }
+.focus-label { font-weight: 700; font-size: var(--fs-base); }
+.focus-mins { color: var(--text-dim); font-size: var(--fs-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.focus-reason { font-size: var(--fs-sm); color: var(--text-dim); margin-bottom: 8px; }
+.focus-foot { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.focus-check { font-size: var(--fs-sm); color: var(--accent-2); font-weight: 700; }
+.focus-empty { padding: 10px 12px; font-size: var(--fs-base); color: var(--text-dim); text-align: center; border-radius: var(--r-md); background: var(--panel-2); }

@@ -1,0 +1,18 @@
+{
+  "id": "translate_alligator",
+  "desc": "习语见 glossary 直出，不调 LLM（不会被直译成「鳄鱼」）",
+  "endpoint": "/api/translate",
+  "request": {
+    "text": "See you later, alligator!",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "待会儿见，鳄鱼！",
+  "expect": {
+    "status": 200,
+    "source": "glossary",
+    "llm_not_called": true,
+    "translation_contains": [
+      "回头见"
+    ]
+  }
+}

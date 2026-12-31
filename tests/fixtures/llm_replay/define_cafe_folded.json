@@ -1,0 +1,17 @@
+{
+  "id": "define_cafe_folded",
+  "desc": "cafe（无重音）命中词库 café",
+  "endpoint": "/api/llm/define",
+  "request": {
+    "word": "cafe",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "",
+  "expect": {
+    "status": 200,
+    "found": true,
+    "source": "vocab",
+    "word_equals": "café",
+    "llm_not_called": true
+  }
+}

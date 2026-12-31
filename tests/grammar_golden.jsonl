@@ -1,0 +1,218 @@
+{"input":"your going to the store","expect_corrected_not_contains":"going the store","expect_issues_contain":"you're","expect_corrected":"You're going to the store"}
+{"input":"I am going to the store.","expect_no_change":true}
+{"input":"Their is a cat on the table.","expect_corrected_not_contains":"Their are"}
+{"input":"He don't like it.","expect_sim_llm":{"fragment":"don't","fix":"doesn't","why":"不需要在主语前加 s"},"expect_corrected":"He doesn't like it.","expect_why_not_contains":"主语前加"}
+{"input":"I think your the best friend I have","expect_issues_contain":"you're","expect_corrected":"I think you're the best friend I have"}
+{"input":"your really nice today","expect_issues_contain":"you're"}
+{"input":"your so kind thank you","expect_issues_contain":"you're"}
+{"input":"that was your best idea yet","expect_issues_contain":"you're"}
+{"input":"you're working on it right","expect_no_change":true}
+{"input":"your working late again","expect_issues_contain":"you're"}
+{"input":"Do you like your new job","expect_no_change":true}
+{"input":"Can I borrow your pen","expect_no_change":true}
+{"input":"I'd like to visit your country","expect_no_change":true}
+{"input":"What's your favorite food","expect_no_change":true}
+{"input":"Your idea is great","expect_no_change":true}
+{"input":"I hope your day goes well","expect_no_change":true}
+{"input":"Your car looks nice today","expect_no_change":true}
+{"input":"Tell me about your family","expect_no_change":true}
+{"input":"Is your brother at home","expect_no_change":true}
+{"input":"Do your homework first","expect_no_change":true}
+{"input":"can here the bird singing","expect_issues_contain":"hear","expect_corrected":"Can hear the bird singing"}
+{"input":"I can here the birds chirping","expect_issues_contain":"hear","expect_corrected":"I can hear the birds chirping"}
+{"input":"I did here it yesterday","expect_issues_contain":"hear","expect_corrected":"I did hear it yesterday"}
+{"input":"can here the music please","expect_issues_contain":"hear"}
+{"input":"must here before noon","expect_issues_contain":"hear"}
+{"input":"should here the answer","expect_issues_contain":"hear"}
+{"input":"could here the bell ring","expect_issues_contain":"hear"}
+{"input":"Can you hear me now","expect_no_change":true}
+{"input":"Here is my passport","expect_no_change":true}
+{"input":"I did not hear you","expect_no_change":true}
+{"input":"Should I wait here","expect_no_change":true}
+{"input":"I will be here at noon","expect_no_change":true}
+{"input":"Can we meet here tomorrow","expect_no_change":true}
+{"input":"Would you like to come here","expect_no_change":true}
+{"input":"I should be here soon","expect_no_change":true}
+{"input":"Did you wait here long","expect_no_change":true}
+{"input":"This is my first time here","expect_no_change":true}
+{"input":"their going to lose the game","expect_issues_contain":"they're","expect_corrected":"They're going to lose the game"}
+{"input":"their coming tomorrow","expect_issues_contain":"they're"}
+{"input":"their not here yet","expect_issues_contain":"they're"}
+{"input":"their waiting for the bus","expect_issues_contain":"they're"}
+{"input":"their already gone home","expect_issues_contain":"they're"}
+{"input":"their always arguing","expect_issues_contain":"they're"}
+{"input":"their trying their best","expect_issues_contain":"they're"}
+{"input":"their very nice people","expect_issues_contain":"they're"}
+{"input":"Their opinions differ a lot","expect_no_change":true}
+{"input":"Their house is huge","expect_no_change":true}
+{"input":"Their kids are at school","expect_no_change":true}
+{"input":"Their flight was delayed","expect_no_change":true}
+{"input":"Their teacher is very nice","expect_no_change":true}
+{"input":"Their dog barks a lot","expect_no_change":true}
+{"input":"there own car broke down","expect_issues_contain":"their","expect_corrected":"Their own car broke down"}
+{"input":"she put there money in the bank","expect_issues_contain":"their"}
+{"input":"he borrowed there books from me","expect_issues_contain":"their"}
+{"input":"the kids there car is new","expect_issues_contain":"their"}
+{"input":"my parents there house is old","expect_issues_contain":"their"}
+{"input":"her friend there idea was good","expect_issues_contain":"their"}
+{"input":"his wife there car is blue","expect_issues_contain":"their"}
+{"input":"I've never been there","expect_no_change":true}
+{"input":"Get there early tomorrow","expect_no_change":true}
+{"input":"Are there any questions","expect_no_change":true}
+{"input":"We walked there together","expect_no_change":true}
+{"input":"Did you see that over there","expect_no_change":true}
+{"input":"Its raining again","expect_issues_contain":"it's"}
+{"input":"I think its going to snow","expect_issues_contain":"it's","expect_corrected":"I think it's going to snow"}
+{"input":"its been really cold","expect_issues_contain":"it's"}
+{"input":"its okay I guess","expect_issues_contain":"it's"}
+{"input":"its sunny outside today","expect_issues_contain":"it's"}
+{"input":"its not a big deal","expect_issues_contain":"it's"}
+{"input":"its hot in here today","expect_issues_contain":"it's"}
+{"input":"its late already","expect_issues_contain":"it's"}
+{"input":"its dark outside","expect_issues_contain":"it's"}
+{"input":"It is a beautiful day","expect_no_change":true}
+{"input":"Its name is odd","expect_no_change":true}
+{"input":"The cat lost its way","expect_no_change":true}
+{"input":"Give the dog some of its food","expect_no_change":true}
+{"input":"The plan has its flaws","expect_no_change":true}
+{"input":"I want to loose weight fast","expect_issues_contain":"lose","expect_corrected":"I want to lose weight fast"}
+{"input":"you might loose your key","expect_issues_contain":"lose"}
+{"input":"don't loose the ball","expect_issues_contain":"lose"}
+{"input":"we could loose the match","expect_issues_contain":"lose"}
+{"input":"I need to lose some weight","expect_no_change":true}
+{"input":"A loose sock fell off","expect_no_change":true}
+{"input":"The screw was loose","expect_no_change":true}
+{"input":"My belt got loose","expect_no_change":true}
+{"input":"I shoulda known better","expect_no_change":true,"note":"FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory），不再判 issue"}
+{"input":"I coulda stayed longer","expect_no_change":true,"note":"FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory），不再判 issue"}
+{"input":"you woulda loved it","expect_no_change":true,"note":"FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory），不再判 issue"}
+{"input":"I am going to call you later","expect_no_change":true}
+{"input":"I want to buy a new phone","expect_no_change":true}
+{"input":"I have to finish my homework","expect_no_change":true}
+{"input":"She has to work tonight","expect_no_change":true}
+{"input":"We used to live in Beijing","expect_no_change":true}
+{"input":"I am looking forward to seeing you","expect_no_change":true}
+{"input":"I would like to order coffee","expect_no_change":true}
+{"input":"There is a cat on the table","expect_no_change":true}
+{"input":"There are many students here","expect_no_change":true}
+{"input":"I ate a lot of rice","expect_no_change":true}
+{"input":"This kind of movie is boring","expect_no_change":true}
+{"input":"In order to pass I must study","expect_no_change":true}
+{"input":"I am supposed to call him","expect_no_change":true}
+{"input":"He is able to swim fast","expect_no_change":true}
+{"input":"I am reading a good book","expect_no_change":true}
+{"input":"She is working late tonight","expect_no_change":true}
+{"input":"They are listening to music","expect_no_change":true}
+{"input":"You are my best friend","expect_no_change":true}
+{"input":"They are trying their best","expect_no_change":true}
+{"input":"You are doing a great job","expect_no_change":true}
+{"input":"He is reading the newspaper","expect_no_change":true}
+{"input":"I am not ready yet","expect_no_change":true}
+{"input":"This movie is so boring","expect_no_change":true}
+{"input":"We are very tired","expect_no_change":true}
+{"input":"Where do you want to go","expect_no_change":true}
+{"input":"I need to use the bathroom","expect_no_change":true}
+{"input":"Could you pass me the salt","expect_no_change":true}
+{"input":"He always forgets his keys","expect_no_change":true}
+{"input":"I was at the library yesterday","expect_no_change":true}
+{"input":"She is coming to my house tonight","expect_no_change":true}
+{"input":"The weather is cold today","expect_no_change":true}
+{"input":"I have never seen that movie","expect_no_change":true}
+{"input":"Are you all right","expect_no_change":true}
+{"input":"Please turn left at the corner","expect_no_change":true}
+{"input":"My friends are waiting for me","expect_no_change":true}
+{"input":"I will be waiting outside","expect_no_change":true}
+{"input":"I am trying to sleep","expect_no_change":true}
+{"input":"She is working on her project","expect_no_change":true}
+{"input":"They are listening carefully","expect_no_change":true}
+{"input":"Look before you leap","expect_no_change":true}
+{"input":"He went to the store yesterday","expect_no_change":true}
+{"input":"She doesn't like coffee","expect_no_change":true}
+{"input":"I'll be here in ten minutes","expect_no_change":true}
+{"input":"Are you going to the party","expect_no_change":true}
+{"input":"I am fine thank you","expect_no_change":true}
+{"input":"Don't worry be happy","expect_no_change":true}
+{"input":"Let me know when you are ready","expect_no_change":true}
+{"input":"The children are playing outside","expect_no_change":true}
+{"input":"I hope you are doing well","expect_no_change":true}
+{"input":"We are waiting for the train","expect_no_change":true}
+{"input":"She always tells the truth","expect_no_change":true}
+{"input":"The weather is sunny today","expect_no_change":true}
+{"input":"I didn't mean to hurt you","expect_no_change":true}
+{"input":"That idea sounds good","expect_no_change":true}
+{"input":"The kids love ice cream","expect_no_change":true}
+{"input":"My brother's car is red","expect_no_change":true}
+{"input":"Where is the nearest station","expect_no_change":true}
+{"input":"I would like a table for two","expect_no_change":true}
+{"input":"Could you speak more slowly","expect_no_change":true}
+{"input":"I am going to study tonight","expect_no_change":true}
+{"input":"You have to be kidding me","expect_no_change":true}
+{"input":"I want to go home now","expect_no_change":true}
+{"input":"She used to work at a bank","expect_no_change":true}
+{"input":"There is no milk left","expect_no_change":true}
+{"input":"I am kind of tired","expect_no_change":true}
+{"input":"We had to leave early","expect_no_change":true}
+{"input":"He is going to win the race","expect_no_change":true}
+{"input":"I'm really looking forward to it","expect_no_change":true}
+{"input":"Would you mind closing the door","expect_no_change":true}
+{"input":"I have to catch the early bus","expect_no_change":true}
+{"input":"She is very good at math","expect_no_change":true}
+{"input":"They are not here yet","expect_no_change":true}
+{"input":"I will help you with it","expect_no_change":true}
+{"input":"Did she say anything strange","expect_no_change":true}
+{"input":"You're welcome anytime","expect_no_change":true}
+{"input":"It's a pleasure to meet you","expect_no_change":true}
+{"input":"he want to buy a milk","expect_issues_contain":"wants","expect_corrected":"He wants to buy a milk"}
+{"input":"she like coffee very much","expect_issues_contain":"likes"}
+{"input":"it look good to me","expect_issues_contain":"looks"}
+{"input":"he don't like spicy food","expect_issues_contain":"doesn't","expect_corrected":"He doesn't like spicy food"}
+{"input":"I is a student","expect_issues_contain":"I am","expect_corrected":"I am a student"}
+{"input":"they is very nice people","expect_issues_contain":"they are"}
+{"input":"I am agree with you","expect_issues_contain":"I agree"}
+{"input":"I no have time today","expect_issues_contain":"don't have"}
+{"input":"I can to go now","expect_issues_contain":"can","expect_corrected":"I can go now"}
+{"input":"I didn't went to the meeting","expect_issues_contain":"didn't go","expect_corrected":"I didn't go to the meeting"}
+{"input":"she didn't saw anything","expect_issues_contain":"didn't see"}
+{"input":"this soup is to much salty","expect_issues_contain":"too much"}
+{"input":"the movie was to boring for me","expect_issues_contain":"too"}
+{"input":"their is a problem with the plan","expect_issues_contain":"there"}
+{"input":"its a nice day today","expect_issues_contain":"it's"}
+{"input":"I'm gonna call you tonight","expect_no_change":true,"note":"FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory），不再判 issue"}
+{"input":"I wanna go home early","expect_no_change":true,"note":"FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory），不再判 issue"}
+{"input":"we should discuss about the budget","expect_issues_contain":"discuss"}
+{"input":"please explain me this grammar rule","expect_issues_contain":"explain to me"}
+{"input":"I will return back tomorrow","expect_issues_contain":"return"}
+{"input":"could you repeat again please","expect_issues_contain":"repeat"}
+{"input":"this plan is more better than that","expect_issues_contain":"better"}
+{"input":"my uncle got married with a doctor","expect_issues_contain":"married"}
+{"input":"Does he want to come tomorrow","expect_no_change":true}
+{"input":"Did he say anything odd","expect_no_change":true}
+{"input":"Do you want to join us","expect_no_change":true}
+{"input":"He works very hard","expect_no_change":true}
+{"input":"It looks great on you","expect_no_change":true}
+{"input":"There is too much rice in this dish","expect_no_change":true}
+{"input":"This soup is too salty","expect_no_change":true}
+{"input":"I'm going to call you tonight","expect_no_change":true}
+{"input":"Let me explain the rule first","expect_no_change":true}
+{"input":"Please discuss the plan with him","expect_no_change":true}
+{"input":"Can you repeat that please","expect_no_change":true}
+{"input":"His visit to the museum was fun","expect_no_change":true}
+{"input":"I will return tomorrow morning","expect_no_change":true}
+{"input":"Their opinion sounds strange","expect_no_change":true}
+{"input":"I don't have any questions","expect_no_change":true}
+{"input":"She didn't go to work yesterday","expect_no_change":true}
+{"input":"he can come tomorrow if he wants","expect_no_change":true}
+{"input":"Two of us can go","expect_no_change":true}
+{"input": "I want order a flat white.", "expect_issues_contain": "want to order", "expect_corrected": "I want to order a flat white."}
+{"input": "I want order a coffee.", "expect_issues_contain": "want to order", "expect_corrected": "I want to order a coffee."}
+{"input": "I want go to the park.", "expect_corrected": "I want to go to the park."}
+{"input": "I like swim.", "expect_corrected": "I like to swim."}
+{"input": "He is more taller than me.", "expect_corrected": "He is taller than me.", "expect_corrected_not_contains": "more tall"}
+{"input": "He want go home.", "expect_corrected": "He wants to go home."}
+{"input": "She go to school every day.", "expect_issues_contain": "She goes", "expect_corrected": "She goes to school every day."}
+{"input": "I would like order a latte.", "expect_corrected": "I would like to order a latte."}
+{"input": "We need get some sleep.", "expect_corrected": "We need to get some sleep."}
+{"input": "He is going to the park.", "expect_no_change": true}
+{"input": "He likes to play football.", "expect_no_change": true}
+{"input": "I don't want to order anything.", "expect_no_change": true}
+{"input": "This bag is more expensive than that one.", "expect_no_change": true}

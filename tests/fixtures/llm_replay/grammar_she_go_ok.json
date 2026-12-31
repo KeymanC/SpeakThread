@@ -1,0 +1,17 @@
+{
+  "id": "grammar_she_go_ok",
+  "desc": "She go → She goes（三单规则），模型说 correct 也不受影响",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "She go to school every day.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"correct\": true, \"issues\": [], \"better\": \"\"}",
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "applied": true,
+    "source": "rule",
+    "corrected_equals": "She goes to school every day."
+  }
+}

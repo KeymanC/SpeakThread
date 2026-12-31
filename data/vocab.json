@@ -1,0 +1,7515 @@
+{
+  "words": [
+    {
+      "w": "timeline",
+      "p": "/ˈtaɪmlaɪn/",
+      "m": "n. 时间线，时间表",
+      "e": "Let's build a timeline for the project.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "itinerary",
+      "p": "/aɪˈtɪnəreri/",
+      "m": "n. 行程表",
+      "e": "We made an itinerary for the trip.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "appreciate",
+      "p": "/ˌæpɪˈʃiːeɪt/",
+      "m": "v. 感激；重视",
+      "e": "I really appreciate your help.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "commute",
+      "p": "/ˈkʌmjuːt/",
+      "m": "v. 通勤",
+      "e": "I commute to work by subway.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "hesitate",
+      "p": "/ˈhezɪteɪt/",
+      "m": "v. 犹豫",
+      "e": "Don't hesitate to ask questions.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "accommodation",
+      "p": "/ˌækɒməˈdeɪʃn/",
+      "m": "n. 住宿",
+      "e": "We booked accommodation online.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "boost",
+      "p": "/buːst/",
+      "m": "v. 提升",
+      "e": "Reading boosts your vocabulary.",
+      "cat": "study",
+      "src": "interview",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "barista",
+      "p": "/bəˈrɪstə/",
+      "m": "n. 咖啡师",
+      "e": "The barista recommends today's special.",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "boarding",
+      "p": "/ˈbɔːrdɪŋ/",
+      "m": "n. 登机",
+      "e": "Final boarding call for flight 123.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "reservation",
+      "p": "/ˌrezərˈveɪʃn/",
+      "m": "n. 预订",
+      "e": "I have a reservation for two at 7.",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "qualifications",
+      "p": "/ˈkwɑlɪfɪkeɪʃnz/",
+      "m": "n. 资历",
+      "e": "My qualifications match the job description.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "prescription",
+      "p": "/prɪˈskrɪpʃn/",
+      "m": "n. 处方",
+      "e": "The doctor wrote a prescription for the pain.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "layover",
+      "p": "/ˈleɪoʊvər/",
+      "m": "n. 中转停留",
+      "e": "We have a two-hour layover in Dubai.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "endorse",
+      "p": "/ɪnˈdɔːrs/",
+      "m": "v. 认可；支持",
+      "e": "My manager endorsed my proposal.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "savor",
+      "p": "/ˈseɪvər/",
+      "m": "v. 细细品味",
+      "e": "Slow down and savor every bite.",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "half-decaf",
+      "p": "/ˌhɑːf dɪˈkæf/",
+      "m": "adj. 半低因（咖啡）",
+      "e": "I'll take a half-decaf latte.",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "to-go",
+      "p": "/təˈɡoʊ/",
+      "m": "adj. 外带的",
+      "e": "I ordered a cappuccino to go.",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "espresso",
+      "p": "/eˈspresoʊ/",
+      "m": "n. 意式浓缩咖啡",
+      "e": "A double espresso, please.",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "decaf",
+      "p": "/ˈdiːkæf/",
+      "m": "n./adj. 低因（咖啡）",
+      "e": "Decaf helps me drink coffee late at night.",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "extra-hot",
+      "p": "/ˈekstrə hɑːt/",
+      "m": "adj. 特热的",
+      "e": "Could I get an extra-hot hot chocolate?",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "check",
+      "p": "/tʃek/",
+      "m": "n. 账单",
+      "e": "Could I get the check, please?",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "receipt",
+      "p": "/rɪˈsiːt/",
+      "m": "n. 收据；小票",
+      "e": "Could I have the receipt?",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "tip",
+      "p": "/tɪp/",
+      "m": "n. 小费",
+      "e": "I left a two-dollar tip.",
+      "cat": "daily",
+      "src": "coffee",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "carry-on",
+      "p": "/ˈkæri ɑːn/",
+      "m": "n. 随身行李",
+      "e": "I have two carry-ons and one suitcase.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "gate",
+      "p": "/ɡeɪt/",
+      "m": "n. 登机口",
+      "e": "Gate 12 — boarding starts at 9.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "customs",
+      "p": "/ˈkʌstəmz/",
+      "m": "n. 海关",
+      "e": "We clear customs after the flight.",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "duration",
+      "p": "/duˈreɪʃn/",
+      "m": "n. 持续时间",
+      "e": "What's the duration of the layover?",
+      "cat": "travel",
+      "src": "airport",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "strength",
+      "p": "/streŋkθ/",
+      "m": "n. 优势；长处",
+      "e": "My strengths are communication and problem-solving.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "background",
+      "p": "/ˈbækɡraʊnd/",
+      "m": "n. 背景；经历",
+      "e": "Let me give you a quick look at my background.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "outcome",
+      "p": "/ˈaʊtkʌm/",
+      "m": "n. 结果",
+      "e": "The outcome was a 20 percent efficiency boost.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "initiative",
+      "p": "/ɪˈnɪʃətɪv/",
+      "m": "n. 主动性；倡议",
+      "e": "She showed great initiative on the project.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "mentorship",
+      "p": "/ˈmentɔːrʃɪp/",
+      "m": "n. 导师指导",
+      "e": "The team offers real mentorship to juniors.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "growth",
+      "p": "/ɡroʊθ/",
+      "m": "n. 增长",
+      "e": "Revenue growth was 30 percent this year.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "metrics",
+      "p": "/ˈmetrɪks/",
+      "m": "n. 指标",
+      "e": "We track three key metrics weekly.",
+      "cat": "work",
+      "src": "interview",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "symptom",
+      "p": "/ˈsɪmptəm/",
+      "m": "n. 症状",
+      "e": "Fever is a common symptom.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "persistent",
+      "p": "/pərˈsɪstənt/",
+      "m": "adj. 持续存在的",
+      "e": "I've had a persistent cough for a week.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "appointment",
+      "p": "/əˈpɔɪntmənt/",
+      "m": "n. 预约",
+      "e": "I booked a 10 a.m. appointment.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "insurance",
+      "p": "/ɪnˈʃʊrəns/",
+      "m": "n. 保险",
+      "e": "Does my insurance cover this visit?",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "copay",
+      "p": "/ˈkoʊpeɪ/",
+      "m": "n. 自付费用",
+      "e": "The copay is 30 dollars.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "dosage",
+      "p": "/ˈdoʊsɪdʒ/",
+      "m": "n. 剂量",
+      "e": "Take the usual dosage with food.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "instructions",
+      "p": "/ɪnˈstrʌkʃnz/",
+      "m": "n. 用法说明",
+      "e": "Follow the instructions on the box.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "follow-up",
+      "p": "/ˈfɑːloʊ ʌp/",
+      "m": "n./adj. 复诊；跟进",
+      "e": "Book a follow-up if it gets worse.",
+      "cat": "daily",
+      "src": "doctor",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "voicemail",
+      "p": "/ˈvɔɪsmeɪl/",
+      "m": "n. 语音留言",
+      "e": "I'll leave a voicemail.",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "transfer",
+      "p": "/ˈtrænsfɜːr/",
+      "m": "v./n. 转接；转移",
+      "e": "Could you transfer me to sales?",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "hold",
+      "p": "/hoʊld/",
+      "m": "v. 稍等；保持",
+      "e": "Could you hold while I check?",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "message",
+      "p": "/ˈmesɪdʒ/",
+      "m": "n. 信息；留言",
+      "e": "Can I take a message?",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "callback",
+      "p": "/ˈkɔːlbæk/",
+      "m": "n. 回电",
+      "e": "I'll wait for your callback.",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "apology",
+      "p": "/əˈpɑːlədʒi/",
+      "m": "n. 道歉",
+      "e": "Please accept my apology for the delay.",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "context",
+      "p": "/ˈkɑːntekst/",
+      "m": "n. 上下文；背景",
+      "e": "Here's the context of the order.",
+      "cat": "work",
+      "src": "phone",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "seating",
+      "p": "/ˈsiːtɪŋ/",
+      "m": "n. 座位安排",
+      "e": "We'll text you when seating is ready.",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "venue",
+      "p": "/ˈvenuː/",
+      "m": "n. 场所；场地",
+      "e": "What's the venue for the party?",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "allergy",
+      "p": "/ˈælədʒi/",
+      "m": "n. 过敏",
+      "e": "I have a shellfish allergy.",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "special",
+      "p": "/ˈspeʃl/",
+      "m": "n. 今日特供；特色菜",
+      "e": "What's the special today?",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "split",
+      "p": "/splɪt/",
+      "m": "v. 分摊（账单）",
+      "e": "Could we split the bill?",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "leftovers",
+      "p": "/ˈleftoʊvərz/",
+      "m": "n. 剩菜；剩饭",
+      "e": "Could I box the leftovers?",
+      "cat": "daily",
+      "src": "dining",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "bargain",
+      "p": "/ˈbɑːrɡən/",
+      "m": "n. 便宜货；划算",
+      "e": "This jacket is a bargain!",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "discount",
+      "p": "/ˈdɪskaʊnt/",
+      "m": "n. 折扣",
+      "e": "Is there a student discount?",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "style",
+      "p": "/staɪl/",
+      "m": "n. 款式；风格",
+      "e": "Do you have this style in red?",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "fitting",
+      "p": "/ˈfɪtɪŋ/",
+      "m": "n. 试衣",
+      "e": "The fitting room is upstairs.",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "size",
+      "p": "/saɪz/",
+      "m": "n. 尺码",
+      "e": "Do you have this in size M?",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "compare",
+      "p": "/kəmˈpeər/",
+      "m": "v. 比较",
+      "e": "Compare the two before deciding.",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "refund",
+      "p": "/rɪˈfʌnd/",
+      "m": "n./v. 退款",
+      "e": "Can I get a full refund?",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "exchange",
+      "p": "/ɪksˈtʃeɪndʒ/",
+      "m": "v. 换货；兑换",
+      "e": "Could I exchange it for a larger size?",
+      "cat": "daily",
+      "src": "shopping",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "voucher",
+      "p": "/ˈvaʊtʃər/",
+      "m": "n. 凭证；代金券",
+      "e": "Here's your breakfast voucher.",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "double",
+      "p": "/ˈdʌbl/",
+      "m": "adj. 双人的",
+      "e": "I'd like a double room with two beds.",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "amenity",
+      "p": "/əˈmenəti/",
+      "m": "n. 设施",
+      "e": "The gym is a handy hotel amenity for business travelers.",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "laundry",
+      "p": "/ˈlɔːndri/",
+      "m": "n. 洗衣（房）",
+      "e": "Is there a laundry room?",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "concierge",
+      "p": "/kɑːnˈsjerʒ/",
+      "m": "n. 礼宾员；礼宾服务",
+      "e": "Ask concierge to book a taxi.",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "complaint",
+      "p": "/kəmˈpleɪnt/",
+      "m": "n. 投诉",
+      "e": "I'd like to make a complaint.",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "check-out",
+      "p": "/ˈtʃek aʊt/",
+      "m": "n. 退房",
+      "e": "Check-out is at 11 a.m.",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "deposit",
+      "p": "/dɪˈpɑːzɪt/",
+      "m": "n. 押金",
+      "e": "Is the deposit refundable?",
+      "cat": "travel",
+      "src": "hotel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "appetizer",
+      "p": "/ˈæpɪtaɪzər/",
+      "m": "n. 前菜",
+      "e": "We ordered two appetizers.",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "garnish",
+      "p": "/ˈɡɑːnɪʃ/",
+      "m": "n. 装饰配料",
+      "e": "The garnish is a slice of lemon.",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "mild",
+      "p": "/maɪld/",
+      "m": "adj. 不辣的；温和的",
+      "e": "Is this dish mild?",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "refill",
+      "p": "/rɪˈfɪl/",
+      "m": "v. 续（杯）；再填",
+      "e": "Could you refill my water?",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "course",
+      "p": "/kɔːrs/",
+      "m": "n. （一道）菜；进程",
+      "e": "The main course is coming up.",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "wait",
+      "p": "/weɪt/",
+      "m": "n. 等待",
+      "e": "Thanks for the short wait.",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "comp",
+      "p": "/kɑːmp/",
+      "m": "v. 免单；赠送",
+      "e": "The manager comped the soup.",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "replacement",
+      "p": "/rɪˈpleɪsmənt/",
+      "m": "n. 替换物",
+      "e": "We'll bring a replacement plate.",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "manager",
+      "p": "/ˈmænɪdʒər/",
+      "m": "n. 经理",
+      "e": "Could I speak to the manager?",
+      "cat": "daily",
+      "src": "restaurant",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "agenda",
+      "p": "/əˈdʒendə/",
+      "m": "n. 议程",
+      "e": "Here's today's agenda.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "overview",
+      "p": "/ˈoʊvərvjuː/",
+      "m": "n. 概览",
+      "e": "Let me start with a quick overview.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "outline",
+      "p": "/ˈaʊtlaɪn/",
+      "m": "n. 大纲",
+      "e": "I'll share the outline afterwards.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "breakdown",
+      "p": "/ˈbreɪkdaʊn/",
+      "m": "n. 细分数据",
+      "e": "Here's a breakdown by region.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "trend",
+      "p": "/trend/",
+      "m": "n. 趋势",
+      "e": "The chart shows an upward trend.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "summary",
+      "p": "/ˈsʌməri/",
+      "m": "n. 总结",
+      "e": "In summary, we recommend two changes.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "clarify",
+      "p": "/ˈklærɪfaɪ/",
+      "m": "v. 澄清；讲清楚",
+      "e": "Could you clarify that point?",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "reassure",
+      "p": "/ˌriːəˈʃʊr/",
+      "m": "v. 使人安心",
+      "e": "Let me reassure you about costs.",
+      "cat": "work",
+      "src": "presentation",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "account",
+      "p": "/əˈkaʊnt/",
+      "m": "n. 账户",
+      "e": "I'd like to open a savings account.",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "interest",
+      "p": "/ˈɪntrəst/",
+      "m": "n. 利息；兴趣",
+      "e": "The account earns three percent interest.",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "withdraw",
+      "p": "/wɪðˈdrɔː/",
+      "m": "v. 取款；提取",
+      "e": "I'd like to withdraw 500 dollars.",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "fee",
+      "p": "/fiː/",
+      "m": "n. 费用",
+      "e": "What's the transfer fee?",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "wire",
+      "p": "/waɪər/",
+      "m": "n. 电汇",
+      "e": "Can I send a wire transfer abroad?",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "rate",
+      "p": "/reɪt/",
+      "m": "n. 汇率；利率；速率",
+      "e": "What's today's exchange rate?",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "currency",
+      "p": "/ˈkɜːrənsi/",
+      "m": "n. 货币",
+      "e": "Which currency do you need?",
+      "cat": "daily",
+      "src": "bank",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "landmark",
+      "p": "/ˈlændmɑːrk/",
+      "m": "n. 地标",
+      "e": "Look for the tall landmark on your left.",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "corner",
+      "p": "/ˈkɔːrnər/",
+      "m": "n. 拐角",
+      "e": "Turn at the next corner.",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "platform",
+      "p": "/ˈplætfɔːrm/",
+      "m": "n. 站台",
+      "e": "Platform 2 for line 4.",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "fare",
+      "p": "/fer/",
+      "m": "n. 车费；票价",
+      "e": "How much is a fare to Central Station?",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "drop-off",
+      "p": "/ˈdrɑːp ɔːf/",
+      "m": "n. 下车点",
+      "e": "The drop-off is right at the gate.",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "meter",
+      "p": "/ˈmiːtər/",
+      "m": "n. 计价器",
+      "e": "The meter was on the whole way.",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "estimate",
+      "p": "/ˈestɪmeɪt/",
+      "m": "n./v. 估算",
+      "e": "A rough estimate is 20 dollars.",
+      "cat": "travel",
+      "src": "directions",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "availability",
+      "p": "/əˌveɪləˈbɪləti/",
+      "m": "n. 可用性；是否有空",
+      "e": "Could you check the unit's availability?",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "utilities",
+      "p": "/juːˈtɪlətiz/",
+      "m": "n. 水电气费用",
+      "e": "Are utilities included in the rent?",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "furnished",
+      "p": "/ˈfɜːrnɪʃd/",
+      "m": "adj. 带家具的",
+      "e": "The unit comes furnished.",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "negotiate",
+      "p": "/nɪˈɡoʊʃieɪt/",
+      "m": "v. 议价；协商",
+      "e": "Can we negotiate the price before signing?",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "term",
+      "p": "/tɜːrm/",
+      "m": "n. 期限；条款",
+      "e": "It's a one-year term.",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "lease",
+      "p": "/liːs/",
+      "m": "n. 租约",
+      "e": "Read the lease before signing.",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "clause",
+      "p": "/klɔːz/",
+      "m": "n. 条款",
+      "e": "One clause covers repairs.",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "notice",
+      "p": "/ˈnoʊtɪs/",
+      "m": "n. 通知（期）",
+      "e": "Thirty days' notice is required.",
+      "cat": "life",
+      "src": "apartment",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "urgent",
+      "p": "/ˈɜːrdʒənt/",
+      "m": "adj. 紧急的",
+      "e": "It's an urgent case.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "address",
+      "p": "/əˈdres/",
+      "m": "n. 地址",
+      "e": "What's the address of the fire?",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "dispatch",
+      "p": "/dɪˈspætʃ/",
+      "m": "v. 调派",
+      "e": "Dispatch an ambulance now.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "injury",
+      "p": "/ˈɪndʒəri/",
+      "m": "n. 受伤；伤害",
+      "e": "The injury healed slowly but completely.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "accident",
+      "p": "/ˈæksɪdənt/",
+      "m": "n. 事故",
+      "e": "It was a traffic accident.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "first-aid",
+      "p": "/ˌfɜːrstˈeɪd/",
+      "m": "n. 急救",
+      "e": "She gave basic first-aid.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "emergency",
+      "p": "/ɪˈmɜːrdʒənsi/",
+      "m": "n. 紧急情况",
+      "e": "In an emergency, call 911.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "triage",
+      "p": "/trɪˈɑːʒ/",
+      "m": "n. 分诊",
+      "e": "Go to triage first.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "collapse",
+      "p": "/kəˈlæps/",
+      "m": "v. 晕倒；坍塌",
+      "e": "He collapsed at home.",
+      "cat": "daily",
+      "src": "emergency",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "icebreaker",
+      "p": "/ˈaɪsbreɪkər/",
+      "m": "n. 破冰话题",
+      "e": "A quick icebreaker helps.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "introduce",
+      "p": "/ˈɪntrəduːs/",
+      "m": "v. 介绍",
+      "e": "Let me introduce myself.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "mutual",
+      "p": "/ˈmjuːtʃuəl/",
+      "m": "adj. 共同的",
+      "e": "We have a mutual friend.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "hobby",
+      "p": "/ˈhɑːbi/",
+      "m": "n. 爱好",
+      "e": "What's your hobby?",
+      "cat": "life",
+      "src": "party",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "pastime",
+      "p": "/ˈpæstaɪm/",
+      "m": "n. 消遣",
+      "e": "Reading is my favorite pastime.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "relatable",
+      "p": "/rɪˈleɪtəbl/",
+      "m": "adj. 有共鸣的",
+      "e": "Her story was very relatable.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "farewell",
+      "p": "/ˌferˈwel/",
+      "m": "n. 告别",
+      "e": "He said a quick farewell.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "follow",
+      "p": "/ˈfɑːloʊ/",
+      "m": "v. 关注；跟随",
+      "e": "Let's follow each other online.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "catch-up",
+      "p": "/ˈkætʃ ʌp/",
+      "m": "n. 叙旧；补谈",
+      "e": "Let's do a catch-up soon.",
+      "cat": "life",
+      "src": "party",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "concept",
+      "p": "/ˈkɑːnsept/",
+      "m": "n. 概念",
+      "e": "Today's concept is supply and demand.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "example",
+      "p": "/ɪɡˈzæmpl/",
+      "m": "n. 例子",
+      "e": "Could you give another example?",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "assignment",
+      "p": "/əˈsaɪnmənt/",
+      "m": "n. 作业",
+      "e": "The assignment is due Friday.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "deadline",
+      "p": "/ˈdedlaɪn/",
+      "m": "n. 截止日期",
+      "e": "The deadline is midnight.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "rubric",
+      "p": "/ˈruːbrɪk/",
+      "m": "n. 评分标准",
+      "e": "Check the rubric before writing.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "office-hours",
+      "p": "/ˈɔːfɪs aʊərz/",
+      "m": "n. 答疑时间",
+      "e": "Office hours are Tuesday afternoon.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "feedback",
+      "p": "/ˈfedbæk/",
+      "m": "n. 反馈",
+      "e": "I'd like feedback on my draft.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "draft",
+      "p": "/dræft/",
+      "m": "n. 草稿",
+      "e": "Here's my first draft.",
+      "cat": "daily",
+      "src": "classroom",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "oat-milk",
+      "p": "/ˈoʊt mɪlk/",
+      "m": "n. 燕麦奶",
+      "e": "I'll take a latte with oat milk.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "sweetened",
+      "p": "/ˈswiːtnd/",
+      "m": "adj. 加糖的",
+      "e": "Could I get it unsweetened, please?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "lid",
+      "p": "/lɪd/",
+      "m": "n. 杯盖",
+      "e": "Could I get a to-go lid, please?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "brew",
+      "p": "/bruː/",
+      "m": "v./n. 冲泡；泡好的咖啡",
+      "e": "What's brewing today?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "blend",
+      "p": "/blend/",
+      "m": "n. 拼配（咖啡豆）",
+      "e": "This blend has notes of cocoa.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "fresh",
+      "p": "/freʃ/",
+      "m": "adj. 新鲜的",
+      "e": "Fresh beans make the best espresso.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "loyalty-card",
+      "p": "/ˈlɔɪəlti kɑːrd/",
+      "m": "n. 会员卡",
+      "e": "Do you have a loyalty card?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "deal",
+      "p": "/diːl/",
+      "m": "n. 优惠；特价",
+      "e": "Is there a deal on pastries today?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "pastries",
+      "p": "/ˈpeɪstriz/",
+      "m": "n. 糕点",
+      "e": "Could I grab a box of pastries?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "security-check",
+      "p": "/sɪˈkjʊrəti tʃek/",
+      "m": "n. 安检",
+      "e": "Go through the security check.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "liquid",
+      "p": "/ˈlɪkwɪd/",
+      "m": "n. 液体",
+      "e": "Liquids over 100 ml are prohibited.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "prohibited",
+      "p": "/proʊˈhɪbɪtɪd/",
+      "m": "adj. 被禁止的",
+      "e": "Knives are prohibited on planes.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "delay",
+      "p": "/dɪˈleɪ/",
+      "m": "n./v. 延误",
+      "e": "The flight was delayed by two hours.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "rebook",
+      "p": "/riːˈbʊk/",
+      "m": "v. 改签",
+      "e": "Could I be rebooked on an earlier flight?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "connection",
+      "p": "/kəˈnekʃn/",
+      "m": "n. 中转衔接",
+      "e": "We missed the first connection.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "baggage",
+      "p": "/ˈbæɡɪdʒ/",
+      "m": "n. 行李",
+      "e": "My baggage is missing.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "damaged",
+      "p": "/ˈdæmɪdʒd/",
+      "m": "adj. 损坏的",
+      "e": "The bag arrived damaged.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "claim",
+      "p": "/kleɪm/",
+      "m": "n. 索赔；申报",
+      "e": "Where do I file a baggage claim?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "salary",
+      "p": "/ˈsæləri/",
+      "m": "n. 薪资",
+      "e": "Could you share the salary band?",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "compensation",
+      "p": "/ˌkɑːmpənˈseɪʃn/",
+      "m": "n. 薪酬（含奖金福利）",
+      "e": "Total compensation includes the bonus.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "range",
+      "p": "/reɪndʒ/",
+      "m": "n. 范围",
+      "e": "I'm looking for something in this range.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "weakness",
+      "p": "/ˈwiːknəs/",
+      "m": "n. 弱点",
+      "e": "One weakness I'm working on is public speaking.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "prioritize",
+      "p": "/prəˈraɪtɪzaɪz/",
+      "m": "v. 排优先级",
+      "e": "I prioritize tasks by deadline.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "shortlist",
+      "p": "/ˈʃɔːrtlɪst/",
+      "m": "v./n. 入围",
+      "e": "We'll shortlist three candidates.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "decision",
+      "p": "/dɪˈsɪʒn/",
+      "m": "n. 决定",
+      "e": "They'll make a decision within a week.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "pharmacy",
+      "p": "/ˈfɑːrməsi/",
+      "m": "n. 药房",
+      "e": "Pick it up at the pharmacy.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "over-the-counter",
+      "p": "/ˌoʊvər ðə ˈkaʊntər/",
+      "m": "adj. 非处方的",
+      "e": "Ask for over-the-counter syrup.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "dose",
+      "p": "/doʊs/",
+      "m": "n. 剂量；一剂",
+      "e": "How many doses a day?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "results",
+      "p": "/rɪˈzʌlts/",
+      "m": "n. 检查结果",
+      "e": "My test results came back yesterday.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "scan",
+      "p": "/skæn/",
+      "m": "n. 扫描检查",
+      "e": "The scan looks clear.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "fever",
+      "p": "/ˈfiːvər/",
+      "m": "n. 发烧",
+      "e": "The fever went down overnight.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "bill",
+      "p": "/bɪl/",
+      "m": "n. 账单",
+      "e": "Is this bill itemized?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "deductible",
+      "p": "/dɪˈdʌktəbl/",
+      "m": "n. 自付额",
+      "e": "My deductible is 300 dollars.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "schedule",
+      "p": "/ˈskedʒuəl/",
+      "m": "n./v. 日程；安排",
+      "e": "Let me check my schedule.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "conference-call",
+      "p": "/ˈkɑːnfərəns kɔːl/",
+      "m": "n. 电话会议",
+      "e": "Let's set up a weekly conference-call.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "delivery",
+      "p": "/dɪˈlɪvəri/",
+      "m": "n. 送货；交付",
+      "e": "I'm calling about tomorrow's delivery.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "spell",
+      "p": "/spel/",
+      "m": "v. 拼写",
+      "e": "Could you spell that, please?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "confirm",
+      "p": "/kənˈfɜːrm/",
+      "m": "v. 确认",
+      "e": "Just to confirm, the total is 420?",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "recap",
+      "p": "/rɪˈkæp/",
+      "m": "n./v. 回顾；总结",
+      "e": "Let me recap the order.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "repeat",
+      "p": "/rɪˈpiːt/",
+      "m": "v. 重复",
+      "e": "Could you repeat that, please?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "pairing",
+      "p": "/ˈperɪŋ/",
+      "m": "n. 餐酒搭配",
+      "e": "This chardonnay is a good pairing.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "menu",
+      "p": "/ˈmenjuː/",
+      "m": "n. 菜单",
+      "e": "Can I see the menu?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "dessert",
+      "p": "/dɪˈzɜːrt/",
+      "m": "n. 甜点",
+      "e": "What's the dessert of the day?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "cutlery",
+      "p": "/ˈkʌtləri/",
+      "m": "n. 餐具",
+      "e": "Could I get some cutlery?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "napkin",
+      "p": "/ˈnæpkɪn/",
+      "m": "n. 纸巾；餐巾",
+      "e": "Could we get some more napkins?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "top-up",
+      "p": "/tɑːp ʌp/",
+      "m": "v. 续杯；补充",
+      "e": "Could you top up our water?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "reschedule",
+      "p": "/riːˈskedʒuəl/",
+      "m": "v. 改期",
+      "e": "Could we reschedule to Friday?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "celebrate",
+      "p": "/ˈselɪbreɪt/",
+      "m": "v. 庆祝",
+      "e": "We celebrate our anniversary with dinner.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "occasion",
+      "p": "/əˈkeɪʒn/",
+      "m": "n. 场合；纪念日",
+      "e": "Any special occasion?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "sale",
+      "p": "/seɪl/",
+      "m": "n. 促销；特卖",
+      "e": "Is this on sale?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "coupon",
+      "p": "/ˈkuːpɑːn/",
+      "m": "n. 优惠券",
+      "e": "Do you have any coupons today?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "bulk",
+      "p": "/bʌlk/",
+      "m": "n. 批量",
+      "e": "Buy in bulk and save 20 percent.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "order",
+      "p": "/ˈɔːrdər/",
+      "m": "n. 订单",
+      "e": "My order shows delayed.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "shipping",
+      "p": "/ˈʃɪpɪŋ/",
+      "m": "n. 配送；运费",
+      "e": "Shipping takes about three days.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "tracking",
+      "p": "/ˈtrækɪŋ/",
+      "m": "n. 物流追踪",
+      "e": "Let me check the tracking number.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "warranty",
+      "p": "/ˈwɔːrənti/",
+      "m": "n. 保修（期）",
+      "e": "Is this covered under warranty?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "defect",
+      "p": "/dɪˈfekt/",
+      "m": "n. 缺陷",
+      "e": "Let me check if it's a defect.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "store-credit",
+      "p": "/ˈstɔːr kredɪt/",
+      "m": "n. 店内购物积分",
+      "e": "Could I get store credit instead?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "room-service",
+      "p": "/ˈruːm sɜːrvɪs/",
+      "m": "n. 客房送餐服务",
+      "e": "Room service ends at 10.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "housekeeping",
+      "p": "/ˈhaʊskiːpɪŋ/",
+      "m": "n. 客房清洁服务",
+      "e": "Housekeeping will refresh the towels.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "complimentary",
+      "p": "/kəmˈplɪmentri/",
+      "m": "adj. 免费赠送的",
+      "e": "Breakfast is complimentary for guests.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "shuttle",
+      "p": "/ˈʃʌtl/",
+      "m": "n. 班车",
+      "e": "The shuttle runs hourly.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "nearby",
+      "p": "/ˈnɪrbaɪ/",
+      "m": "adj./adv. 附近的",
+      "e": "Is the nearest subway nearby?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "distance",
+      "p": "/ˈdɪstəns/",
+      "m": "n. 距离",
+      "e": "What's the walking distance from here?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "upgrade",
+      "p": "/ˈʌpɡreɪd/",
+      "m": "v./n. 升级",
+      "e": "May I upgrade you to a suite?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "noise",
+      "p": "/nɔɪz/",
+      "m": "n. 噪音",
+      "e": "Sorry about the noise from the AC.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "review",
+      "p": "/rɪˈvjuː/",
+      "m": "n. 评价",
+      "e": "I hope we earn a good review.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "medium-rare",
+      "p": "/ˌmiːdiəm ˈrer/",
+      "m": "adj. 三分熟",
+      "e": "I'll have the steak medium-rare.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "well-done",
+      "p": "/ˌwel ˈdʌn/",
+      "m": "adj. 全熟",
+      "e": "Cook the fish well-done, please.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "side",
+      "p": "/saɪd/",
+      "m": "n. 配菜",
+      "e": "Could I get a side of potatoes?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "set-menu",
+      "p": "/ˈset menjuː/",
+      "m": "n. 套餐；固定菜单",
+      "e": "The lunch set-menu is 25 dollars.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "budget",
+      "p": "/ˈbʌdʒɪt/",
+      "m": "n. 预算",
+      "e": "I'm watching my budget tonight.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "value",
+      "p": "/ˈvæljuː/",
+      "m": "n. 性价比；价值",
+      "e": "Is that good value for the quality?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "celebration",
+      "p": "/ˌselɪˈbreɪʃn/",
+      "m": "n. 庆祝",
+      "e": "A cake for the celebration, please.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "candle",
+      "p": "/ˈkændl/",
+      "m": "n. 蜡烛",
+      "e": "Could you add candles to the cake?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "slide",
+      "p": "/slaɪd/",
+      "m": "n. 幻灯片",
+      "e": "Can everyone see the first slide?",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "projector",
+      "p": "/prəˈdʒektər/",
+      "m": "n. 投影仪",
+      "e": "The projector will show charts next.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "handout",
+      "p": "/ˈhændaʊt/",
+      "m": "n. 讲义",
+      "e": "I'll email the handout afterwards.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "defer",
+      "p": "/dɪˈfɜːr/",
+      "m": "v. 推迟；延后处理",
+      "e": "Let's defer that question to Q&A.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "bullet-point",
+      "p": "/ˈbʊlɪt pɔɪnt/",
+      "m": "n. 要点",
+      "e": "Moving to my next bullet-point.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "wrap-up",
+      "p": "/ˈræp ʌp/",
+      "m": "n. 收尾总结",
+      "e": "We'll do a quick wrap-up at the end.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "minutes",
+      "p": "/ˈmɪnɪts/",
+      "m": "n. 会议纪要",
+      "e": "I'll circulate the meeting minutes.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "action-items",
+      "p": "/ˈækʃn aɪtəmz/",
+      "m": "n. 行动项",
+      "e": "Please review the action-items before Monday.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "owner",
+      "p": "/ˈoʊnər/",
+      "m": "n. 负责人",
+      "e": "Who is the owner of this report?",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "due-date",
+      "p": "/ˈduː deɪt/",
+      "m": "n. 到期日；还款日",
+      "e": "The due date is the 15th.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "overdraft",
+      "p": "/ˈoʊvərdræft/",
+      "m": "n. 透支",
+      "e": "Paying late may cause overdraft fees.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "fraud",
+      "p": "/frɔːd/",
+      "m": "n. 欺诈",
+      "e": "Let me check the account for fraud.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "activate",
+      "p": "/ˈæktɪveɪt/",
+      "m": "v. 激活",
+      "e": "Please activate a replacement card.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "replace",
+      "p": "/rɪˈpleɪs/",
+      "m": "v. 更换",
+      "e": "We'll replace the card tomorrow.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "yield",
+      "p": "/jiːld/",
+      "m": "n. 收益（率）",
+      "e": "Our savings yield is three percent.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "risk",
+      "p": "/rɪsk/",
+      "m": "n. 风险",
+      "e": "Is this a low-risk option?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "statement",
+      "p": "/ˈsteɪtmənt/",
+      "m": "n. 账单；报表",
+      "e": "Can I see a sample statement?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "stop",
+      "p": "/stɑːp/",
+      "m": "n. （公交）站",
+      "e": "It's two stops from here.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "route",
+      "p": "/ruːt/",
+      "m": "n. 线路",
+      "e": "Which route goes downtown?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "opening-hours",
+      "p": "/ˈoʊpənɪŋ aʊərz/",
+      "m": "n. 营业时间",
+      "e": "What are today's opening-hours?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "walkable",
+      "p": "/ˈwɔːkəbl/",
+      "m": "adj. 可步行到达的",
+      "e": "The park is walkable from here.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "rental",
+      "p": "/ˈrentəl/",
+      "m": "n. 租赁",
+      "e": "I booked a car rental for three days.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "pickup",
+      "p": "/ˈpɪkʌp/",
+      "m": "n. 取车点；取货点",
+      "e": "Pickup is at 9 tomorrow.",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "license",
+      "p": "/ˈlaɪsns/",
+      "m": "n. 驾照；执照",
+      "e": "Do you have a license?",
+      "cat": "travel",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "landlord",
+      "p": "/ˈlændlɔːrd/",
+      "m": "n. 房东",
+      "e": "The landlord will fix the sink.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "repair",
+      "p": "/rɪˈpeər/",
+      "m": "v./n. 维修",
+      "e": "Who handles repairs in the building?",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "maintenance",
+      "p": "/ˈmeɪntənəns/",
+      "m": "n. 维修维护",
+      "e": "Maintenance usually comes next day.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "terminate",
+      "p": "/ˈtɜːrmɪneɪt/",
+      "m": "v. 终止（租约）",
+      "e": "I want to terminate the lease early.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "penalty",
+      "p": "/ˈpenəlti/",
+      "m": "n. 违约金",
+      "e": "There's a one-month penalty.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "inventory",
+      "p": "/ˈɪnvəntɔːri/",
+      "m": "n. （房屋）物品清单核验",
+      "e": "The deposit comes after the inventory check.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "community",
+      "p": "/kəˈmjuːnəti/",
+      "m": "n. 社区",
+      "e": "I'll post it on the community board.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "rules",
+      "p": "/ruːlz/",
+      "m": "n. 规定",
+      "e": "Building rules forbid late-night noise.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "ambulance",
+      "p": "/ˈæmbjʊləns/",
+      "m": "n. 救护车",
+      "e": "Please call an ambulance!",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "bleeding",
+      "p": "/ˈbliːdɪŋ/",
+      "m": "n./adj. 出血",
+      "e": "He's bleeding from the leg.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "breathing",
+      "p": "/ˈbriːðɪŋ/",
+      "m": "n. 呼吸",
+      "e": "Is he breathing?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "exit",
+      "p": "/ˈeɡzɪt/",
+      "m": "n. 出口",
+      "e": "Use the nearest exit.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "smoke",
+      "p": "/smoʊk/",
+      "m": "n. 烟",
+      "e": "There's smoke in the hall.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "evacuate",
+      "p": "/ɪˈvækjuːeɪt/",
+      "m": "v. 撤离",
+      "e": "Everyone evacuate via the stairs.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "earthquake",
+      "p": "/ˈɜːrthkweɪk/",
+      "m": "n. 地震",
+      "e": "Drop, cover, and hold on in an earthquake.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "shelter",
+      "p": "/ˈʃeltər/",
+      "m": "n. 避难处；庇护",
+      "e": "Move to the shelter area.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "assembly",
+      "p": "/əˈsempli/",
+      "m": "n. 集合",
+      "e": "Meet at the assembly point outside.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "conversation",
+      "p": "/ˌkɑːnvərˈseɪʃn/",
+      "m": "n. 交谈",
+      "e": "We had a long conversation.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "small-talk",
+      "p": "/ˈsmɔːt tɔːk/",
+      "m": "n. 寒暄",
+      "e": "Small-talk opens doors at parties.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "opinion",
+      "p": "/əˈpɪnjən/",
+      "m": "n. 看法；意见",
+      "e": "In my opinion, we should ship early.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "compliment",
+      "p": "/ˈkɑːmplɪmənt/",
+      "m": "n. 赞美",
+      "e": "Thanks for the compliment!",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "genuine",
+      "p": "/ˈdʒuːniːn/",
+      "m": "adj. 真诚的",
+      "e": "That was a genuine compliment.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "reaction",
+      "p": "/riˈækʃn/",
+      "m": "n. 反应",
+      "e": "Her reaction was warm.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "invitation",
+      "p": "/ˌɪnvɪˈteɪʃn/",
+      "m": "n. 邀请",
+      "e": "Thanks for the invitation!",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "accept",
+      "p": "/əkˈsept/",
+      "m": "v. 接受（邀请）",
+      "e": "I'd love to accept.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "decline",
+      "p": "/dɪˈklaɪn/",
+      "m": "v. 婉拒",
+      "e": "I have to decline — I'm busy that day.",
+      "cat": "life",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "discussion",
+      "p": "/dɪˈskʌʃn/",
+      "m": "n. 讨论",
+      "e": "Join the group discussion.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "brainstorm",
+      "p": "/ˈbreɪnstɔːrm/",
+      "m": "v./n. 头脑风暴",
+      "e": "Let's brainstorm why it works.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "turn",
+      "p": "/tɜːrn/",
+      "m": "n. 轮流",
+      "e": "Let's take turns sharing.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "exam",
+      "p": "/ɪɡˈzæm/",
+      "m": "n. 考试",
+      "e": "What's on the final exam?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "grade",
+      "p": "/ɡreɪd/",
+      "m": "n. 成绩",
+      "e": "How is the grade weighted?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "curve",
+      "p": "/kɜːrv/",
+      "m": "n. 分数调整",
+      "e": "Will grades be curved?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "borrow",
+      "p": "/ˈbɑːroʊ/",
+      "m": "v. 借（书）",
+      "e": "How do I borrow this book?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "shelf",
+      "p": "/ʃelf/",
+      "m": "n. 书架",
+      "e": "Find it on the third shelf.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "return",
+      "p": "/rɪˈtɜːrn/",
+      "m": "v. 归还",
+      "e": "Return books within two weeks.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "aisle",
+      "p": "/aɪl/",
+      "m": "n. 货架通道",
+      "e": "Milk is in aisle 5.",
+      "cat": "daily",
+      "src": "errands",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "dairy",
+      "p": "/ˈderi/",
+      "m": "n. 乳制品区",
+      "e": "The dairy section is next to the bread.",
+      "cat": "daily",
+      "src": "errands",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "groceries",
+      "p": "/ˈɡroʃəriz/",
+      "m": "n. 食品杂货",
+      "e": "I'm getting groceries after work.",
+      "cat": "daily",
+      "src": "errands",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "sore-throat",
+      "p": "/ˌsɔːr θroʊt/",
+      "m": "n. 喉咙痛",
+      "e": "I need something for a sore throat.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "parcel",
+      "p": "/ˈpɑːrsl/",
+      "m": "n. 包裹",
+      "e": "I'd like to send this parcel.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "postage",
+      "p": "/ˈpoʊstɪdʒ/",
+      "m": "n. 邮资",
+      "e": "Postage is 12 dollars.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "stamp",
+      "p": "/stæmp/",
+      "m": "n. 邮票",
+      "e": "Do I need a stamp for this?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "leak",
+      "p": "/liːk/",
+      "m": "n. 漏水",
+      "e": "The faucet has a small leak.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "plumber",
+      "p": "/ˈplʌmər/",
+      "m": "n. 水管工",
+      "e": "We'll send a plumber tomorrow.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "standup",
+      "p": "/ˈstændʌp/",
+      "m": "n. 站会（每日短会）",
+      "e": "Our standup is at 9:30.",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "progress",
+      "p": "/ˈprɑːɡres/",
+      "m": "n. 进展",
+      "e": "Share your progress quickly.",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "blocker",
+      "p": "/ˈblɑːkər/",
+      "m": "n. 阻塞项",
+      "e": "Any blockers today?",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "propose",
+      "p": "/prəˈpoʊz/",
+      "m": "v. 提议",
+      "e": "I propose launching next week.",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "consensus",
+      "p": "/kənˈsensəs/",
+      "m": "n. 共识",
+      "e": "Let's reach a consensus before Friday.",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "compromise",
+      "p": "/ˈkɑːmprəmaɪz/",
+      "m": "n./v. 折中",
+      "e": "Let's find a compromise.",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "trade-off",
+      "p": "/ˈtreɪd ɔːf/",
+      "m": "n. 权衡取舍",
+      "e": "What's the trade-off if we cut features?",
+      "cat": "work",
+      "src": "meetings",
+      "cefr": "B2",
+      "freq": 4
+    },
+    {
+      "w": "forecast",
+      "p": "/ˈfɔːrkæst/",
+      "m": "n. 预报",
+      "e": "What's the forecast for tomorrow?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "freeze",
+      "p": "/friːz/",
+      "m": "v. 冷得不行",
+      "e": "The lake will freeze by next week.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "humid",
+      "p": "/ˈhjuːmɪd/",
+      "m": "adj. 潮湿的",
+      "e": "August is hot and humid.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "weekend",
+      "p": "/ˈwiːkend/",
+      "m": "n. 周末",
+      "e": "How was your weekend?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 1
+    },
+    {
+      "w": "outing",
+      "p": "/ˈaʊtɪŋ/",
+      "m": "n. 外出活动",
+      "e": "Any plans for the next outing?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "exhausted",
+      "p": "/ɪɡˈzɔːstɪd/",
+      "m": "adj. 累坏了",
+      "e": "I'm exhausted after work.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "stress",
+      "p": "/stres/",
+      "m": "n. 压力",
+      "e": "Work stress made me tired.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "recharge",
+      "p": "/riːˈtʃɑːrdʒ/",
+      "m": "v. 充电（恢复精力）",
+      "e": "I need to recharge this weekend.",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "remote",
+      "p": "/rɪˈmoʊt/",
+      "m": "adj. 远程（办公）",
+      "e": "I prefer remote work.",
+      "cat": "work",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "preference",
+      "p": "/ˈprefərəns/",
+      "m": "n. 偏好",
+      "e": "What's your preference?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "view",
+      "p": "/vjuː/",
+      "m": "n. 看法",
+      "e": "What's your view on remote work?",
+      "cat": "daily",
+      "src": "dailytalk",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "911",
+      "p": "/ˈnaɪn ˌwʌn ˌwʌn/",
+      "m": "n. 911（美国紧急电话号码）",
+      "e": "Call 911 if there's an emergency.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "ATM",
+      "p": "/ˌeɪ ˌtiː ˈem/",
+      "m": "n. 自动取款机",
+      "e": "I need to withdraw cash at the ATM.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "ID",
+      "p": "/ˌaɪ ˈdiː/",
+      "m": "n. 身份证；身份证明",
+      "e": "Please show your ID to get in.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "Q&A",
+      "p": "/ˌkjuː ˈend ˈeɪ/",
+      "m": "n. 问答环节",
+      "e": "We'll do a Q&A after the talk.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "Wi-Fi password",
+      "p": "/ˈwaɪfaɪ ˈpæswɜːrd/",
+      "m": "n. Wi-Fi 密码",
+      "e": "What's the Wi-Fi password for guests?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "account holder",
+      "p": "/əˈkaʊnt ˌhoʊldər/",
+      "m": "n. 账户持有人",
+      "e": "The account holder must sign this form.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "ache",
+      "p": "/eɪk/",
+      "m": "v./n. 疼痛；隐痛",
+      "e": "My legs ache after the long walk.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "action item",
+      "p": "/ˈækʃn aɪtəm/",
+      "m": "n. 行动项（会议待办事项）",
+      "e": "Let's assign an action item to each task.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "action items",
+      "p": "/ˈækʃn aɪtəmz/",
+      "m": "n. 行动项（会议待办事项，复数）",
+      "e": "We reviewed all the action items from Monday.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "affordable",
+      "p": "/əˈfɔːrdəbl/",
+      "m": "adj. 价格合理的；负担得起的",
+      "e": "We found an affordable place to stay.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "aftershock",
+      "p": "/ˈæftərʃɑːk/",
+      "m": "n. 余震",
+      "e": "Many aftershocks followed the earthquake.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "agree",
+      "p": "/əˈɡriː/",
+      "m": "v. 同意；赞同",
+      "e": "I agree with your plan.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "align",
+      "p": "/əˈlaɪn/",
+      "m": "v. 对齐；使一致",
+      "e": "Please align the text with the margins.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "allergic",
+      "p": "/əˈlɜːrdʒɪk/",
+      "m": "adj. 过敏的",
+      "e": "She's allergic to penicillin.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "anniversary",
+      "p": "/ˌænɪˈvɜːrsəri/",
+      "m": "n. 周年纪念日",
+      "e": "Happy anniversary! Here's to many more years.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "antibiotics",
+      "p": "/ˌæntibaɪˈɑːtɪks/",
+      "m": "n. 抗生素（常用复数）",
+      "e": "The doctor prescribed antibiotics for the infection.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "assembly point",
+      "p": "/əˈsembli pɔɪnt/",
+      "m": "n. 集合地点（疏散集合处）",
+      "e": "Gather at the assembly point after evacuating.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "autopay",
+      "p": "/ˈɔːtoʊpeɪ/",
+      "m": "n./v. 自动付款；自动支付",
+      "e": "You can set up autopay for your bills.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "available",
+      "p": "/əˈveɪləbl/",
+      "m": "adj. 可获得的；有空的",
+      "e": "Is this table available for two people?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "bag tag",
+      "p": "/ˈbæɡ tæɡ/",
+      "m": "n. 行李牌",
+      "e": "Keep your bag tag until you collect your luggage.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "baggage office",
+      "p": "/ˈbæɡɪdʒ ˌɔːfɪs/",
+      "m": "n. 行李处理处（机场认领/查询行李处）",
+      "e": "Report the lost suitcase at the baggage office.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "balance",
+      "p": "/ˈbæləns/",
+      "m": "n. 余额；平衡",
+      "e": "Please check your account balance.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "band",
+      "p": "/bænd/",
+      "m": "n. 乐队；带子",
+      "e": "She's in a band that plays jazz.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "be into",
+      "p": "/biː ˈɪntuː/",
+      "m": "短语 非常喜欢；对……感兴趣",
+      "e": "My brother is really into hiking.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "belt",
+      "p": "/belt/",
+      "m": "n. 腰带；（安全）带",
+      "e": "Fasten your seatbelt before takeoff.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "benefits",
+      "p": "/ˈbenɪfɪts/",
+      "m": "n. 福利；好处（复数）",
+      "e": "The company offers great benefits to staff.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "birthday",
+      "p": "/ˈbɜːrθdeɪ/",
+      "m": "n. 生日",
+      "e": "Happy birthday! Many happy returns of the day!",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "block",
+      "p": "/blɑːk/",
+      "m": "v. 阻塞；n. 街区；大块",
+      "e": "This road is blocked by construction.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "boarding pass",
+      "p": "/ˈbɔːrdɪŋ pæs/",
+      "m": "n. 登机牌",
+      "e": "Keep your boarding pass handy at security.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "book a table",
+      "p": "/bʊk ə ˈteɪbl/",
+      "m": "短语 订餐桌（订餐位）",
+      "e": "Let's book a table for dinner tonight.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "build on",
+      "p": "/bɪld ɑːn/",
+      "m": "短语 在……基础上发展；接着做",
+      "e": "Let's build on today's discussion tomorrow.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "building rules",
+      "p": "/ˈbɪldɪŋ ruːlz/",
+      "m": "n. 楼规；大楼管理规定",
+      "e": "Please follow the building rules about noise.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "bullet point",
+      "p": "/ˈbʊlɪt pɔɪnt/",
+      "m": "n. 要点（列表中的单项条目）",
+      "e": "Keep your slides to short bullet points.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "bus stop",
+      "p": "/bʌs stɑːp/",
+      "m": "n. 公交车站",
+      "e": "I'll meet you at the bus stop.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "bystander",
+      "p": "/ˈbaɪstændər/",
+      "m": "n. 旁观者",
+      "e": "Bystanders called 911 when they saw the crash.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "career",
+      "p": "/kəˈrɪr/",
+      "m": "n. 职业；职业生涯",
+      "e": "She wants a career in teaching.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "cash",
+      "p": "/kæʃ/",
+      "m": "n. 现金",
+      "e": "I only have cash left in my wallet.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "catch up",
+      "p": "/kætʃ ʌp/",
+      "m": "短语 赶上；叙旧；补进度",
+      "e": "Let's grab coffee and catch up.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "certificate of deposit",
+      "p": "/sərˈtɪfɪkət əv dəˈpɑːzɪt/",
+      "m": "n. 定期存单（一种存款凭证）",
+      "e": "A certificate of deposit earns higher interest.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "chardonnay",
+      "p": "/ʃɑːrˈdɑːneɪ/",
+      "m": "n. 霞多丽（白葡萄酒或葡萄品种）",
+      "e": "We ordered a bottle of chardonnay with dinner.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "charges",
+      "p": "/ˈtʃɑːrdʒɪz/",
+      "m": "n. 费用；收费（charge 的复数）",
+      "e": "Check the charges on your statement.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "chart",
+      "p": "/tʃɑːrt/",
+      "m": "n. 图表",
+      "e": "The chart shows sales by quarter.",
+      "cat": "work",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "check in",
+      "p": "/tʃek ɪn/",
+      "m": "短语 办理登记（入住/登机手续）",
+      "e": "We need to check in an hour before the flight.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "check out",
+      "p": "/tʃek aʊt/",
+      "m": "短语 办理退房；查看/看看",
+      "e": "We need to check out by eleven.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "check-in",
+      "p": "/ˈtʃek ɪn/",
+      "m": "n. 登机/入住登记（手续）",
+      "e": "Online check-in takes just a minute.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "checking account",
+      "p": "/ˈtʃekɪŋ əˈkaʊnt/",
+      "m": "n. 活期账户；支票账户",
+      "e": "I keep my salary in a checking account.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "checkout",
+      "p": "/ˈtʃekkaʊt/",
+      "m": "n. 结账处；结账（过程）",
+      "e": "Don't forget to scan items at checkout.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "circle back",
+      "p": "/ˈsɜːrkl bæk/",
+      "m": "短语 （商务用语）回头再谈；再回到某话题",
+      "e": "Let's circle back to this next week.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "circulate",
+      "p": "/ˈsɜːrkjəleɪt/",
+      "m": "v. 传阅；使流通",
+      "e": "Please circulate the report before the meeting.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "clearance",
+      "p": "/ˈklɪrəns/",
+      "m": "n. （海关）通关；许可通过",
+      "e": "Customs clearance took extra time at the airport.",
+      "cat": "travel",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "close",
+      "p": "/kloʊz/",
+      "m": "v. 关闭；n./adj. 亲密的；近的",
+      "e": "Please close the door behind you.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "closed",
+      "p": "/kloʊzd/",
+      "m": "adj. 关闭的；停业中的",
+      "e": "The museum is closed on Mondays.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "composure",
+      "p": "/kəmˈpoʊʒər/",
+      "m": "n. 镇定；从容",
+      "e": "She kept her composure during the crisis.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "compounding",
+      "p": "/kəmˈpaʊndɪŋ/",
+      "m": "n. 复利（利滚利）",
+      "e": "Compounding helps savings grow over time.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "confirmation",
+      "p": "/ˌkɑːnfərˈmeɪʃn/",
+      "m": "n. 确认（书）；证实",
+      "e": "You'll get a confirmation email shortly.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "conscious",
+      "p": "/ˈkɑːnʃəs/",
+      "m": "adj. 有意识的；察觉到的",
+      "e": "She was very conscious of the risk.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "conversation starter",
+      "p": "/ˌkɑːnvərˈseɪʃn ˈstɑːrtər/",
+      "m": "n. 破冰话题（开启交谈的话题）",
+      "e": "This question is a great conversation starter.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "convert",
+      "p": "/kənˈvɜːrt/",
+      "m": "v. 转换；兑换",
+      "e": "Convert the dollars into euros before traveling.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "correct",
+      "p": "/kəˈrekt/",
+      "m": "v. 纠正；adj. 正确的",
+      "e": "Could you correct my spelling, please?",
+      "cat": "study",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "cough syrup",
+      "p": "/ˈkɔːf ˈsɪrəp/",
+      "m": "n. 咳嗽糖浆；止咳药水",
+      "e": "The pharmacist recommended a cough syrup for him.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "count me in",
+      "p": "/kaʊnt miː ɪn/",
+      "m": "口语短语 算我一个；我也参加",
+      "e": "That sounds fun — count me in!",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "cover",
+      "p": "/ˈkʌvər/",
+      "m": "v. 覆盖；涵盖；（保险）承保",
+      "e": "Does your insurance cover dental work?",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "culture",
+      "p": "/ˈkʌltʃər/",
+      "m": "n. 文化",
+      "e": "I'm curious about the local culture there.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "daily limit",
+      "p": "/ˈdeɪli ˈlɪmɪt/",
+      "m": "n. 每日限额",
+      "e": "The ATM has a daily limit on withdrawals.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "decorations",
+      "p": "/ˌdekəˈreɪʃnz/",
+      "m": "n. 装饰物；布置（复数）",
+      "e": "We put up decorations for the party.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "defective",
+      "p": "/dɪˈfektɪv/",
+      "m": "adj. 有缺陷的；不合格的",
+      "e": "They exchanged the defective toaster for a new one.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "delayed",
+      "p": "/dɪˈleɪd/",
+      "m": "adj. 延误的；延迟的",
+      "e": "Sorry, your order was delayed in transit.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "deliverable",
+      "p": "/dɪˈlɪvərəbl/",
+      "m": "n. 交付物；产出成果（项目术语）",
+      "e": "List all deliverables in the project plan.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "delivered",
+      "p": "/dɪˈlɪvərd/",
+      "m": "v.（deliver 的过去式/分词）已送达的",
+      "e": "The package was delivered yesterday afternoon.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "department",
+      "p": "/dɪˈpɑːrtmənt/",
+      "m": "n. 部门；（机构）部",
+      "e": "She works in the marketing department.",
+      "cat": "work",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "dependency",
+      "p": "/dɪˈpendənsi/",
+      "m": "n. 依赖（项）；依赖关系",
+      "e": "This task has a dependency on the review.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "deposit refund",
+      "p": "/dɪˈpɑːzɪt ˈriːfʌnd/",
+      "m": "n. 押金退还",
+      "e": "Ask the host about the deposit refund policy.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "destination",
+      "p": "/ˌdestɪˈneɪʃn/",
+      "m": "n. 目的地；终点",
+      "e": "What's your final destination tonight?",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "details",
+      "p": "/ˈdiːteɪlz/",
+      "m": "n. 细节；详细信息（复数）",
+      "e": "Can you send me the details of the plan?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "dial",
+      "p": "/ˈdaɪəl/",
+      "m": "v. 拨（电话）；拨打",
+      "e": "Dial the front desk if you need anything.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "disagreement",
+      "p": "/ˌdɪsəˈɡriːmənt/",
+      "m": "n. 分歧；意见不一致",
+      "e": "The disagreement held up the whole project.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "dispute",
+      "p": "/dɪˈspjaʊt/",
+      "m": "v./n. 争议；质疑",
+      "e": "He disputes the charge on his bill.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "disturbance",
+      "p": "/dɪˈstɜːrbəns/",
+      "m": "n. 骚乱；扰乱；打扰",
+      "e": "The neighbors caused a disturbance last night.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "dizzy",
+      "p": "/ˈdɪzi/",
+      "m": "adj. 头晕目眩的",
+      "e": "I feel dizzy after standing up too fast.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "double shot",
+      "p": "/ˈdʌbl ʃɑːt/",
+      "m": "n. 双份浓缩（咖啡）",
+      "e": "He always orders a double shot latte.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "downtown",
+      "p": "/ˈdaʊnˈtaʊn/",
+      "m": "adv./n. 在市区；市中心",
+      "e": "We took the subway downtown.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "dressings",
+      "p": "/ˈdresɪŋz/",
+      "m": "n. （沙拉）调味酱（复数）",
+      "e": "The menu lists eight dressings for salads.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "drip coffee",
+      "p": "/ˈdrɪp kɔːfi/",
+      "m": "n. 滴滤咖啡（手冲式常规咖啡）",
+      "e": "They serve drip coffee and espresso here.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "driver",
+      "p": "/ˈdraɪvər/",
+      "m": "n. 司机；驾驶员",
+      "e": "The driver waited at the arrivals gate.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "drop off",
+      "p": "/drɑːp ɔːf/",
+      "m": "短语 放下；送…去；把…捎带送达",
+      "e": "Can you drop off these packages tomorrow?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "due date",
+      "p": "/duː deɪt/",
+      "m": "n. 到期日；预计交付日期",
+      "e": "The payment's due date is the tenth.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "elevator",
+      "p": "/ˈelɪveɪtər/",
+      "m": "n. 电梯",
+      "e": "Take the elevator up to the fifth floor.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "emergency exit",
+      "p": "/ɪˈmɜːrdʒənsi ˈeɡzɪt/",
+      "m": "n. 紧急出口；安全出口",
+      "e": "Walk to the emergency exit in case of fire.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "emergency number",
+      "p": "/ɪˈmɜːrdʒənsi ˈnʌmbər/",
+      "m": "n. 紧急电话号码",
+      "e": "Know the emergency number before you travel.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "emergency room",
+      "p": "/ɪˈmɜːrdʒənsi ruːm/",
+      "m": "n. 急诊室",
+      "e": "She went to the emergency room after the fall.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "engineering",
+      "p": "/ˌendʒɪˈnɪrɪŋ/",
+      "m": "n. 工程学；工程（学）",
+      "e": "He studied engineering in college.",
+      "cat": "study",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "essay",
+      "p": "/ˈeseɪ/",
+      "m": "n. （学生）文章；论说文",
+      "e": "The essay must be five hundred words.",
+      "cat": "study",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "exchange rate",
+      "p": "/ɪksˈtʃeɪndʒ reɪt/",
+      "m": "n. 汇率",
+      "e": "Check the exchange rate before you book.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "expectations",
+      "p": "/ˌekspekˈteɪʃnz/",
+      "m": "n. 期望；预期（复数）",
+      "e": "Let's be clear about expectations for this project.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "express train",
+      "p": "/ɪkˈspres treɪn/",
+      "m": "n. 特快列车；快车",
+      "e": "The express train got us there in two hours.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "extension",
+      "p": "/ɪkˈstenʃn/",
+      "m": "n. 延长；（电话）分机号",
+      "e": "Call my extension after the main number.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "faucet",
+      "p": "/ˈfɔːsɪt/",
+      "m": "n. （水龙头）",
+      "e": "Turn the faucet off after washing hands.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "fifty pounds",
+      "p": "/ˈfɪfti paʊndz/",
+      "m": "五十英镑（英国货币金额表达）",
+      "e": "The jacket cost fifty pounds at the market.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "fifty-fifty",
+      "p": "/ˌfɪfti ˈfɪfti/",
+      "m": "adj./adv. 五五分的；对半的；几率各半",
+      "e": "We split the bill fifty-fifty.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "final exam",
+      "p": "/ˌfaɪnəl ɪɡˈzæm/",
+      "m": "n. 期末考试",
+      "e": "I studied all night for my final exam.",
+      "cat": "study",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "first aid",
+      "p": "/ˌfɜːrst ˈeɪd/",
+      "m": "n. 急救",
+      "e": "She learned first aid at school.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "fit",
+      "p": "/fɪt/",
+      "m": "v. 适合；合身 adj. 健康的；合适的",
+      "e": "This jacket fits you perfectly.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "fitting room",
+      "p": "/ˈfɪtɪŋ ruːm/",
+      "m": "n. 试衣间",
+      "e": "Can I try this on in the fitting room?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "fixed",
+      "p": "/fɪkst/",
+      "m": "adj. 固定的；修理好的",
+      "e": "The broken window is finally fixed.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "flattering",
+      "p": "/ˈflætərɪŋ/",
+      "m": "adj. 显好看的；让人受宠若惊的",
+      "e": "That photo of you is really flattering.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "for a living",
+      "p": "/fər ə ˈlævɪŋ/",
+      "m": "靠……谋生",
+      "e": "I'm a barista; it's how I make a living.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "fork",
+      "p": "/fɔːrk/",
+      "m": "n. 叉子；岔路",
+      "e": "Use a fork to eat the salad.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "formula sheet",
+      "p": "/ˈfɔːrmjələ ʃiːt/",
+      "m": "n. 公式表",
+      "e": "You may bring a formula sheet to the exam.",
+      "cat": "study",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "freezing",
+      "p": "/ˈfriːzɪŋ/",
+      "m": "adj. 极冷的；结冰的",
+      "e": "It's freezing outside today.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "frequency",
+      "p": "/ˈfriːkwənsi/",
+      "m": "n. 频率；频繁度",
+      "e": "What's the frequency of your bus service?",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "front desk",
+      "p": "/ˈfrʌnt desk/",
+      "m": "n. 前台",
+      "e": "Ask the front desk to call a taxi.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "get going",
+      "p": "/ɡet ˈɡoʊɪŋ/",
+      "m": "动身；开始行动",
+      "e": "It's getting late, so I should get going.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "get off",
+      "p": "/ɡet ɔːf/",
+      "m": "下车；离开",
+      "e": "We need to get off at the next stop.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "glaze",
+      "p": "/ɡleɪz/",
+      "m": "v. 上釉；（食物）裹上糖浆",
+      "e": "Glaze the donuts with a sugar syrup.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "gluten-free",
+      "p": "/ˌɡluːtn ˈfriː/",
+      "m": "adj. 无麸质的",
+      "e": "Do you have any gluten-free options?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "go easy on",
+      "p": "/ɡoʊ ˈiːzi ɑːn/",
+      "m": "省着用；别过量",
+      "e": "Go easy on the salt, please.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "gracious",
+      "p": "/ˈɡreɪʃəs/",
+      "m": "adj. 亲切友好的；优雅的",
+      "e": "Our gracious host welcomed us warmly.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "gravy",
+      "p": "/ˈɡreɪvi/",
+      "m": "n. 肉汁酱汁",
+      "e": "He poured gravy over the mashed potatoes.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "half caf",
+      "p": "/ˌhæf ˈkæf/",
+      "m": "n. 半浓缩咖啡（half caffeine 的口语缩写）",
+      "e": "I'll take a half caf latte, please.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "hallway",
+      "p": "/ˈhɔːlweɪ/",
+      "m": "n. 走廊；过道",
+      "e": "Please keep the hallway clear.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "hands-on",
+      "p": "/ˈhænz ɑːn/",
+      "m": "adj. 动手实践的；实操的",
+      "e": "The course includes hands-on practice.",
+      "cat": "study",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "hang out",
+      "p": "/hæŋ aʊt/",
+      "m": "闲逛；一起玩",
+      "e": "Let's hang out at the café later.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "have plans",
+      "p": "/hæv plænz/",
+      "m": "有安排；已有计划",
+      "e": "Sorry, I can't — I already have plans.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "heart condition",
+      "p": "/ˈhɑːrt kənˈdɪʃn/",
+      "m": "n. 心脏病",
+      "e": "He has a heart condition and takes medication.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "heater",
+      "p": "/ˈhiːtər/",
+      "m": "n. 加热器；暖气装置",
+      "e": "Turn on the heater; it's cold in here.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "hiking",
+      "p": "/ˈhaɪkɪŋ/",
+      "m": "n. 徒步旅行",
+      "e": "We went hiking in the mountains.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "hold that thought",
+      "p": "/hoʊld ðæt ˈθɔːt/",
+      "m": "先等一等；别急着说下去",
+      "e": "Hold that thought — I need to take this call.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "host",
+      "p": "/hoʊst/",
+      "m": "n. 主人；主持人 v. 主办；招待",
+      "e": "Our host made everyone feel welcome.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "icing",
+      "p": "/ˈaɪsɪŋ/",
+      "m": "n. （蛋糕上的）糖霜",
+      "e": "The cake has a thick layer of icing.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "immigration officer",
+      "p": "/ɪˈmɪɡreɪʃn ˌɔːfɪsər/",
+      "m": "n. 移民官；入境检查员",
+      "e": "The immigration officer asked about the length of my stay.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "in stock",
+      "p": "/ɪn stɑːk/",
+      "m": "有货；库存中有",
+      "e": "Sorry, that item isn't in stock right now.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "ingredients",
+      "p": "/ɪnˈɡriːdiənts/",
+      "m": "n. 原料；配料（复数）",
+      "e": "Check the ingredients before you cook.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "interest rate",
+      "p": "/ˈɪntrest reɪt/",
+      "m": "n. 利率",
+      "e": "The bank raised its interest rate again.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "interrupt",
+      "p": "/ˌɪntəˈrʌpt/",
+      "m": "v. 打断；插话",
+      "e": "Please don't interrupt while I'm speaking.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "intersection",
+      "p": "/ˌɪntərˈsekʃn/",
+      "m": "n. 十字路口；交叉路口",
+      "e": "Turn left at the next intersection.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "into",
+      "p": "/ˈɪntuː/",
+      "m": "prep. 进入；对……感兴趣",
+      "e": "She walked into the shop to look around.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "introduce yourself",
+      "p": "/ˌɪntrəˈduːs jərˈself/",
+      "m": "自我介绍",
+      "e": "Please introduce yourself to the class.",
+      "cat": "study",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "invite",
+      "p": "/ɪnˈvaɪt/",
+      "m": "v. 邀请",
+      "e": "They invited us to dinner on Saturday.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "itemized",
+      "p": "/ˈaɪtəmaɪzd/",
+      "m": "adj. 逐项列出的；明细的",
+      "e": "Please bring an itemized receipt to the office.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "iterate",
+      "p": "/ˈɪtəreɪt/",
+      "m": "v. 迭代；反复改进",
+      "e": "We iterate on the design until it works.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "key takeaway",
+      "p": "/ˈkiː teɪkəweɪ/",
+      "m": "n. 关键要点；核心结论",
+      "e": "The key takeaway is to start early.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "kind of you",
+      "p": "/kaɪnd əv juː/",
+      "m": "你真好；有你这份心（用于感谢）",
+      "e": "That's very kind of you — thank you.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "kitchen",
+      "p": "/ˈkɪtʃɪn/",
+      "m": "n. 厨房",
+      "e": "I'm in the kitchen making lunch.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "lag",
+      "p": "/læɡ/",
+      "m": "n./v. 滞后；延迟；卡顿",
+      "e": "The video call had a bit of lag.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "late fee",
+      "p": "/ˈleɪt fiː/",
+      "m": "n. 滞纳金；逾期费用",
+      "e": "You'll be charged a late fee if you're overdue.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "lately",
+      "p": "/ˈleɪtli/",
+      "m": "adv. 最近；近来",
+      "e": "Have you been exercising lately?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "lease agreement",
+      "p": "/ˈliːs əˈɡriːmənt/",
+      "m": "n. 租赁协议",
+      "e": "Read the lease agreement before signing.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "lease term",
+      "p": "/ˈliːs tɜːrm/",
+      "m": "n. 租期",
+      "e": "The lease term ends this June.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "liability",
+      "p": "/ˌlaɪəˈbɪləti/",
+      "m": "n. 责任；（法律）赔偿责任；负债",
+      "e": "The store accepts liability for defective products.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "library card",
+      "p": "/ˈlaɪbrəri kɑːrd/",
+      "m": "n. 借书证；图书馆卡",
+      "e": "You need a library card to borrow books.",
+      "cat": "study",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "line",
+      "p": "/laɪn/",
+      "m": "n. 线；排队（队伍）；行",
+      "e": "There's a long line at the coffee shop.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "lobby",
+      "p": "/ˈlɑːbi/",
+      "m": "n. （酒店、大楼的）大堂；大厅",
+      "e": "Meet me in the hotel lobby at six.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "location",
+      "p": "/loʊˈkeɪʃn/",
+      "m": "n. 位置；地点",
+      "e": "What's the location of tomorrow's meeting?",
+      "cat": "work",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "lost and found",
+      "p": "/lɔːst ənd ˈfaʊnd/",
+      "m": "n. 失物招领处",
+      "e": "Ask at lost and found about my wallet.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "lost package",
+      "p": "/lɔːst ˈpækɪdʒ/",
+      "m": "n. 丢失的包裹",
+      "e": "The courier is still tracking my lost package.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "lovely evening",
+      "p": "/ˈlʌvli ˈiːvnɪŋ/",
+      "m": "美好的夜晚",
+      "e": "We had a lovely evening at the park.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "loyalty card",
+      "p": "/ˈlɔɪəlti kɑːrd/",
+      "m": "n. 会员积分卡；忠诚度卡",
+      "e": "Do you have a loyalty card here?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "lunch special",
+      "p": "/ˈlʌntʃ speʃl/",
+      "m": "n. 午餐特惠套餐",
+      "e": "The restaurant has a great lunch special.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "main course",
+      "p": "/ˈmeɪn kɔːrs/",
+      "m": "n. 主菜",
+      "e": "What's the main course tonight?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "manufacturing defect",
+      "p": "/ˌmænjəˈfæktʃərɪŋ dɪˈfekt/",
+      "m": "n. 制造缺陷",
+      "e": "The toaster had a manufacturing defect.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "marketing",
+      "p": "/ˈmɑːrkətɪŋ/",
+      "m": "n. 市场营销；营销工作",
+      "e": "She works in marketing at a tech firm.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "medium roast",
+      "p": "/ˈmiːdiəm roʊst/",
+      "m": "n. 中烘焙（咖啡豆程度）",
+      "e": "I'd like a medium roast, please.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "middle ground",
+      "p": "/ˈmɪdl ɡraʊnd/",
+      "m": "n. 折中；中间立场",
+      "e": "Let's try to find a middle ground.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "mileage",
+      "p": "/ˈmɪlɪdʒ/",
+      "m": "n. 里程；燃油经济性",
+      "e": "This car gets great mileage on one tank.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "milestone",
+      "p": "/ˈmaɪlstoʊn/",
+      "m": "n. 里程碑；重要阶段",
+      "e": "Shipping was our biggest milestone this year.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "minimum balance",
+      "p": "/ˈmɪnɪməm ˈbæləns/",
+      "m": "n. 最低余额",
+      "e": "You must keep a minimum balance in the account.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "mobile order",
+      "p": "/ˈmoʊbaɪl ˈɔːrdər/",
+      "m": "n. 手机点单（咖啡、快餐等）",
+      "e": "I'll place a mobile order ahead of time.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "monitor",
+      "p": "/ˈmɑːnɪtər/",
+      "m": "v. 监控；监测 n. 显示器",
+      "e": "Please monitor the screen during testing.",
+      "cat": "work",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "movie",
+      "p": "/ˈmuːvi/",
+      "m": "n. 电影",
+      "e": "We watched a movie last night.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "movie night",
+      "p": "/ˈmuːvi naɪt/",
+      "m": "n. 电影之夜（一起看电影的晚上）",
+      "e": "We're having movie night on Friday.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "mutual friend",
+      "p": "/ˈmjuːtʃuəl frend/",
+      "m": "n. 共同的朋友",
+      "e": "Ask our mutual friend about the party.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "natural light",
+      "p": "/ˈnætʃərəl laɪt/",
+      "m": "n. 自然光",
+      "e": "The office has plenty of natural light.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "nauseous",
+      "p": "/ˈnɔːʃəs/",
+      "m": "adj. 恶心的；想呕吐的",
+      "e": "I felt nauseous after the bumpy ride.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "neighbors",
+      "p": "/ˈneɪbərz/",
+      "m": "n. 邻居（复数）",
+      "e": "My neighbors are really friendly.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "network",
+      "p": "/ˈnetwɜːrk/",
+      "m": "n. 网络；人际网络",
+      "e": "She built a strong network in the tech industry.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "next stop",
+      "p": "/ˈnekst stɑːp/",
+      "m": "n. 下一站",
+      "e": "What's the next stop on this subway line?",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "noise complaint",
+      "p": "/ˈnɔɪz kəmˈpleɪnt/",
+      "m": "n. 噪音投诉",
+      "e": "We got a noise complaint last night.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "note",
+      "p": "/noʊt/",
+      "m": "n. 笔记；便条 v. 注意到；记录",
+      "e": "Please leave a note if you go out.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "notice period",
+      "p": "/ˈnoʊtɪs ˈpɪriəd/",
+      "m": "n. 通知期（离职或解约前的预告期）",
+      "e": "The notice period is thirty days.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "oat milk",
+      "p": "/ˈoʊt mɪlk/",
+      "m": "n. 燕麦奶",
+      "e": "I'll take an oat milk latte, please.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "office hours",
+      "p": "/ˈɔːfɪs aʊərz/",
+      "m": "n. 答疑时间；办公接待时间",
+      "e": "You can see the professor during office hours.",
+      "cat": "study",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "on board",
+      "p": "/ɑːn bɔːrd/",
+      "m": "在船/飞机上；已加入团队",
+      "e": "All passengers are now on board.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "on sale",
+      "p": "/ɑːn seɪl/",
+      "m": "特价；在销售",
+      "e": "These shoes are on sale today.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "on schedule",
+      "p": "/ɑːn ˈskedʒuːl/",
+      "m": "按时间表；准时",
+      "e": "The project is running on schedule.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "on-site",
+      "p": "/ˌɑːnˈsaɪt/",
+      "m": "adj. 现场的；实地的",
+      "e": "We provide on-site repair services.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "opening hours",
+      "p": "/ˈoʊpənɪŋ aʊərz/",
+      "m": "n. 营业时间",
+      "e": "What are the museum's opening hours?",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "opening remarks",
+      "p": "/ˈoʊpənɪŋ rɪmɑːrks/",
+      "m": "n. 开场发言；开场白",
+      "e": "The chair gave some opening remarks.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "operator",
+      "p": "/ˈɑːpəreɪtər/",
+      "m": "n. 接线员；操作员",
+      "e": "Call the operator to get connected.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "overcooked",
+      "p": "/ˌoʊvərˈkʊkt/",
+      "m": "adj. 煮过头的；烤过头的",
+      "e": "The pasta is overcooked and mushy.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "owe",
+      "p": "/oʊ/",
+      "m": "v. 欠（钱、情）",
+      "e": "I still owe you ten dollars.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "pace",
+      "p": "/peɪs/",
+      "m": "n. 速度；节奏 v. 踱步",
+      "e": "Let's slow down our pace a bit.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "package",
+      "p": "/ˈpækɪdʒ/",
+      "m": "n. 包裹；包装",
+      "e": "The package arrived this morning.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "paramedic",
+      "p": "/ˈpærəmedɪk/",
+      "m": "n. 急救医护人员",
+      "e": "A paramedic arrived within ten minutes.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "park a question",
+      "p": "/pɑːrk ə ˈkwestʃən/",
+      "m": "把问题先搁置（会议中暂存待议）",
+      "e": "Let's park that question until Friday's meeting.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "party",
+      "p": "/ˈpɑːrti/",
+      "m": "n. 聚会；派对",
+      "e": "We're having a party on Saturday night.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "passion",
+      "p": "/ˈpæʃn/",
+      "m": "n. 热爱；热情",
+      "e": "She has a real passion for cooking.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "patience",
+      "p": "/ˈpeɪʃns/",
+      "m": "n. 耐心",
+      "e": "Teaching kids takes a lot of patience.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "pay off",
+      "p": "/peɪ ɔːf/",
+      "m": "还清（欠款）；见效；得到好结果",
+      "e": "It took a year to pay off the loan.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "pedestrian",
+      "p": "/pəˈdestriən/",
+      "m": "n. 行人",
+      "e": "The crosswalk helps keep pedestrians safe.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "percent off",
+      "p": "/pərˈsent ɔːf/",
+      "m": "打折（百分之几的折扣）",
+      "e": "This jacket is twenty percent off today.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "perks",
+      "p": "/pɜːrks/",
+      "m": "n. 额外好处；员工福利（复数）",
+      "e": "Employee perks include free lunch and parking.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "pharmacist",
+      "p": "/ˈfɑːrməsɪst/",
+      "m": "n. 药剂师",
+      "e": "Ask the pharmacist about this medication.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "pickup area",
+      "p": "/ˈpɪkʌp ˈeriə/",
+      "m": "n. 取货区；上车接人区",
+      "e": "Wait for me at the pickup area by the entrance.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "plans",
+      "p": "/plænz/",
+      "m": "n. 计划；安排（复数）",
+      "e": "What are your plans for the weekend?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "plumbing",
+      "p": "/ˈplʌmɪŋ/",
+      "m": "n. 管道系统；管道工程",
+      "e": "The plumbing in this old building is outdated.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "pool",
+      "p": "/puːl/",
+      "m": "n. 游泳池；水池",
+      "e": "We swim at the pool every morning.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "pop quiz",
+      "p": "/pɑːp kwɪz/",
+      "m": "n. 随堂测验；突击测验",
+      "e": "The teacher gave us a pop quiz today.",
+      "cat": "study",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "potluck",
+      "p": "/ˈpɑːtlʌk/",
+      "m": "n. 各自带菜的聚餐",
+      "e": "It's a potluck — bring a dish to share.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "power bank",
+      "p": "/ˈpaʊər bæŋk/",
+      "m": "n. 充电宝；移动电源",
+      "e": "My phone died, so I grabbed a power bank.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "prepaid",
+      "p": "/ˌpriːˈpeɪd/",
+      "m": "adj. 预付的；预付费的",
+      "e": "Your prepaid card works on all the buses.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "pressure",
+      "p": "/ˈpreʃər/",
+      "m": "n. 压力",
+      "e": "I felt less pressure after delegating tasks.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "price",
+      "p": "/praɪs/",
+      "m": "n. 价格",
+      "e": "What's the price of this ticket?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "price tag",
+      "p": "/ˈpraɪs tæɡ/",
+      "m": "n. 价格标签；价签",
+      "e": "The price tag was missing from the item.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "professor",
+      "p": "/prəˈfesər/",
+      "m": "n. 教授",
+      "e": "The professor answers questions after class.",
+      "cat": "study",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "purpose of visit",
+      "p": "/ˈpɜːrpəs əv ˈvɪzɪt/",
+      "m": "n. 来访目的",
+      "e": "The officer asked about the purpose of my visit.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "push back",
+      "p": "/pʊʃ bæk/",
+      "m": "提出反对；反驳（也可指推迟）",
+      "e": "The team pushed back on the tight deadline.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "quarter",
+      "p": "/ˈkwɔːrtər/",
+      "m": "n. 四分之一；季度；25美分硬币",
+      "e": "I paid the parking fee with a quarter.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "quiet hours",
+      "p": "/ˈkwaɪət aʊərz/",
+      "m": "n. 安静时段（宿舍、小区规定的休息时间）",
+      "e": "Quiet hours start at ten p.m.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "quieter",
+      "p": "/ˈkwaɪətər/",
+      "m": "adj. 更安静的",
+      "e": "The back room is much quieter than the front.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "rain",
+      "p": "/reɪn/",
+      "m": "n./v. 雨；下雨",
+      "e": "It might rain this afternoon.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "rain check",
+      "p": "/ˈreɪn tʃek/",
+      "m": "n. 改日再约（原定活动改期）；雨天票",
+      "e": "Can I take a rain check on dinner?",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "rare",
+      "p": "/rer/",
+      "m": "adj. 罕见的；稀有的",
+      "e": "It's rare to see snow this warm here.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "reach",
+      "p": "/riːtʃ/",
+      "m": "v. 到达；联系上 n. 范围",
+      "e": "Can you reach me after six o'clock?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "recipe",
+      "p": "/ˈresəpi/",
+      "m": "n. 食谱；菜谱",
+      "e": "This is my grandmother's recipe.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "reference",
+      "p": "/ˈrefrəns/",
+      "m": "n. 参考（资料）；提及；介绍人",
+      "e": "Can you give me a reference for that?",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "referral",
+      "p": "/rɪˈfɜːrəl/",
+      "m": "n. 转诊；推荐；引荐",
+      "e": "The doctor gave me a referral to a specialist.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "register",
+      "p": "/ˈredʒɪstər/",
+      "m": "v. 登记；注册；登记（信息）",
+      "e": "You need to register before the class starts.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "relax",
+      "p": "/rɪˈlæks/",
+      "m": "v. 放松；松弛",
+      "e": "I just want to relax this weekend.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "relieve",
+      "p": "/rɪˈliːv/",
+      "m": "v. 缓解；减轻；解除",
+      "e": "This medicine helps relieve the pain.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "reminder",
+      "p": "/rɪˈmaɪndər/",
+      "m": "n. 提醒；提醒事项",
+      "e": "Set a reminder for tomorrow's meeting.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "renew",
+      "p": "/rɪˈnuː/",
+      "m": "v. 续期；更新；重新开始",
+      "e": "Don't forget to renew your passport.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "renovated",
+      "p": "/ˈrenəveɪtɪd/",
+      "m": "adj. 翻新装修过的；翻新的",
+      "e": "They live in a renovated apartment downtown.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "rent increase",
+      "p": "/rent ˈɪnkriːs/",
+      "m": "n. 租金上涨；涨租",
+      "e": "We got a notice about a rent increase.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "replacement tenant",
+      "p": "/rɪˈpleɪsmənt ˈtenənt/",
+      "m": "n. 接替租客（接手转租房间的租户）",
+      "e": "We found a replacement tenant for the apartment.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "report",
+      "p": "/rɪˈpɔːrt/",
+      "m": "n./v. 报告；汇报；报道",
+      "e": "Please report the issue to the manager.",
+      "cat": "work",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "residents",
+      "p": "/ˈrezɪdənts/",
+      "m": "n. 居民；住户（复数）",
+      "e": "The residents complained about the late-night noise.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "restock",
+      "p": "/ˌriːˈstɑːk/",
+      "m": "v. 重新补货；再备货",
+      "e": "We need to restock the shelves tonight.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "return policy",
+      "p": "/rɪˈtɜːrn ˈpɑːləsi/",
+      "m": "n. 退货政策；退换规则",
+      "e": "Check the return policy before you buy.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "return the car",
+      "p": "/rɪˈtɜːrn ðə kɑːr/",
+      "m": "（短语）归还租的车",
+      "e": "We have to return the car by nine.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "return ticket",
+      "p": "/rɪˈtɜːrn ˈtɪkɪt/",
+      "m": "n. 往返票",
+      "e": "I bought a return ticket to New York.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "revenue",
+      "p": "/ˈrevənuː/",
+      "m": "n. 营收；（国家或组织的）收入",
+      "e": "The company's revenue grew steadily this year.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "ribeye",
+      "p": "/rɪˈbaɪ/",
+      "m": "n. 肋眼牛排",
+      "e": "I'll have the ribeye with a baked potato.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "ride",
+      "p": "/raɪd/",
+      "m": "n./v. 乘（车）；行程；乘车",
+      "e": "We took a long ride back home.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "roadmap",
+      "p": "/ˈroʊdmæp/",
+      "m": "n. 路线图；（产品/项目的）规划",
+      "e": "Let me walk you through our roadmap.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "roast",
+      "p": "/roʊst/",
+      "m": "v./n. 烤；烘烤；烧烤",
+      "e": "We'll roast the chicken for dinner tonight.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "round-trip",
+      "p": "/ˈraʊnd ˈtrɪp/",
+      "m": "adj./n. 往返的；往返旅行",
+      "e": "How much is a round-trip ticket?",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "run a card",
+      "p": "/rʌn ə kɑːrd/",
+      "m": "（短语）刷卡结账",
+      "e": "Could you run a card for the total?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "safe",
+      "p": "/seɪf/",
+      "m": "adj. 安全的 n. 保险箱",
+      "e": "Keep your passport in a safe place.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "sales assistant",
+      "p": "/ˈseɪlz əˈsɪstənt/",
+      "m": "n. 导购；销售助理",
+      "e": "The sales assistant helped me find my size.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "salty",
+      "p": "/ˈsɔːlti/",
+      "m": "adj. 咸的；含盐的",
+      "e": "This soup tastes a little salty.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "savings account",
+      "p": "/ˈseɪvɪŋz əˈkaʊnt/",
+      "m": "n. 储蓄账户",
+      "e": "I put my bonus in a savings account.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "say goodbye",
+      "p": "/seɪ ɡʊdˈbaɪ/",
+      "m": "（短语）道别；说再见",
+      "e": "Don't forget to say goodbye to Grandma.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "scene",
+      "p": "/siːn/",
+      "m": "n. 场景；场面；情景",
+      "e": "It was a busy scene downtown.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "scope",
+      "p": "/skoʊp/",
+      "m": "n. （范围、涉及的）范围；界定",
+      "e": "Let's define the scope of this project.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "screen share",
+      "p": "/ˈskriːn ʃɛr/",
+      "m": "n. 屏幕共享",
+      "e": "Can you start the screen share now?",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "security check",
+      "p": "/sɪˈkjʊrətʃi tʃek/",
+      "m": "n. 安检；安全检查",
+      "e": "The security check took about ten minutes.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "security deposit",
+      "p": "/sɪˈkjʊrətʃi dɪˈpɑːzɪt/",
+      "m": "n. （租房）押金；保证金",
+      "e": "The landlord asked for a security deposit.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "set menu",
+      "p": "/ˈset ˈmenjuː/",
+      "m": "n. 套餐；固定菜单",
+      "e": "The set menu costs thirty-five dollars.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "set up",
+      "p": "/ˈset ˈʌp/",
+      "m": "（短语）设置；建立；安排",
+      "e": "Let me set up the account for you.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "shaking",
+      "p": "/ˈʃeɪkɪŋ/",
+      "m": "n. 摇晃；颤抖；抖动",
+      "e": "The baby stopped shaking after a nap.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "shopping list",
+      "p": "/ˈʃɑːpɪŋ lɪst/",
+      "m": "n. 购物清单",
+      "e": "I made a shopping list for the week.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "side effects",
+      "p": "/ˈsaɪd ɪˈfekts/",
+      "m": "n. 副作用（复数）",
+      "e": "This medicine has few side effects.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "side hustle",
+      "p": "/ˈsaɪd ˈhʌsl/",
+      "m": "n. 副业；兼职小生意",
+      "e": "She runs a side hustle selling crafts online.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "sides",
+      "p": "/saɪdz/",
+      "m": "n. 配菜；配餐（复数）",
+      "e": "We ordered extra fries as sides.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "sign up",
+      "p": "/ˈsaɪn ˈʌp/",
+      "m": "（短语）报名；注册；登记",
+      "e": "I signed up for the Saturday cooking class.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "signature dish",
+      "p": "/ˈsɪɡnətʃər dɪʃ/",
+      "m": "n. 招牌菜；特色菜",
+      "e": "Their signature dish is spicy hand-pulled noodles.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "size down",
+      "p": "/ˈsaɪz daʊn/",
+      "m": "（短语）选小一号（尺码往小选）",
+      "e": "This shirt runs big, so size down.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "size up",
+      "p": "/ˈsaɪz ʌp/",
+      "m": "（短语）选大一号；评估形势",
+      "e": "If it feels tight, you should size up.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "slides",
+      "p": "/slaɪdz/",
+      "m": "n. 幻灯片（复数）",
+      "e": "Send me the slides after the meeting.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "small talk",
+      "p": "/ˈsmɔːl tɔːk/",
+      "m": "n. 闲聊；寒暄",
+      "e": "We made small talk about the weather.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "smoke alarm",
+      "p": "/ˈsmoʊk əˌlɑːrm/",
+      "m": "n. 烟雾报警器",
+      "e": "The smoke alarm went off last night.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "snug",
+      "p": "/snʌɡ/",
+      "m": "adj. 温暖舒适的；合身紧实的",
+      "e": "The kids slept in a snug little cabin.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "sold out",
+      "p": "/ˈsoʊld aʊt/",
+      "m": "adj. 售罄的；卖光了的",
+      "e": "By Friday the tickets were sold out.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "specialist",
+      "p": "/ˈspeʃəlɪst/",
+      "m": "n. 专家；专科医生",
+      "e": "I'd like to see a specialist for my shoulder.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "spicy",
+      "p": "/ˈspaɪsi/",
+      "m": "adj. 辣的",
+      "e": "The curry at that place is too spicy.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "staircase",
+      "p": "/ˈsteɪrkeɪs/",
+      "m": "n. 楼梯；楼梯段",
+      "e": "The bedroom is up the big staircase.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "stakeholder",
+      "p": "/ˈsteɪkhoʊldər/",
+      "m": "n. 利益相关者；干系人",
+      "e": "We'll present the plan to stakeholders Monday.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "standby",
+      "p": "/ˈstaɪndbaɪ/",
+      "m": "n./adj. 候补（座位/票）；待命；备用的",
+      "e": "Ask whether there are any standby seats.",
+      "cat": "travel",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "standout",
+      "p": "/ˈstaʊtaʊnd/",
+      "m": "n. 杰出的人或物；脱颖而出者",
+      "e": "Her presentation was a real standout.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "starter",
+      "p": "/ˈstɑːrtər/",
+      "m": "n. 开胃菜；入门者",
+      "e": "We shared a starter before the main course.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "station",
+      "p": "/ˈsteɪʃən/",
+      "m": "n. 车站；站点",
+      "e": "Please get off at the next station.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "stay in touch",
+      "p": "/steɪ ɪn ˈtʌtʃ/",
+      "m": "（短语）保持联系",
+      "e": "Let's stay in touch after the trip.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "stop by",
+      "p": "/ˈstɑːp baɪ/",
+      "m": "（短语）顺便拜访；顺路过去",
+      "e": "Stop by my office whenever you're free.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "store credit",
+      "p": "/stɔːr ˈkredɪt/",
+      "m": "n. 商店购物积分（退货换来的抵扣额度）",
+      "e": "Instead of cash, they gave me store credit.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "stressed out",
+      "p": "/strest aʊt/",
+      "m": "adj. 压力很大的；焦虑烦躁的",
+      "e": "I feel stressed out about the deadline.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "sublet",
+      "p": "/sʌbˈlet/",
+      "m": "v./n. 转租；转租出的房子",
+      "e": "She plans to sublet her room over summer.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "submission",
+      "p": "/səbˈmɪʃən/",
+      "m": "n. 提交；递交；投稿",
+      "e": "The submission deadline is Friday at noon.",
+      "cat": "study",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "subway line",
+      "p": "/ˈsʌbweɪ laɪn/",
+      "m": "n. 地铁线路",
+      "e": "Take the subway line straight to City Hall.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "suitcase",
+      "p": "/ˈsuːtkeɪs/",
+      "m": "n. 行李箱；衣箱",
+      "e": "I packed everything into one big suitcase.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "suite",
+      "p": "/swiːt/",
+      "m": "n. （酒店）套房；一套房间",
+      "e": "We booked a suite with a kitchen.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "surprise",
+      "p": "/sərˈpraɪz/",
+      "m": "n./v. 惊喜；意外；使惊讶",
+      "e": "The party was a pleasant surprise.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "symptoms",
+      "p": "/ˈsɪmptəmz/",
+      "m": "n. 症状（复数）",
+      "e": "She described her symptoms to the nurse.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "sync",
+      "p": "/sɪŋk/",
+      "m": "v./n. 同步；使同步",
+      "e": "Make sure your files sync automatically.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "take a break",
+      "p": "/teɪk ə breɪk/",
+      "m": "（短语）休息一下；歇一会儿",
+      "e": "Let's take a ten-minute break.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "take it back",
+      "p": "/teɪk ɪt ˈbæk/",
+      "m": "（短语）收回（说过的话）",
+      "e": "I take it back — that was rude.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "take turns",
+      "p": "/teɪk tɜːrnz/",
+      "m": "（短语）轮流；交替进行",
+      "e": "We take turns watching the kids on weekends.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "takeout box",
+      "p": "/ˈteɪkaʊt bɑːks/",
+      "m": "n. 外带餐盒；打包盒",
+      "e": "Ask for a takeout box for the leftovers.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "talking points",
+      "p": "/ˈtɔːkɪŋ pɔɪnts/",
+      "m": "n. 谈话要点；发言提纲",
+      "e": "Review the talking points before the client call.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "teller",
+      "p": "/ˈtelər/",
+      "m": "n. （银行）柜员",
+      "e": "The teller counted out my cash carefully.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "terminal",
+      "p": "/ˈtɜːrmɪnəl/",
+      "m": "n. 航站楼；终点站；终端",
+      "e": "Our flight leaves from Terminal 2 tonight.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "termination fee",
+      "p": "/ˌtɜːrmɪˈneɪʃən fiː/",
+      "m": "n. 解约费；提前终止费",
+      "e": "Breaking the lease means paying a termination fee.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "ticket office",
+      "p": "/ˈtɪkɪt ˈɔːfɪs/",
+      "m": "n. 售票处",
+      "e": "Buy your train tickets at the ticket office.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "top up",
+      "p": "/ˈtɑːp ˈʌp/",
+      "m": "（短语）充值；补足",
+      "e": "I need to top up my transit card.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "touch base",
+      "p": "/ˈtʌtʃ beɪs/",
+      "m": "（短语）简短沟通一下；碰个头",
+      "e": "Let's touch base after the launch.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "tough question",
+      "p": "/ˈtʌf ˈkwestʃən/",
+      "m": "n. 棘手的问题；难题",
+      "e": "That was honestly a tough question to answer.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "towel",
+      "p": "/ˈtaʊəl/",
+      "m": "n. 毛巾；巾",
+      "e": "Don't forget to bring a towel to the gym.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "track record",
+      "p": "/ˈtræk rekɔːrd/",
+      "m": "n. 过往业绩；历史记录",
+      "e": "She has an impressive track record of wins.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "tracking number",
+      "p": "/ˈtrækɪŋ ˈnʌmbər/",
+      "m": "n. （快递）运单号；追踪号码",
+      "e": "The tracking number shows the parcel shipped.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "traffic",
+      "p": "/ˈtræfɪk/",
+      "m": "n. 交通；车流；路上的车",
+      "e": "Heavy traffic really slowed us down.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "trapped",
+      "p": "/træpt/",
+      "m": "adj. 被困住的；困在……里",
+      "e": "We felt trapped inside the small elevator.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "travel",
+      "p": "/ˈtrævel/",
+      "m": "v./n. 旅行；出行",
+      "e": "We love traveling whenever work gets slow.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "tray",
+      "p": "/treɪ/",
+      "m": "n. 托盘；盘",
+      "e": "Put the clean cups on the drying tray.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "try on",
+      "p": "/ˈtraɪ ɑːn/",
+      "m": "（短语）试穿；试戴",
+      "e": "Can I try on this jacket in the room?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "turn left",
+      "p": "/tɜːrn ˈleft/",
+      "m": "（短语）左转",
+      "e": "Turn left at the second traffic light.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "turn right",
+      "p": "/tɜːrn ˈraɪt/",
+      "m": "（短语）右转",
+      "e": "Turn right just after the little bridge.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 4
+    },
+    {
+      "w": "unauthorized charge",
+      "p": "/ˌʌnˈɔːrəˌzaɪzd tʃɑːrdʒ/",
+      "m": "n. 未经授权的扣款；不明扣费",
+      "e": "I spotted an unauthorized charge on my bill.",
+      "cat": "daily",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "unconscious",
+      "p": "/ʌnˈkɑːnʃəs/",
+      "m": "adj. 失去知觉的；昏迷的",
+      "e": "He was unconscious for a few minutes.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "unfurnished",
+      "p": "/ˌʌnˈfɜːrnɪʃt/",
+      "m": "adj. 未配备家具的；空的（房屋）",
+      "e": "The apartment came to us unfurnished.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "unsweetened",
+      "p": "/ˌʌnˈswiːtənd/",
+      "m": "adj. 无糖的；未加糖的",
+      "e": "I'd like my coffee unsweetened, please.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "unwind",
+      "p": "/ʌnˈwaɪnd/",
+      "m": "v. 放松；解压；放松身心",
+      "e": "I unwind by reading before bed.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 3
+    },
+    {
+      "w": "update",
+      "p": "/ʌpˈdeɪt/",
+      "m": "v./n. 更新；升级；最新信息",
+      "e": "Please update me on the project progress.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "upfront",
+      "p": "/ˈʌpfrʌnt/",
+      "m": "adv./adj. 提前；预先支付",
+      "e": "The landlord requires rent payment upfront.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "utensils",
+      "p": "/juːˈtensəlz/",
+      "m": "n. 餐具；用具（复数）",
+      "e": "Please bring utensils for the picnic.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "vegetarian",
+      "p": "/ˌvedʒəˈteəriən/",
+      "m": "n./adj. 素食者；素食的",
+      "e": "My sister has been vegetarian for years.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 4
+    },
+    {
+      "w": "wait time",
+      "p": "/ˈweɪt taɪm/",
+      "m": "n. 等待时间",
+      "e": "The wait time for a table is long.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "walk through",
+      "p": "/ˈwɔːk ˈθruː/",
+      "m": "（短语）逐步讲解；带……走一遍",
+      "e": "Let me walk through the plan with you.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "walk-in closet",
+      "p": "/ˈwɔːkɪn ˈkloʊzɪt/",
+      "m": "n. 步入式衣帽间",
+      "e": "The bedroom has a huge walk-in closet.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "walking distance",
+      "p": "/ˈwɔːkɪŋ ˈdɪstəns/",
+      "m": "n. 步行可达的距离",
+      "e": "The museum is well within walking distance.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "walkthrough",
+      "p": "/ˈwɔːkθruː/",
+      "m": "n. 逐步演示；讲解；导览",
+      "e": "Thanks for the walkthrough of the new tool.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "weather",
+      "p": "/ˈweðər/",
+      "m": "n. 天气；气象",
+      "e": "The weather looks nice for tomorrow.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 5
+    },
+    {
+      "w": "weather hold",
+      "p": "/ˈweðər hoʊld/",
+      "m": "n. 因天气原因的暂缓/延误（航班等）",
+      "e": "The flight was put on a weather hold.",
+      "cat": "travel",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "weekend plans",
+      "p": "/ˈweekend ˈplænz/",
+      "m": "n. 周末计划；周末安排",
+      "e": "So, what are your weekend plans?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "weigh in",
+      "p": "/ˈweɪ ɪn/",
+      "m": "（短语）发表意见；给出看法",
+      "e": "Please weigh in before we finalize the budget.",
+      "cat": "work",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "weight limit",
+      "p": "/ˈweɪt ˈlɪmɪt/",
+      "m": "n. 重量限制；限重",
+      "e": "Check the weight limit before packing your bag.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "weighted",
+      "p": "/ˈweɪtɪd/",
+      "m": "adj. 加权的；按权重计算的",
+      "e": "The final grade uses a weighted average.",
+      "cat": "study",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "window table",
+      "p": "/ˈwɪndoʊ ˈteɪbəl/",
+      "m": "n. 靠窗的桌子/座位",
+      "e": "We asked for a window table by the bar.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "wine list",
+      "p": "/ˈwaɪn lɪst/",
+      "m": "n. 酒单；酒水单",
+      "e": "Their wine list offers over fifty options.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "wire transfer",
+      "p": "/ˈwaɪər ˈtrænsfɜːr/",
+      "m": "n. 电汇；银行转账",
+      "e": "They paid the invoice by wire transfer.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "witness",
+      "p": "/ˈwɪtnəs/",
+      "m": "n./v. 目击者；证人；目击",
+      "e": "He was the only witness to the crash.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "word count",
+      "p": "/ˈwɜːrd kaʊnt/",
+      "m": "n. 字数；词数",
+      "e": "The word count must be at least five hundred.",
+      "cat": "study",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "work order",
+      "p": "/ˈwɜːrk ˈɔːrdər/",
+      "m": "n. 工单；工作指令；维修单",
+      "e": "The plumber filed a work order for the leak.",
+      "cat": "life",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "work remotely",
+      "p": "/wɜːrk rɪˈmoʊtli/",
+      "m": "（短语）远程办公",
+      "e": "I work remotely two days every week.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "wound",
+      "p": "/wuːnd/",
+      "m": "n. 伤口；创伤",
+      "e": "The wound needed a few stitches.",
+      "cat": "life",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "wrap up",
+      "p": "/ˈræp ˈʌp/",
+      "m": "（短语）结束；收尾；完成",
+      "e": "Let's wrap up the meeting a bit early.",
+      "cat": "work",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "zoom in",
+      "p": "/ˈzuːm ɪn/",
+      "m": "（短语）放大；拉近看",
+      "e": "Could you zoom in on the map for me?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "café",
+      "p": "/ˈkæfeɪ/",
+      "m": "n. 咖啡馆",
+      "e": "Let's meet at the café near the station.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "flat white",
+      "p": "/ˌflæt ˈwaɪt/",
+      "m": "n. 馥芮白（澳白）；浓缩咖啡加蒸奶",
+      "e": "I'd like a flat white with oat milk.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "latte",
+      "p": "/ˈlɑːteɪ/",
+      "m": "n. 拿铁咖啡",
+      "e": "She ordered a latte with extra foam.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "cappuccino",
+      "p": "/ˌkæpuˈtʃiːnoʊ/",
+      "m": "n. 卡布奇诺",
+      "e": "He drinks a cappuccino every morning.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "americano",
+      "p": "/əˌmerɪˈkɑːnoʊ/",
+      "m": "n. 美式咖啡",
+      "e": "An americano is espresso with hot water.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "mocha",
+      "p": "/ˈmoʊkə/",
+      "m": "n. 摩卡咖啡",
+      "e": "This mocha tastes like chocolate and coffee.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "soy milk",
+      "p": "/ˈsɔɪ mɪlk/",
+      "m": "n. 豆奶",
+      "e": "She prefers soy milk in her coffee.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "waiter",
+      "p": "/ˈweɪtər/",
+      "m": "n. （男）服务员",
+      "e": "The waiter brought us the menu.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "split the bill",
+      "p": "/ˌsplɪt ðə ˈbɪl/",
+      "m": "phr. AA 制；分摊账单",
+      "e": "Shall we split the bill?",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "aisle seat",
+      "p": "/ˈaɪl siːt/",
+      "m": "n. 靠过道的座位",
+      "e": "I'd prefer an aisle seat, please.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "one-way",
+      "p": "/ˌwʌn ˈweɪ/",
+      "m": "adj. 单程的",
+      "e": "I bought a one-way ticket to London.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "passport",
+      "p": "/ˈpæspɔːrt/",
+      "m": "n. 护照",
+      "e": "Please show me your passport and ticket.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "wallet",
+      "p": "/ˈwɑːlɪt/",
+      "m": "n. 钱包",
+      "e": "I left my wallet at the café.",
+      "cat": "daily",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "luggage",
+      "p": "/ˈlʌɡɪdʒ/",
+      "m": "n. 行李",
+      "e": "Where can I pick up my luggage?",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "luggage rack",
+      "p": "/ˈlʌɡɪdʒ ræk/",
+      "m": "n. 行李架",
+      "e": "Put your bag on the luggage rack.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "B1",
+      "freq": 1
+    },
+    {
+      "w": "vacancy",
+      "p": "/ˈveɪkənsi/",
+      "m": "n. 空房；空缺",
+      "e": "Sorry, we have no vacancy tonight.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "keycard",
+      "p": "/ˈkiːkɑːrd/",
+      "m": "n. 房卡",
+      "e": "Your keycard opens both the room and the gym.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "room service",
+      "p": "/ˈruːm ˌsɜːrvɪs/",
+      "m": "n. 客房送餐服务",
+      "e": "Let's order room service tonight.",
+      "cat": "travel",
+      "src": "vocab-r4",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "tenant",
+      "p": "/ˈtenənt/",
+      "m": "n. 租客",
+      "e": "The tenant signed a one-year lease.",
+      "cat": "life",
+      "src": "vocab-r4",
+      "cefr": "B2",
+      "freq": 2
+    },
+    {
+      "w": "welcome",
+      "p": "/ˈwelkəm/",
+      "m": "v. 欢迎；adj. 受欢迎的",
+      "e": "Welcome to our café!",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "light",
+      "p": "/laɪt/",
+      "m": "n. 光；灯；adj. 轻的；v. 点燃",
+      "e": "Could you turn on the light, please?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "work",
+      "p": "/wɜːrk/",
+      "m": "v. 工作；运转；n. 工作",
+      "e": "I work at a coffee shop.",
+      "cat": "work",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "water",
+      "p": "/ˈwɔːtər/",
+      "m": "n. 水",
+      "e": "Can I have a glass of water, please?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "right",
+      "p": "/raɪt/",
+      "m": "adj. 正确的；右边的；n. 权利",
+      "e": "Turn right at the next corner.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "open",
+      "p": "/ˈoʊpən/",
+      "m": "v. 打开；adj. 开着的；营业的",
+      "e": "The shop is open until nine.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "free",
+      "p": "/friː/",
+      "m": "adj. 免费的；自由的；有空的",
+      "e": "Wi-Fi is free for customers.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "well",
+      "p": "/wel/",
+      "m": "adv. 好地；adj. 健康的；int. 嗯",
+      "e": "She speaks English very well.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "hope",
+      "p": "/hoʊp/",
+      "m": "v. 希望；n. 希望",
+      "e": "I hope you feel better soon.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "time",
+      "p": "/taɪm/",
+      "m": "n. 时间；次数",
+      "e": "What time does the museum close?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "book",
+      "p": "/bʊk/",
+      "m": "n. 书；v. 预订",
+      "e": "I'd like to book a table for two.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "need",
+      "p": "/niːd/",
+      "m": "v. 需要；n. 需要",
+      "e": "I need a receipt, please.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "stay",
+      "p": "/steɪ/",
+      "m": "v. 停留；暂住；n. 停留",
+      "e": "We stayed in that old town for three days.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "eat",
+      "p": "/iːt/",
+      "m": "v. 吃",
+      "e": "Do you want something to eat?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "hate",
+      "p": "/heɪt/",
+      "m": "v. 讨厌；憎恨",
+      "e": "I hate waiting in long lines.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "mind",
+      "p": "/maɪnd/",
+      "m": "v. 介意；n. 头脑",
+      "e": "Do you mind if I sit here?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "the",
+      "p": "/ðə/",
+      "m": "art. 这；那（定冠词，指特定的人或物）",
+      "e": "The coffee is on the table.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "a",
+      "p": "/ə/",
+      "m": "art. 一个（不定冠词）",
+      "e": "I'd like a latte, please.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "an",
+      "p": "/ən/",
+      "m": "art. 一个（用于元音音素前）",
+      "e": "Can I get an iced tea?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "you",
+      "p": "/juː/",
+      "m": "pron. 你；你们",
+      "e": "Nice to meet you.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "i",
+      "p": "/aɪ/",
+      "m": "pron. 我",
+      "e": "I am a student.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "it",
+      "p": "/ɪt/",
+      "m": "pron. 它",
+      "e": "It is a nice day.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "this",
+      "p": "/ðɪs/",
+      "m": "pron. 这；这个",
+      "e": "This is my friend, Tom.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "that",
+      "p": "/ðæt/",
+      "m": "pron. 那；那个",
+      "e": "That sounds good.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "these",
+      "p": "/ðiːz/",
+      "m": "pron. 这些",
+      "e": "These are my keys.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "those",
+      "p": "/ðoʊz/",
+      "m": "pron. 那些",
+      "e": "Those shoes are on sale.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "of",
+      "p": "/ʌv/",
+      "m": "prep. ……的；属于",
+      "e": "I'd like a cup of coffee.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "to",
+      "p": "/tuː/",
+      "m": "prep. 到；向；给；（不定式标记）",
+      "e": "I want to go home.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "in",
+      "p": "/ɪn/",
+      "m": "prep. 在……里面；在（时间）",
+      "e": "I live in a small town.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "on",
+      "p": "/ɑːn/",
+      "m": "prep. 在……上面；在（某天）",
+      "e": "The book is on the desk.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "at",
+      "p": "/æt/",
+      "m": "prep. 在（某地/某时）",
+      "e": "We meet at seven.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "for",
+      "p": "/fɔːr/",
+      "m": "prep. 为了；给；持续（时间）",
+      "e": "This gift is for you.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "with",
+      "p": "/wɪð/",
+      "m": "prep. 和……一起；用",
+      "e": "I'll have a latte with oat milk.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "from",
+      "p": "/frʌm/",
+      "m": "prep. 从；来自",
+      "e": "I'm from China.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "by",
+      "p": "/baɪ/",
+      "m": "prep. 通过；在……旁边；由",
+      "e": "I go to work by bus.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "about",
+      "p": "/əˈbaʊt/",
+      "m": "prep. 关于；大约",
+      "e": "Tell me about your weekend.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "and",
+      "p": "/ænd/",
+      "m": "conj. 和；而且",
+      "e": "I like tea and coffee.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "or",
+      "p": "/ɔːr/",
+      "m": "conj. 或者；还是",
+      "e": "Would you like tea or coffee?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "but",
+      "p": "/bʌt/",
+      "m": "conj. 但是",
+      "e": "It's small but comfortable.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "so",
+      "p": "/soʊ/",
+      "m": "conj. 所以；adv. 这么，如此",
+      "e": "It was raining, so I stayed home.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "because",
+      "p": "/bɪˈkɔːz/",
+      "m": "conj. 因为",
+      "e": "I stayed home because it was raining.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "if",
+      "p": "/ɪf/",
+      "m": "conj. 如果；是否",
+      "e": "If it rains, we'll stay home.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "when",
+      "p": "/wen/",
+      "m": "conj. 当……时；adv. 什么时候",
+      "e": "When does the shop open?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "what",
+      "p": "/wʌt/",
+      "m": "pron. 什么",
+      "e": "What time is it?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "who",
+      "p": "/huː/",
+      "m": "pron. 谁",
+      "e": "Who is that man?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "where",
+      "p": "/wer/",
+      "m": "adv. 在哪里；到哪里",
+      "e": "Where is the bathroom?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "why",
+      "p": "/waɪ/",
+      "m": "adv. 为什么",
+      "e": "Why are you late?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "how",
+      "p": "/haʊ/",
+      "m": "adv. 怎样；如何；多么",
+      "e": "How much is it?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "which",
+      "p": "/wɪtʃ/",
+      "m": "pron. 哪一个",
+      "e": "Which one do you like?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "do",
+      "p": "/duː/",
+      "m": "aux. （助动词）v. 做",
+      "e": "Do you like coffee?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "does",
+      "p": "/dʌz/",
+      "m": "aux. （助动词，第三人称单数）",
+      "e": "Does she work here?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "did",
+      "p": "/dɪd/",
+      "m": "aux. （助动词，过去式）",
+      "e": "Did you have lunch?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "be",
+      "p": "/biː/",
+      "m": "v. 是；存在；成为",
+      "e": "I want to be a teacher.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "am",
+      "p": "/æm/",
+      "m": "v. 是（用于 I 后）",
+      "e": "I am hungry.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "is",
+      "p": "/ɪz/",
+      "m": "v. 是（用于第三人称单数）",
+      "e": "This is my ticket.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "are",
+      "p": "/ɑːr/",
+      "m": "v. 是（用于复数或 you 后）",
+      "e": "They are my friends.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "was",
+      "p": "/wʌz/",
+      "m": "v. 是（is/am 的过去式）",
+      "e": "It was a long day.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "were",
+      "p": "/wɜːr/",
+      "m": "v. 是（are 的过去式）",
+      "e": "You were right.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "have",
+      "p": "/hæv/",
+      "m": "v. 有；吃；喝；（助动词）",
+      "e": "I have a question.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "has",
+      "p": "/hæz/",
+      "m": "v. 有（第三人称单数）",
+      "e": "She has a cat.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "had",
+      "p": "/hæd/",
+      "m": "v. 有（have 的过去式）",
+      "e": "I had a great time.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "can",
+      "p": "/kæn/",
+      "m": "modal. 能；可以",
+      "e": "Can I get a latte?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "could",
+      "p": "/kʊd/",
+      "m": "modal. 能；可以（更客气）；can 的过去式",
+      "e": "Could you say that again?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "will",
+      "p": "/wɪl/",
+      "m": "modal. 将；会",
+      "e": "I will call you tomorrow.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "would",
+      "p": "/wʊd/",
+      "m": "modal. 会；愿意（更客气）",
+      "e": "Would you like some water?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "should",
+      "p": "/ʃʊd/",
+      "m": "modal. 应该",
+      "e": "You should get more sleep.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "must",
+      "p": "/mʌst/",
+      "m": "modal. 必须；一定",
+      "e": "You must show your passport.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "may",
+      "p": "/meɪ/",
+      "m": "modal. 可以；也许",
+      "e": "May I come in?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "might",
+      "p": "/maɪt/",
+      "m": "modal. 可能；也许",
+      "e": "It might rain later.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "not",
+      "p": "/nɑːt/",
+      "m": "adv. 不；没有",
+      "e": "I'm not ready yet.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "no",
+      "p": "/noʊ/",
+      "m": "adv. 不；adj. 没有",
+      "e": "No, thank you.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "yes",
+      "p": "/jes/",
+      "m": "adv. 是的",
+      "e": "Yes, I'd love to.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "there",
+      "p": "/ðer/",
+      "m": "adv. 那里；（there be）有",
+      "e": "There is a cat on the table.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "here",
+      "p": "/hɪr/",
+      "m": "adv. 这里",
+      "e": "Please wait here.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "they",
+      "p": "/ðeɪ/",
+      "m": "pron. 他们；她们；它们",
+      "e": "They are my classmates.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "he",
+      "p": "/hiː/",
+      "m": "pron. 他",
+      "e": "He works at a bank.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "she",
+      "p": "/ʃiː/",
+      "m": "pron. 她",
+      "e": "She is a doctor.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "we",
+      "p": "/wiː/",
+      "m": "pron. 我们",
+      "e": "We are going to the park.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "his",
+      "p": "/hɪz/",
+      "m": "pron. 他的",
+      "e": "His name is Tom.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "her",
+      "p": "/hɜːr/",
+      "m": "pron. 她的；她（宾格）",
+      "e": "I like her new dress.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "their",
+      "p": "/ðer/",
+      "m": "pron. 他们的",
+      "e": "Their house is near the park.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "our",
+      "p": "/ˈaʊər/",
+      "m": "pron. 我们的",
+      "e": "Our teacher is very kind.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "my",
+      "p": "/maɪ/",
+      "m": "pron. 我的",
+      "e": "This is my bag.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "your",
+      "p": "/jʊr/",
+      "m": "pron. 你的；你们的",
+      "e": "What's your name?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "me",
+      "p": "/miː/",
+      "m": "pron. 我（宾格）",
+      "e": "Give me a call tonight.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "him",
+      "p": "/hɪm/",
+      "m": "pron. 他（宾格）",
+      "e": "I saw him at the gym.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "them",
+      "p": "/ðem/",
+      "m": "pron. 他们（宾格）",
+      "e": "I'll call them later.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "us",
+      "p": "/ʌs/",
+      "m": "pron. 我们（宾格）",
+      "e": "Join us for dinner.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "some",
+      "p": "/sʌm/",
+      "m": "det. 一些；pron. 一些",
+      "e": "Would you like some coffee?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "any",
+      "p": "/ˈeni/",
+      "m": "det. 任何；一些（用于疑问/否定）",
+      "e": "Do you have any questions?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "many",
+      "p": "/ˈmeni/",
+      "m": "det. 许多（可数）",
+      "e": "How many people are coming?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "much",
+      "p": "/mʌtʃ/",
+      "m": "det. 许多（不可数）；adv. 非常",
+      "e": "How much is this?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "very",
+      "p": "/ˈveri/",
+      "m": "adv. 非常；很",
+      "e": "This coffee is very good.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "too",
+      "p": "/tuː/",
+      "m": "adv. 太；也",
+      "e": "This is too expensive for me.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "also",
+      "p": "/ˈɔːlsoʊ/",
+      "m": "adv. 也；还",
+      "e": "I also like green tea.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "just",
+      "p": "/dʒʌst/",
+      "m": "adv. 只是；刚刚；就",
+      "e": "I'm just looking, thanks.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "now",
+      "p": "/naʊ/",
+      "m": "adv. 现在",
+      "e": "I'm busy now.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "then",
+      "p": "/ðen/",
+      "m": "adv. 然后；那时",
+      "e": "First pay, then pick up your coffee.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "up",
+      "p": "/ʌp/",
+      "m": "adv. 向上；起来",
+      "e": "Please stand up.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "down",
+      "p": "/daʊn/",
+      "m": "adv. 向下；下来",
+      "e": "Sit down, please.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "out",
+      "p": "/aʊt/",
+      "m": "adv. 出去；在外；用完",
+      "e": "Let's eat out tonight.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "off",
+      "p": "/ɔːf/",
+      "m": "adv. 离开；关掉；prep. 离开",
+      "e": "Please turn off your phone.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "over",
+      "p": "/ˈoʊvər/",
+      "m": "prep. 在……上方；超过；adv. 结束",
+      "e": "The class is over.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "back",
+      "p": "/bæk/",
+      "m": "adv. 回来；向后；n. 背部",
+      "e": "I'll be back in ten minutes.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "again",
+      "p": "/əˈɡen/",
+      "m": "adv. 再一次",
+      "e": "Could you say that again?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "still",
+      "p": "/stɪl/",
+      "m": "adv. 仍然；还",
+      "e": "I'm still waiting for my order.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "only",
+      "p": "/ˈoʊnli/",
+      "m": "adv. 只；仅仅",
+      "e": "I only have one day here.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "all",
+      "p": "/ɔːl/",
+      "m": "det. 所有的；全部",
+      "e": "That's all, thanks.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "one",
+      "p": "/wʌn/",
+      "m": "num. 一；一个",
+      "e": "One latte, please.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "two",
+      "p": "/tuː/",
+      "m": "num. 二；两个",
+      "e": "A table for two, please.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "used to",
+      "p": "/ˈjuːst tə/",
+      "m": "phr. 过去常常（used to do）",
+      "e": "I used to live in Beijing.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "be used to",
+      "p": "/bi ˈjuːst tə/",
+      "m": "phr. 习惯于（be used to doing）",
+      "e": "I'm used to this kind of food now.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "get used to",
+      "p": "/ɡet ˈjuːst tə/",
+      "m": "phr. 逐渐习惯（get used to doing）",
+      "e": "You'll get used to the weather soon.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "look for",
+      "p": "/lʊk fɔːr/",
+      "m": "phr. 寻找",
+      "e": "I'm looking for a gift for my sister.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "look after",
+      "p": "/lʊk ˈæftər/",
+      "m": "phr. 照看；照顾",
+      "e": "Could you look after my dog this weekend?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "look forward to",
+      "p": "/lʊk ˈfɔːrwərd tə/",
+      "m": "phr. 期待（后接名词或 doing）",
+      "e": "I'm looking forward to the holiday.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "take care of",
+      "p": "/teɪk ker ʌv/",
+      "m": "phr. 照顾；处理",
+      "e": "I can take care of the bill.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "on time",
+      "p": "/ɑːn taɪm/",
+      "m": "phr. 准时",
+      "e": "The train arrived on time.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "in time",
+      "p": "/ɪn taɪm/",
+      "m": "phr. 及时；来得及",
+      "e": "We got to the gate just in time.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "at least",
+      "p": "/æt liːst/",
+      "m": "phr. 至少",
+      "e": "It takes at least twenty minutes.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "as well",
+      "p": "/æz wel/",
+      "m": "phr. 也；还",
+      "e": "Could I get a cup of tea as well?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "by the way",
+      "p": "/baɪ ðə weɪ/",
+      "m": "phr. 顺便说一下",
+      "e": "By the way, we should grab coffee sometime.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "in fact",
+      "p": "/ɪn fækt/",
+      "m": "phr. 事实上；其实",
+      "e": "In fact, I prefer tea.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "of course",
+      "p": "/ʌv kɔːrs/",
+      "m": "phr. 当然",
+      "e": "Of course, no problem.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "at first",
+      "p": "/æt fɜːrst/",
+      "m": "phr. 起初；一开始",
+      "e": "At first, I couldn't understand him.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "for example",
+      "p": "/fɔːr ɪɡˈzæmpəl/",
+      "m": "phr. 例如",
+      "e": "For example, you can pay by phone.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "such as",
+      "p": "/sʌtʃ æz/",
+      "m": "phr. 比如；诸如",
+      "e": "I like fruit such as apples and bananas.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "instead of",
+      "p": "/ɪnˈsted ʌv/",
+      "m": "phr. 代替；而不是",
+      "e": "Let's walk instead of driving.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "because of",
+      "p": "/bɪˈkɔːz ʌv/",
+      "m": "phr. 因为；由于（后接名词）",
+      "e": "The flight was delayed because of the rain.",
+      "cat": "travel",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "a lot of",
+      "p": "/ə lɑːt ʌv/",
+      "m": "phr. 许多；大量",
+      "e": "I made a lot of mistakes today.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "a few",
+      "p": "/ə fjuː/",
+      "m": "phr. 几个；少数",
+      "e": "Could you give me a few minutes?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "a little",
+      "p": "/ə ˈlɪtl/",
+      "m": "phr. 一点；少量",
+      "e": "This dish is a little too salty for me.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "each other",
+      "p": "/iːtʃ ˈʌðər/",
+      "m": "phr. 互相；彼此",
+      "e": "How long have you known each other?",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 2
+    },
+    {
+      "w": "no problem",
+      "p": "/noʊ ˈprɑːbləm/",
+      "m": "phr. 没问题；不客气",
+      "e": "No problem, take your time.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "thank you",
+      "p": "/θæŋk juː/",
+      "m": "phr. 谢谢你",
+      "e": "Thank you for your help.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "excuse me",
+      "p": "/ɪkˈskjuːz miː/",
+      "m": "phr. 打扰一下；不好意思",
+      "e": "Excuse me, where is the restroom?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "here you are",
+      "p": "/hɪr juː ɑːr/",
+      "m": "phr. 给你（递东西时）",
+      "e": "Here you are, one flat white.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "never mind",
+      "p": "/ˈnevər maɪnd/",
+      "m": "phr. 没关系；算了",
+      "e": "Never mind, I figured it out myself.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "good luck",
+      "p": "/ɡʊd lʌk/",
+      "m": "phr. 祝你好运",
+      "e": "Good luck with your interview!",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "grammar_more_taller",
+  "desc": "more taller 双重比较级 → taller",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "He is more taller than me.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"correct\": false, \"issues\": [{\"fragment\": \"more taller\", \"fix\": \"taller\", \"why\": \"more \\u4e0e -er \\u4e0d\\u80fd\\u8fde\\u7528\"}], \"better\": \"He is taller than me.\"}",
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "applied": true,
+    "corrected_equals": "He is taller than me."
+  }
+}

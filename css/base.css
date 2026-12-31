@@ -1,0 +1,125 @@
+/* ============ SpeakThread 全局样式 ============ */
+/* FIX-10：hidden 属性全局兜底——UA 默认 [hidden]{display:none} 会被
+   作者样式表里更具体的 display:flex/grid 规则覆盖（如 .listen-dict），
+   导致「带 hidden 属性却仍然显示」。!important 全局兜底一处修复所有页面；
+   全库排查确认没有「hidden 但靠 JS 改 style.display 强制显示」的反模式。 */
+[hidden] { display: none !important; }
+:root {
+  --bg: #0f1117;
+  --panel: #171a23;
+  --panel-2: #1e2230;
+  --line: #2a2f40;
+  --text: #e8eaf2;
+  --text-dim: #9aa0b4;
+  --accent: #6c8cff;
+  --accent-2: #38d39f;
+  --warn: #ffb454;
+  /* 字号 6 档 */
+  --fs-xs: 11px; --fs-sm: 12.5px; --fs-base: 14px;
+  --fs-md: 16px; --fs-lg: 20px;  --fs-xl: 26px;
+  /* 圆角 3 档（胶囊仍用 99px） */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  /* 间距 5 档（4 的倍数） */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --shadow: 0 8px 30px rgba(0,0,0,.35);
+  /* FE-18（pm-round3 M2）：浮层/弹层阴影收进变量——深色主题取值与原硬编码一致，
+     浅色主题在下方 data-theme=light 块里覆盖，为将来主题留口子 */
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, .45);
+  --shadow-overlay: 0 12px 40px rgba(0, 0, 0, .5);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.app { display: flex; height: 100vh; }
+
+/* ============ 侧边栏 ============ */
+.sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  /* FIX-01（评审 F-1）：侧边栏抬到抽屉遮罩（z-index 40）之上——抽屉打开时点导航
+     点击能直达 nav-item（一次点击完成 关抽屉+跳转），不再被遮罩吞掉成「第一下无效」 */
+  position: relative;
+  z-index: 45;
+}
+
+.logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 22px; }
+.logo-mark {
+  width: 38px; height: 38px; border-radius: var(--r-md);
+  display: grid; place-items: center;
+}
+.logo-mark svg { width: 100%; height: 100%; display: block; }
+.logo-name { font-size: var(--fs-md); font-weight: 700; letter-spacing: .3px; }
+
+.nav { display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px; border-radius: var(--r-md);
+  color: var(--text-dim); cursor: pointer; font-size: var(--fs-base);
+  transition: all .15s;
+  position: relative;
+}
+.nav-item:hover { background: var(--panel-2); color: var(--text); }
+.nav-item.active { background: rgba(108,140,255,.15); color: var(--accent); font-weight: 600; }
+/* P1-1 统一 SVG 图标：大小跟随布局、颜色跟随 currentColor */
+.ico { width: 18px; height: 18px; flex-shrink: 0; }
+/* P0-2 侧边栏分组：小写灰字组标题 + 组间分隔 */
+.nav-group { display: flex; flex-direction: column; gap: var(--sp-1); margin-bottom: var(--sp-3); }
+.nav-group:last-child { margin-bottom: 0; }
+.nav-group-label {
+  font-size: var(--fs-xs); color: var(--text-dim); font-weight: 700;
+  letter-spacing: .5px; padding: 2px 12px 4px; text-transform: uppercase;
+}
+/* P0-2 数字角标：读现有数据源（SRS 到期数 / 生词本数 / 今日任务） */
+.nav-badge {
+  margin-left: auto; font-size: var(--fs-xs); font-weight: 700;
+  background: var(--panel-2); border: 1px solid var(--line);
+  color: var(--text-dim); padding: 1px 7px; border-radius: 99px;
+}
+.nav-badge.warn { color: var(--warn); border-color: rgba(255,180,84,.35); background: rgba(255,180,84,.08); }
+/* P0-3 设置页 4 tab：tab 条 + 一次只展示一个 pane */
+.set-tabs { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); flex-wrap: wrap; }
+.tab-chip {
+  padding: 6px 14px; border-radius: var(--r-sm); border: 1px solid var(--line);
+  background: var(--panel-2); color: var(--text-dim); font-size: var(--fs-base);
+  cursor: pointer; transition: all .15s;
+}
+.tab-chip:hover { color: var(--text); background: var(--panel); }
+.tab-chip.active { background: rgba(108,140,255,.15); color: var(--accent); border-color: rgba(108,140,255,.35); font-weight: 600; }
+.settings-pane { display: none; }
+.settings-pane.active { display: block; }
+.nav-live {
+  margin-left: auto; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 50% { opacity: .4; } }
+
+.sidebar-bottom { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* 审查修复（低-9）：.streak-card 无引用；.streak-flame/.streak-num/.streak-sub
+   与下方 .streak-row 区块逐字重复，只保留一份 */
+
+/* 2026-12-30 用户要求：侧栏底部按钮过大挤压头像变形、去掉 level 小字 */
+.user-row { display: flex; gap: 8px; align-items: center; padding: 4px 6px; }
+.avatar {
+  width: 36px; height: 36px; min-width: 36px; flex: 0 0 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff8a65, #ec407a);
+  display: grid; place-items: center; font-weight: 700; font-size: var(--fs-md);
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 侧栏用户行的小按钮：紧凑尺寸，只放图标 */
+.user-row .btn { flex: 0 0 auto; padding: 6px; font-size: 14px; line-height: 1; border-radius: var(--r-sm); }
+.user-row .btn:hover { background: var(--panel); }
+

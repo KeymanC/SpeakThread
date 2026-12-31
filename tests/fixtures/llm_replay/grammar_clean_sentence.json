@@ -1,0 +1,17 @@
+{
+  "id": "grammar_clean_sentence",
+  "desc": "正确句 → clean，无修正",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I am a student.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"correct\": true, \"issues\": [], \"better\": \"\"}",
+  "expect": {
+    "status": 200,
+    "verdict": "clean",
+    "correct": true,
+    "applied": false,
+    "corrected_equals": ""
+  }
+}

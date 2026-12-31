@@ -1,0 +1,20 @@
+{
+  "id": "grammar_flat_white_dup",
+  "desc": "3B 把 flat white 抄两遍（复制粘贴式修正）→ 护栏拒绝，只留规则修正",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I want order a flat white.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"correct\": false, \"issues\": [{\"fragment\": \"order a\", \"fix\": \"order a flat white\", \"why\": \"\\u8981\\u7528 to order\"}], \"better\": \"I want order a flat white flat white.\"}",
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "applied": true,
+    "source": "rule",
+    "corrected_equals": "I want to order a flat white.",
+    "corrected_not_contains": [
+      "flat white flat white"
+    ]
+  }
+}

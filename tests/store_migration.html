@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>store.js 迁移回归（FIX-04）</title></head>
+<body>
+<pre id="result">RUNNING…</pre>
+<!-- 经典脚本先于 module 执行：清库 + 按 scenario 布置 localStorage，再让 store.js 加载 -->
+<script>
+(function () {
+  // 清掉所有本项目相关键，保证场景之间互不污染
+  Object.keys(localStorage).forEach(function (k) {
+    if (k.indexOf('lingoleap') === 0 || k.indexOf('ll-') === 0) localStorage.removeItem(k);
+  });
+  var sc = new URLSearchParams(location.search).get('sc') || 'new';
+  var LEGACY = {
+    'lingoleap-wordbook': '{"items":[{"word":"old-word"}]}',
+    'lingoleap-chats': '{"sessions":[{"id":"s1"}]}',
+    'lingoleap-review': '{"due":["old-word"]}',
+    'lingoleap-streak': '{"days":["2026-12-29"]}',
+    'lingoleap-progress': '{"l1":3}',
+    'lingoleap-local-ai': '{"provider":"openai"}',
+    'll-voice': '{"rate":1.0}'
+  };
+  Object.keys(LEGACY).forEach(function (k) { localStorage.setItem(k, LEGACY[k]); });
+
+  if (sc === 'new') {
+    // QA新用户A：登录态指向新账号
+    localStorage.setItem('lingoleap:user', JSON.stringify({ id: 'u_qa_new', name: 'QA新用户A' }));
+    // 模拟「修复前已被污染」的命名空间键（FIX-04 之前 migrateAll 会复制进来）
+    localStorage.setItem('lingoleap:u_qa_new:wordbook', '{"items":[{"word":"old-word"}]}');
+    localStorage.setItem('lingoleap:u_qa_new:chats', '{"sessions":[{"id":"s1"}]}');
+  } else if (sc === 'default') {
+    // 默认用户：旧数据必须照常迁移进 u_default 命名空间
+    localStorage.setItem('lingoleap:user', JSON.stringify({ id: 'u_default', name: '默认用户' }));
+  } else if (sc === 'flat') {
+    // 旧扁平键（单用户时代）→ 默认用户应复制进命名空间
+    localStorage.setItem('lingoleap:user', JSON.stringify({ id: 'u_default', name: '默认用户' }));
+    localStorage.setItem('lingoleap:wordbook', '{"items":[{"word":"flat-word"}]}');
+    localStorage.setItem('lingoleap:progress', '{"l1":9}');
+  }
+  window.__scenario = sc;
+})();
+</script>
+<script type="module">
+import { UID, NS, migrateAll, migrateToUserNS, purgePollutedNewUserNS } from '../js/core/store.js';
+
+var sc = window.__scenario;
+var checks = [];
+function ck(name, ok) { checks.push((ok ? 'PASS ' : 'FAIL ') + name); }
+
+// store.js 顶层已在 import 时跑过 migrateAll()+migrateToUserNS()（UID 是加载时快照）
+if (sc === 'new') {
+  ck('uid-is-u_qa_new', UID === 'u_qa_new');
+  // 旧单用户键不得复制进新命名空间（wordbook/chats 留给污染清理用例，这里查其余的）
+  ck('no-legacy-review-copy', localStorage.getItem(NS + 'review') === null);
+  ck('no-legacy-streak-copy', localStorage.getItem(NS + 'streak') === null);
+  ck('no-legacy-local-ai-copy', localStorage.getItem(NS + 'local-ai') === null);
+  ck('no-legacy-voice-copy', localStorage.getItem(NS + 'voice') === null);
+  ck('migrateAll-guarded(0)', migrateAll() === 0);
+  // 显式清理工具：清掉修复前污染的键（wordbook/chats），且只清一次（幂等）
+  var n1 = purgePollutedNewUserNS();
+  ck('purge-removed-polluted', n1 === 2);
+  ck('purge-wordbook-gone', localStorage.getItem(NS + 'wordbook') === null);
+  ck('purge-idempotent', purgePollutedNewUserNS() === 0);
+} else if (sc === 'default') {
+  ck('uid-is-u_default', UID === 'u_default');
+  ck('legacy-wordbook-migrated', localStorage.getItem(NS + 'wordbook') !== null);
+  ck('legacy-chats-migrated', localStorage.getItem(NS + 'chats') !== null);
+  ck('legacy-local-ai-migrated', localStorage.getItem(NS + 'local-ai') !== null);
+  ck('voice-migrated', localStorage.getItem(NS + 'voice') !== null);
+  ck('migrateAll-idempotent(0)', migrateAll() === 0); // 目标已存在，不重复搬
+  ck('purge-skip-default', purgePollutedNewUserNS() === 0);
+} else if (sc === 'flat') {
+  ck('uid-is-u_default', UID === 'u_default');
+  ck('flat-wordbook-copied', localStorage.getItem(NS + 'wordbook') !== null);
+  ck('flat-progress-copied', localStorage.getItem(NS + 'progress') !== null);
+  ck('flat-old-key-kept', localStorage.getItem('lingoleap:wordbook') !== null); // 旧键保留
+}
+
+var allPass = checks.every(function (c) { return c.indexOf('PASS ') === 0; });
+document.getElementById('result').textContent =
+  'SCENARIO=' + sc + ' UID=' + UID + '\n' + checks.join('\n') +
+  '\nOVERALL=' + (allPass ? 'PASS' : 'FAIL');
+</script>
+</body>
+</html>

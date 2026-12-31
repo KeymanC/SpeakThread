@@ -1,0 +1,24 @@
+{
+  "id": "translate_flat_white_llm_path",
+  "desc": "未整句命中但含术语 → 术语注入 prompt → 模型译对，source=llm",
+  "endpoint": "/api/translate",
+  "request": {
+    "text": "I'd like a flat white, please.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "我想要一杯馥芮白，谢谢。",
+    "我想要一杯馥芮白，谢谢。"
+  ],
+  "expect": {
+    "status": 200,
+    "source": "llm",
+    "translation_contains": [
+      "馥芮白"
+    ],
+    "prompt_contains": [
+      "Glossary",
+      "flat white"
+    ]
+  }
+}

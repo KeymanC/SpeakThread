@@ -1,0 +1,21 @@
+{
+  "id": "r5-01-rule-first-skip-verify",
+  "note": "规则命中优先：want order → want to order 由确定性规则给出，不再调 3B 做二段核验（只调 1 次 LLM）",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I want order a flat white.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"want order\", \"fix\": \"want to order\", \"why\": \"want 后接动词要加 to\"}], \"better\": \"I want to order a flat white.\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "source": "rule",
+    "corrected_contains": [
+      "want to order"
+    ],
+    "llm_calls": 1
+  }
+}

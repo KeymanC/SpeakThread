@@ -1,0 +1,20 @@
+{
+  "id": "define_flat_white_wrong",
+  "desc": "flat white 词库直出（不调 LLM，模型没机会编）",
+  "endpoint": "/api/llm/define",
+  "request": {
+    "word": "flat white",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"phonetic\": \"/x/\", \"meaning\": \"n. \\u5e73\\u7684\\u767d\\u8272\", \"example\": \"a flat white wall\"}",
+  "expect": {
+    "status": 200,
+    "found": true,
+    "source": "vocab",
+    "word_equals": "flat white",
+    "meaning_contains": [
+      "馥芮白"
+    ],
+    "llm_not_called": true
+  }
+}

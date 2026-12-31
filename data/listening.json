@@ -1,0 +1,1085 @@
+{
+  "_comment": "SpeakThread 听读练习题库（2026-12-29 用户要求，替代聊天页听写练习）。cat: daily/travel/work/life/study；level: easy/medium/hard；scene 与聊天页场景 chip 文本一致；en 为朗读句，zh 为对照中文，tip 为跟读/用法提示。后端 STATIC_DATA_PUBLIC 放行本文件供前端 fetch。",
+  "items": [
+    {
+      "id": "d01",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "☕ 咖啡馆",
+      "en": "Can I get a coffee with milk, please?",
+      "zh": "请给我一杯加奶的咖啡。",
+      "tip": "get 在点单场景里比 want 更自然礼貌。"
+    },
+    {
+      "id": "d02",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "🍽️ 餐厅",
+      "en": "What do you recommend?",
+      "zh": "你有什么推荐？",
+      "tip": "短句重音落在 recommend 上。"
+    },
+    {
+      "id": "d03",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "🛍️ 商场",
+      "en": "How much is this one?",
+      "zh": "这个多少钱？",
+      "tip": "this one 尾音轻读，重音在 much。"
+    },
+    {
+      "id": "d04",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "💬 日常闲聊",
+      "en": "How was your day?",
+      "zh": "你今天过得怎么样？",
+      "tip": "How was 连读成 /haʊwəz/。"
+    },
+    {
+      "id": "d05",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "📞 电话",
+      "en": "Could you speak more slowly, please?",
+      "zh": "能说慢一点吗？",
+      "tip": "快速语流里 Could you 读成 /kʊdʒu/（d 与 you 的 j 同化）。"
+    },
+    {
+      "id": "d06",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "I didn't catch that. Can you say it again?",
+      "zh": "我没听清，能再说一遍吗？",
+      "tip": "catch that 里 t 轻读，again 尾音 n 干脆。"
+    },
+    {
+      "id": "d07",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "💬 日常闲聊",
+      "en": "What time does it start?",
+      "zh": "什么时候开始？",
+      "tip": "What time 两个词连读。"
+    },
+    {
+      "id": "d08",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "🛒 超市与药店",
+      "en": "Where can I find the milk?",
+      "zh": "牛奶在哪儿能买到？",
+      "tip": "find the 的 the 读 /ðə/ 轻音。"
+    },
+    {
+      "id": "d09",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "☕ 咖啡馆",
+      "en": "I'll have the same thing as usual, thanks.",
+      "zh": "还是老样子，谢谢。",
+      "tip": "same thing 的 m 和 th 之间不要加元音。"
+    },
+    {
+      "id": "d10",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "💬 日常闲聊",
+      "en": "It's been a long week, to be honest.",
+      "zh": "说实话，这周真够长的。",
+      "tip": "to be honest 常整体读成 /təbiːhɑːnst/。"
+    },
+    {
+      "id": "d11",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "📞 电话",
+      "en": "Sorry, I think you have the wrong number.",
+      "zh": "抱歉，你可能拨错号码了。",
+      "tip": "wrong number 重音都在首音节。"
+    },
+    {
+      "id": "d12",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "Could you explain that again in a different way?",
+      "zh": "能换个方式再解释一遍吗？",
+      "tip": "different way 的 ff 和 w 之间略作停顿。"
+    },
+    {
+      "id": "d13",
+      "cat": "daily",
+      "level": "hard",
+      "scene": "💬 日常闲聊",
+      "en": "I was just about to call you when you messaged me.",
+      "zh": "我刚要给你打电话，你就发来消息了。",
+      "tip": "was just about to 四个弱读词一口气带过。"
+    },
+    {
+      "id": "d14",
+      "cat": "daily",
+      "level": "hard",
+      "scene": "📞 电话",
+      "en": "Would you mind holding on for a second while I check?",
+      "zh": "我查一下，你能稍等一下吗？",
+      "tip": "while I check 的 ai 连读，check 收尾干脆。"
+    },
+    {
+      "id": "d15",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "🎉 聚会",
+      "en": "Make yourself at home, help yourself to the snacks.",
+      "zh": "别客气，当自己家一样，随便吃点。",
+      "tip": "help yourself 两个 self 节奏一致。"
+    },
+    {
+      "id": "d16",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "🎉 聚会",
+      "en": "Cheers! It's great to see you.",
+      "zh": "干杯！很高兴见到你。",
+      "tip": "Cheers 读 /tʃɪəz/，别读成 chair。"
+    },
+    {
+      "id": "d17",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "💬 日常闲聊",
+      "en": "I'm not really sure, but I can ask around.",
+      "zh": "我不太确定，不过我可以去问问。",
+      "tip": "ask around 的 k 和 a 之间略停。"
+    },
+    {
+      "id": "d18",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "💬 日常闲聊",
+      "en": "See you later, have a good one!",
+      "zh": "回头见，祝你有美好的一天！",
+      "tip": "have a good one 是地道道别语。"
+    },
+    {
+      "id": "d19",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "💬 日常闲聊",
+      "en": "How was your day? Do anything fun?",
+      "zh": "今天过得怎么样？有什么好玩的事吗？",
+      "tip": "口语里 Do anything fun? 是 Did you do anything fun? 的省略说法（省略了 did you）。"
+    },
+    {
+      "id": "d20",
+      "cat": "daily",
+      "level": "easy",
+      "scene": "☕ 咖啡馆",
+      "en": "Could I get an iced tea instead? It's too hot outside.",
+      "zh": "能换成冰茶吗？外面太热了。",
+      "tip": "instead 放句尾比直接说 I want 更礼貌；iced tea 就是冰茶，点单说 an iced tea 即可（不是 the iced）。"
+    },
+    {
+      "id": "d21",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "🛒 超市与药店",
+      "en": "I'm just looking around, thanks. I'll come back if I need anything.",
+      "zh": "我只是随便看看，谢谢。需要的话我再回来。",
+      "tip": "店员问 Can I help you 时的标准婉拒句式；looking around 连读时 g 弱读。"
+    },
+    {
+      "id": "d22",
+      "cat": "daily",
+      "level": "medium",
+      "scene": "💬 日常闲聊",
+      "en": "I was so caught up in work that I completely forgot what day it was.",
+      "zh": "我埋头工作，完全忘了今天是星期几。",
+      "tip": "caught up in 表「被……缠住」；caught 读 /kɔːt/，尾音 t 轻而短促。"
+    },
+    {
+      "id": "l01",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🏦 银行",
+      "en": "I'd like to withdraw some cash, please.",
+      "zh": "我想取一些现金。",
+      "tip": "withdraw 重音在 -DRAW，some cash 的 s 清楚。"
+    },
+    {
+      "id": "l02",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🩺 医院",
+      "en": "I need to see a doctor as soon as possible.",
+      "zh": "我需要尽快看医生。",
+      "tip": "as soon as 连读，possible 重音在首音节 POS。"
+    },
+    {
+      "id": "l03",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🔑 看房",
+      "en": "How much is the rent per month?",
+      "zh": "每月租金多少钱？",
+      "tip": "per month 的 p 和 m 之间不停顿。"
+    },
+    {
+      "id": "l04",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🩺 医院",
+      "en": "I've been feeling this way for a few days, doctor.",
+      "zh": "医生，我这样感觉已经有几天了。",
+      "tip": "feeling this way 的 th 清楚；a few days 里 a 轻读。"
+    },
+    {
+      "id": "l05",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🔑 看房",
+      "en": "Are utilities included in the rent?",
+      "zh": "租金包含水电费吗？",
+      "tip": "utilities 重音在 -TI-，included 尾音 d 轻。"
+    },
+    {
+      "id": "l06",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🏦 银行",
+      "en": "What's the exchange rate for US dollars today?",
+      "zh": "今天美元的汇率是多少？",
+      "tip": "exchange rate 的 ch 和 r 分开读。"
+    },
+    {
+      "id": "l07",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🔑 看房",
+      "en": "I'm interested in the apartment, but I'd like to compare a few options first.",
+      "zh": "我对这套公寓有兴趣，但想先比较几个选择。",
+      "tip": "interested in 的 t 吞音，options 重音首音节。"
+    },
+    {
+      "id": "l08",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🩺 医院",
+      "en": "I've had a mild headache since yesterday afternoon.",
+      "zh": "从昨天下午起我一直有轻微头痛。",
+      "tip": "mild headache 的 ld 连读，afternoon 重音在 -NOON。"
+    },
+    {
+      "id": "l09",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🛒 超市与药店",
+      "en": "Do you also sell bread and eggs here?",
+      "zh": "这里也卖面包和鸡蛋吗？",
+      "tip": "bread and 的 d 轻读，and eggs 的 d 吞音。"
+    },
+    {
+      "id": "l10",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🚨 紧急情况",
+      "en": "Please call an ambulance, it's an emergency!",
+      "zh": "请叫救护车，这是紧急情况！",
+      "tip": "ambulance 重音在首音节 AM，emergency 重音在第二音节 -MER-。"
+    },
+    {
+      "id": "l11",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🏦 银行",
+      "en": "I need to open a savings account for my bonus.",
+      "zh": "我想开个储蓄账户来存奖金。",
+      "tip": "savings account 的 s 和 a 之间略停。"
+    },
+    {
+      "id": "l12",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🔑 看房",
+      "en": "Is there parking near the building?",
+      "zh": "这栋楼附近有停车位吗？",
+      "tip": "near the 的 r 轻卷，building 重音首音节。"
+    },
+    {
+      "id": "l13",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🚨 紧急情况",
+      "en": "Something's wrong with the engine, and smoke is coming out of it.",
+      "zh": "引擎出问题了，还冒出烟来。",
+      "tip": "coming out of 连读，smoke 的 o 读 /oʊ/。"
+    },
+    {
+      "id": "l14",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🛒 超市与药店",
+      "en": "Is this medicine safe for children under six?",
+      "zh": "这药对六岁以下的孩子安全吗？",
+      "tip": "medicine 重音首音节，children 的 t 不发音。"
+    },
+    {
+      "id": "l15",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🔑 看房",
+      "en": "How big is this room roughly? I want to fit a bed and a desk in it.",
+      "zh": "这房间大概多大？我想放下床和书桌。",
+      "tip": "fit ... in 表「塞得下」；roughly 的 gh 不发音，读 /ˈrʌfli/。"
+    },
+    {
+      "id": "l16",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🩺 医院",
+      "en": "How often should I take these pills? Every day or only when I feel sick?",
+      "zh": "这些药多久吃一次？每天吃还是不舒服时才吃？",
+      "tip": "how often 问频率；take pills 固定搭配，别用 eat。"
+    },
+    {
+      "id": "l17",
+      "cat": "life",
+      "level": "easy",
+      "scene": "🛒 超市与药店",
+      "en": "Do you also sell batteries and toothpaste here?",
+      "zh": "你们这里也卖电池和牙膏吗？",
+      "tip": "Do you also sell 是顺带问句；toothpaste 的 th 要咬舌。"
+    },
+    {
+      "id": "l18",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🎉 聚会",
+      "en": "I stayed up way too late last night, so I'm running on empty today.",
+      "zh": "昨晚熬夜太晚了，今天已经没精力了。",
+      "tip": "run on empty 字面「靠空油跑」，指耗尽精力；stay up 表「熬夜」。"
+    },
+    {
+      "id": "l19",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🔑 看房",
+      "en": "The landlord said the rent includes water and electricity, right?",
+      "zh": "房东说租金包含水费电费，对吧？",
+      "tip": "rent 指房租；electricity 别丢中间音节，读 /ɪˌlekˈtrɪsəti/。"
+    },
+    {
+      "id": "l20",
+      "cat": "life",
+      "level": "medium",
+      "scene": "🩺 医院",
+      "en": "I've had a headache for a week, but it gets worse when I read for long.",
+      "zh": "我头痛一周了，但长时间阅读时会更严重。",
+      "tip": "get worse 是比较级「变得更糟」；for a week 中 for 轻读。"
+    },
+    {
+      "id": "l21",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🚨 紧急情况",
+      "en": "If the fire alarm goes off, where should we gather outside the building?",
+      "zh": "火警响起时我们应该在哪栋楼外集合？",
+      "tip": "go off 表「（警报）响起」；gather 的 th 读 /ð/，别吞掉。"
+    },
+    {
+      "id": "l22",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🔑 看房",
+      "en": "I'm leaning toward this apartment, but I'd like to compare it with the one across the street.",
+      "zh": "我倾向于这套公寓，但想和街对面那套对比一下。",
+      "tip": "lean toward 表「倾向选择」，口语高频；the one 指代上文的名词。"
+    },
+    {
+      "id": "l23",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🎉 聚会",
+      "en": "I'm not really a morning person, so I usually skip breakfast and dive straight into work.",
+      "zh": "我不是早起型的人，通常不吃早餐直接投入工作。",
+      "tip": "morning person 指「早起型的人」；dive straight into 表「直接开始」。"
+    },
+    {
+      "id": "l24",
+      "cat": "life",
+      "level": "hard",
+      "scene": "🛒 超市与药店",
+      "en": "Could you check if this coupon is still valid? It expired last month, I think.",
+      "zh": "能帮我看看这张优惠券还有效吗？我记得上月过期了。",
+      "tip": "valid 表「有效」，expired 表「过期」；coupon 重音在第一音节。"
+    },
+    {
+      "id": "s01",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "Could you repeat the instructions, please?",
+      "zh": "能重复一下要求吗？",
+      "tip": "instructions 重音在 -TRUC-。"
+    },
+    {
+      "id": "s02",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "What page are we on today?",
+      "zh": "今天学到哪一页？",
+      "tip": "are we 连读成 /ɑːrwiː/。"
+    },
+    {
+      "id": "s03",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "When is the homework due?",
+      "zh": "作业什么时候截止？",
+      "tip": "due 读 /djuː/，别读成 doo。"
+    },
+    {
+      "id": "s04",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "I'm having trouble understanding this grammar point.",
+      "zh": "这个语法点我一直不太理解。",
+      "tip": "grammar 的 gr 一起读，understanding 重音在 -STAND-。"
+    },
+    {
+      "id": "s05",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "Could you give me some feedback on my essay?",
+      "zh": "能给我的论文一些反馈吗？",
+      "tip": "feedback 重音在 -BACK，essay 重音首音节。"
+    },
+    {
+      "id": "s06",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "I couldn't finish the reading because the vocabulary was too difficult.",
+      "zh": "阅读没做完，因为词汇太难了。",
+      "tip": "vocabulary 重音在 -B-，finish the 的 sh 清楚。"
+    },
+    {
+      "id": "s07",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "How should I structure the introduction of my presentation?",
+      "zh": "演讲的开头部分该怎么组织？",
+      "tip": "structure 重音首音节，introduction 重音在 -DU-。"
+    },
+    {
+      "id": "s08",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "Would it be possible to get an extension on the deadline?",
+      "zh": "能宽限一下截止日期吗？",
+      "tip": "extension 重音在 -TEN-，deadline 重音在 -LINE。"
+    },
+    {
+      "id": "s09",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "Can I borrow your notes for a moment?",
+      "zh": "能借你的笔记看一下吗？",
+      "tip": "for a moment 的 o 轻读。"
+    },
+    {
+      "id": "s10",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "Did I miss anything important in the lecture?",
+      "zh": "课上有什么重要内容我漏掉了吗？",
+      "tip": "anything 的 th 清楚，lecture 重音首音节。"
+    },
+    {
+      "id": "s11",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "How do you spell your last name?",
+      "zh": "你的姓怎么拼写？",
+      "tip": "spell 的 l 要读出来。"
+    },
+    {
+      "id": "s12",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "The professor suggested that I revise the conclusion before submitting.",
+      "zh": "教授建议我在提交前修改结论部分。",
+      "tip": "suggested that 的 dg 读 /dʒd/，revising 重音在 -VI-。"
+    },
+    {
+      "id": "s13",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "Could you repeat that last sentence more slowly, please?",
+      "zh": "能再慢一点重复最后那句吗？",
+      "tip": "repeat 表「重复」，课堂高频；slowly 的 -ly 轻读。"
+    },
+    {
+      "id": "s14",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "When is the quiz? I thought it was next week.",
+      "zh": "小测是什么时候？我以为在下周。",
+      "tip": "quiz 读 /kwɪz/，u 发短音；I thought 中 gh 不发音。"
+    },
+    {
+      "id": "s15",
+      "cat": "study",
+      "level": "easy",
+      "scene": "🏫 教室",
+      "en": "Did we finish chapter three in class today?",
+      "zh": "今天我们课上讲完第三章了吗？",
+      "tip": "chapter 读 /ˈtʃæptər/，尾部 -pter 轻读。"
+    },
+    {
+      "id": "s16",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "I couldn't catch what the professor said at the end of the lecture.",
+      "zh": "我没听清教授讲座结尾说的话。",
+      "tip": "catch 在听力语境表「听清」；lecture 重音在第一音节。"
+    },
+    {
+      "id": "s17",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "Does this essay need a conclusion, or can I just end with examples?",
+      "zh": "这篇论文需要结论吗，还是可以只用例子收尾？",
+      "tip": "end with 表「以……结束」；conclusion 的 -sion 读 /ʒən/。"
+    },
+    {
+      "id": "s18",
+      "cat": "study",
+      "level": "medium",
+      "scene": "🏫 教室",
+      "en": "I was absent yesterday, so I need to ask a classmate for the notes.",
+      "zh": "我昨天缺课了，得找同学要笔记。",
+      "tip": "be absent 表「缺席」，重音在第一音节；notes 这里指「课堂笔记」。"
+    },
+    {
+      "id": "s19",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "The professor expects us to cite at least three sources in the reference list.",
+      "zh": "教授要求我们在参考文献里至少引用三个来源。",
+      "tip": "cite 引用读 /saɪt/，别和 seat /siːt/ 混；source 指来源文献。"
+    },
+    {
+      "id": "s20",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "I'm not sure whether I should paraphrase this quote or keep it as a direct citation.",
+      "zh": "我不确定这句引文是要改写还是保留直接引用。",
+      "tip": "paraphrase 表「改写」，重音在第一音节；direct citation 指「直接引用」。"
+    },
+    {
+      "id": "s21",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "The reading assignment is dense, so I plan to read it twice before the seminar.",
+      "zh": "阅读作业内容很密集，我打算研讨会前读两遍。",
+      "tip": "dense 表「内容密集难懂」；seminar 重音在第一音节。"
+    },
+    {
+      "id": "s22",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "Could you point me to the rubric for the final project? I want to cover every criterion.",
+      "zh": "能告诉我期末项目的评分标准在哪吗？我想覆盖每一项标准。",
+      "tip": "rubric 指「评分标准」；criterion 单数，复数是 criteria。"
+    },
+    {
+      "id": "s23",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "I always confuse affect and effect. Could you explain the difference one more time?",
+      "zh": "我总是搞混 affect 和 effect，能再讲一次区别吗？",
+      "tip": "confuse A and B 表「搞混」；两词重音位置不同：affect /əˈfekt/、effect /ɪˈfekt/。"
+    },
+    {
+      "id": "s24",
+      "cat": "study",
+      "level": "hard",
+      "scene": "🏫 教室",
+      "en": "Since the exam covers material from the whole semester, I should start reviewing earlier.",
+      "zh": "考试涵盖整学期的内容，我应该更早开始复习。",
+      "tip": "cover 在考试语境表「涵盖」；semester 美式重音在 -MES-。"
+    },
+    {
+      "id": "t01",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "✈️ 机场",
+      "en": "Where is gate number twelve?",
+      "zh": "12 号登机口在哪儿？",
+      "tip": "gate number 重音在 gate 和 num-。"
+    },
+    {
+      "id": "t02",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "🗺️ 街头",
+      "en": "How do I get to the train station?",
+      "zh": "我怎么去火车站？",
+      "tip": "get to 的 t 轻读，station 重音首音节。"
+    },
+    {
+      "id": "t03",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "🏨 酒店前台",
+      "en": "I'd like to check in, please.",
+      "zh": "我想办理入住。",
+      "tip": "I'd like to 常读成 /aɪd laɪk tə/。"
+    },
+    {
+      "id": "t04",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "✈️ 机场",
+      "en": "Is this flight on time?",
+      "zh": "这班航班准点吗？",
+      "tip": "on time 两词连读 n 收尾接 t。"
+    },
+    {
+      "id": "t05",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "✈️ 机场",
+      "en": "I have a connecting flight, so please check my bag.",
+      "zh": "我是中转航班，请帮我确认行李。",
+      "tip": "connecting 重音在 -fect-，check my bag 的 ck 干脆。"
+    },
+    {
+      "id": "t06",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🏨 酒店前台",
+      "en": "Does the room rate include free Wi-Fi?",
+      "zh": "房价包含免费 Wi-Fi 吗？",
+      "tip": "include 重音在 -CLUDE，access 双音节读准。"
+    },
+    {
+      "id": "t07",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "Could you show me where we are on the map?",
+      "zh": "能在地图上指出我们现在的位置吗？",
+      "tip": "where we are 三词连贯，we are 连读。"
+    },
+    {
+      "id": "t08",
+      "cat": "travel",
+      "level": "hard",
+      "scene": "✈️ 机场",
+      "en": "My bags are checked through to the final destination, right?",
+      "zh": "我的行李是直挂到最终目的地的，对吧？",
+      "tip": "destination 重音在 -na-，尾巴 -tion 读 /ʃən/。"
+    },
+    {
+      "id": "t09",
+      "cat": "travel",
+      "level": "hard",
+      "scene": "🏨 酒店前台",
+      "en": "I'd like to request a room with a view of the ocean.",
+      "zh": "我想要一间能看到海景的房间。",
+      "tip": "request a 的 st 之间略停，view of 连读。"
+    },
+    {
+      "id": "t10",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "Is it within walking distance from here?",
+      "zh": "从这里步行能到吗？",
+      "tip": "within walking 的 th 和 w 分开读清楚。"
+    },
+    {
+      "id": "t11",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "🚨 紧急情况",
+      "en": "Where is the nearest pharmacy?",
+      "zh": "最近的药店在哪儿？",
+      "tip": "nearest pharmacy 的 ph 读 /f/。"
+    },
+    {
+      "id": "t12",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "Turn left at the corner and go straight ahead.",
+      "zh": "在拐角处左转，一直往前走。",
+      "tip": "straight 的 gh 不发音，ahead 首音重读。"
+    },
+    {
+      "id": "t13",
+      "cat": "travel",
+      "level": "hard",
+      "scene": "✈️ 机场",
+      "en": "I seem to have missed my connection because of the delay.",
+      "zh": "好像因为延误我错过了中转航班。",
+      "tip": "missed my 的 t 吞音，connection 重音在 -REC-。"
+    },
+    {
+      "id": "t14",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "🏨 酒店前台",
+      "en": "What time is checkout?",
+      "zh": "退房时间是几点？",
+      "tip": "checkout 名词重音在首音节。"
+    },
+    {
+      "id": "t15",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "I'm looking for a good place to eat around here.",
+      "zh": "我在找附近好吃的吃饭地方。",
+      "tip": "around here 的 au 读 /əˈraʊnd/。"
+    },
+    {
+      "id": "t16",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "✈️ 机场",
+      "en": "How many bags can I bring on board?",
+      "zh": "我能随身带几件行李？",
+      "tip": "on board 连读 n_b。"
+    },
+    {
+      "id": "t17",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "✈️ 机场",
+      "en": "Where is the boarding gate for flight UA123?",
+      "zh": "UA123 号航班的登机口在哪里？",
+      "tip": "flight 后直接跟航班号，不用加 number；gate 读 /ɡeɪt/。"
+    },
+    {
+      "id": "t18",
+      "cat": "travel",
+      "level": "easy",
+      "scene": "🏨 酒店前台",
+      "en": "Hi, I'd like to check in, please. My name is on the reservation.",
+      "zh": "你好，我想办理入住，名字在预订里。",
+      "tip": "check in / check out 是酒店场景核心动词对；reservation 重音在 -VA-。"
+    },
+    {
+      "id": "t19",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "Excuse me, how do I get to the nearest subway station?",
+      "zh": "打扰一下，最近的地铁站怎么走？",
+      "tip": "get to 比 find 更口语；subway 美式，英式常说 tube。"
+    },
+    {
+      "id": "t20",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "✈️ 机场",
+      "en": "My flight was delayed by three hours because of bad weather.",
+      "zh": "我的航班因恶劣天气延误了三个小时。",
+      "tip": "delayed by 后接延误时长；three hours 连读时 three 尾音轻读。"
+    },
+    {
+      "id": "t21",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "Is this seat taken? I think I might be in the wrong row.",
+      "zh": "这个座位有人吗？我好像坐错排了。",
+      "tip": "taken 表「被占用」，机场/餐厅通用；row 读 /roʊ/ 别读成 /raʊ/。"
+    },
+    {
+      "id": "t22",
+      "cat": "travel",
+      "level": "medium",
+      "scene": "🗺️ 街头",
+      "en": "Could you show me where we are on the map? I think we got lost.",
+      "zh": "能帮我在地图上指出我们在哪吗？我们好像迷路了。",
+      "tip": "got lost 口语常用；map 后的 where 中 h 不发音，读 /weər/。"
+    },
+    {
+      "id": "t23",
+      "cat": "travel",
+      "level": "hard",
+      "scene": "✈️ 机场",
+      "en": "I'd like to file a complaint about the delayed luggage, if that's not too much trouble.",
+      "zh": "我想投诉行李延误，如果不麻烦的话。",
+      "tip": "file a complaint 比 complain 更正式委婉；luggage 不可数，别加 s。"
+    },
+    {
+      "id": "t24",
+      "cat": "travel",
+      "level": "hard",
+      "scene": "🏨 酒店前台",
+      "en": "The air conditioning in my room isn't working properly. Could someone take a look at it?",
+      "zh": "我房间的空调不太正常，能派人看看吗？",
+      "tip": "take a look at 比 fix 更礼貌；properly 尾音 -ly 轻读。"
+    },
+    {
+      "id": "t25",
+      "cat": "travel",
+      "level": "hard",
+      "scene": "🗺️ 街头",
+      "en": "We were supposed to meet them at the entrance, but nobody showed up.",
+      "zh": "我们本该在入口和他们见面，但没人出现。",
+      "tip": "be supposed to 表「本该」，supposed 的 p 不发音；show up 表「出现」。"
+    },
+    {
+      "id": "w01",
+      "cat": "work",
+      "level": "easy",
+      "scene": "📊 会议室",
+      "en": "Let's get started, shall we?",
+      "zh": "我们开始吧，好吗？",
+      "tip": "shall we 的 l 轻读，读 /ʃwiː/。"
+    },
+    {
+      "id": "w02",
+      "cat": "work",
+      "level": "easy",
+      "scene": "💬 团队会议",
+      "en": "Can everyone hear me clearly?",
+      "zh": "大家都能听清我说话吗？",
+      "tip": "everyone 重音在首音节，clearly 尾音 ly 轻。"
+    },
+    {
+      "id": "w03",
+      "cat": "work",
+      "level": "easy",
+      "scene": "💼 面试",
+      "en": "Nice to meet you. I'm glad to be here.",
+      "zh": "很高兴见到你，很高兴来到这里。",
+      "tip": "glad to 的 d 轻读。"
+    },
+    {
+      "id": "w04",
+      "cat": "work",
+      "level": "medium",
+      "scene": "📊 会议室",
+      "en": "Let's circle back to this point after the break.",
+      "zh": "休息之后再回来讨论这一点。",
+      "tip": "circle back 是职场常用说法，重音在 cir-。"
+    },
+    {
+      "id": "w05",
+      "cat": "work",
+      "level": "medium",
+      "scene": "💬 团队会议",
+      "en": "Could you walk me through the report when you get a chance?",
+      "zh": "你有空的时候能带我过一遍报告吗？",
+      "tip": "walk me through 连读，through 读 /θruː/。"
+    },
+    {
+      "id": "w06",
+      "cat": "work",
+      "level": "medium",
+      "scene": "💼 面试",
+      "en": "I have five years of experience in software testing.",
+      "zh": "我有五年软件测试经验。",
+      "tip": "experience 重音在 -PE-，testing 尾音 ng 完整。"
+    },
+    {
+      "id": "w07",
+      "cat": "work",
+      "level": "hard",
+      "scene": "💬 团队会议",
+      "en": "We need to align on the priorities before we move forward.",
+      "zh": "在推进之前，我们需要先对优先级达成一致。",
+      "tip": "align on 连读，priorities 重音在 -O-。"
+    },
+    {
+      "id": "w08",
+      "cat": "work",
+      "level": "hard",
+      "scene": "💼 面试",
+      "en": "In my previous role, I led a team of six engineers.",
+      "zh": "在上一份工作中，我带领过六人的工程师团队。",
+      "tip": "previous role 的 s 和 r 分开，led a 的 d 轻读。"
+    },
+    {
+      "id": "w09",
+      "cat": "work",
+      "level": "medium",
+      "scene": "📊 会议室",
+      "en": "Does that schedule work for everyone on the team?",
+      "zh": "这个时间安排团队每个人都方便吗？",
+      "tip": "schedule 美式读 /ˈskedʒuːl/。"
+    },
+    {
+      "id": "w10",
+      "cat": "work",
+      "level": "easy",
+      "scene": "📊 会议室",
+      "en": "Thanks for your input, it really helps.",
+      "zh": "谢谢你的意见，很有帮助。",
+      "tip": "input 重音首音节，really 尾音 ly 轻。"
+    },
+    {
+      "id": "w11",
+      "cat": "work",
+      "level": "medium",
+      "scene": "💼 面试",
+      "en": "Could you tell me more about the day-to-day work?",
+      "zh": "能多讲讲日常工作内容吗？",
+      "tip": "day-to-day 重音落在两处 day 上，about the 的 th 清楚。"
+    },
+    {
+      "id": "w12",
+      "cat": "work",
+      "level": "hard",
+      "scene": "📊 会议室",
+      "en": "I'll follow up with a summary once I've reviewed the numbers.",
+      "zh": "我核对完数据后会发一份总结跟进。",
+      "tip": "follow up with 连读，summary 重音首音节。"
+    },
+    {
+      "id": "w13",
+      "cat": "work",
+      "level": "easy",
+      "scene": "💬 团队会议",
+      "en": "Any questions so far?",
+      "zh": "到目前为止有问题吗？",
+      "tip": "so far 的 s 和 f 之间不停顿。"
+    },
+    {
+      "id": "w14",
+      "cat": "work",
+      "level": "medium",
+      "scene": "📊 会议室",
+      "en": "Let's table this discussion for the next sprint.",
+      "zh": "这个讨论放到下个迭代再说吧。",
+      "tip": "sprint 重音首音节，discussion 重音在 -CUS-。"
+    },
+    {
+      "id": "w15",
+      "cat": "work",
+      "level": "easy",
+      "scene": "💬 团队会议",
+      "en": "Can you send me the slides after the meeting?",
+      "zh": "会后能把幻灯片发给我吗？",
+      "tip": "send me 中 me 轻读；slides 常口语简称 slide deck。"
+    },
+    {
+      "id": "w16",
+      "cat": "work",
+      "level": "easy",
+      "scene": "📞 电话",
+      "en": "Hi, this is Mike calling about the project update.",
+      "zh": "你好，我是 Mike，打电话来谈项目进展。",
+      "tip": "电话自我介绍用 This is ... calling；update 名词重音在第一音节。"
+    },
+    {
+      "id": "w17",
+      "cat": "work",
+      "level": "easy",
+      "scene": "📊 会议室",
+      "en": "Let's take a five-minute break.",
+      "zh": "我们休息五分钟吧。",
+      "tip": "take a break 固定搭配；five-minute 作定语时 minute 不加 s。"
+    },
+    {
+      "id": "w18",
+      "cat": "work",
+      "level": "medium",
+      "scene": "💼 面试",
+      "en": "I'm looking for a position where I can use my coding skills more.",
+      "zh": "我想找一个能更多运用我编程技能的职位。",
+      "tip": "where 引导定语从句修饰 position；coding skills 中 g 常弱化。"
+    },
+    {
+      "id": "w19",
+      "cat": "work",
+      "level": "medium",
+      "scene": "📊 会议室",
+      "en": "Could we push the deadline to next Friday without extra cost?",
+      "zh": "能把截止日期推到下周五而不增加成本吗？",
+      "tip": "push the deadline 是口语「推迟」说法；deadline 重音在第一音节。"
+    },
+    {
+      "id": "w20",
+      "cat": "work",
+      "level": "medium",
+      "scene": "💬 团队会议",
+      "en": "I'll follow up with the client once I hear back from legal.",
+      "zh": "一收到法务的回复我就跟进客户。",
+      "tip": "follow up with 表「跟进某人」；hear back 表「得到回复」。"
+    },
+    {
+      "id": "w21",
+      "cat": "work",
+      "level": "hard",
+      "scene": "💼 面试",
+      "en": "Could you walk me through what a typical day looks like on your team?",
+      "zh": "能讲讲你们团队典型的一天是怎样的吗？",
+      "tip": "walk me through 是「逐步讲解」的地道说法；through 读 /θruː/ 要咬舌。"
+    },
+    {
+      "id": "w22",
+      "cat": "work",
+      "level": "hard",
+      "scene": "📊 会议室",
+      "en": "The numbers don't really add up unless we factor in the shipping costs.",
+      "zh": "除非把运费算进去，否则这些数据对不上。",
+      "tip": "add up 表「说得通」；factor in 表「把……计入」，in 轻读。"
+    },
+    {
+      "id": "w23",
+      "cat": "work",
+      "level": "hard",
+      "scene": "📞 电话",
+      "en": "I'm calling to confirm whether the meeting tomorrow has been rescheduled.",
+      "zh": "我打电话来确认明天的会议是否改期了。",
+      "tip": "whether 引导宾语从句，正式电话用语；rescheduled 重音在 -SCHED-。"
+    },
+    {
+      "id": "w24",
+      "cat": "work",
+      "level": "hard",
+      "scene": "💬 团队会议",
+      "en": "We need to circle back on the budget issue once the vendor responds.",
+      "zh": "等供应商回复后我们需要再回头讨论预算问题。",
+      "tip": "circle back 是职场高频「回头再谈」；vendor 指供应商。"
+    },
+    {
+      "id": "w25",
+      "cat": "work",
+      "level": "hard",
+      "scene": "💼 面试",
+      "en": "What kind of support does the team give when someone is onboarding?",
+      "zh": "新人入职时团队通常提供什么样的支持？",
+      "tip": "onboarding 指「新人入职引导」，重音在 ON 音节。"
+    }
+  ]
+}

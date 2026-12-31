@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="stGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6c8cff"/>
+      <stop offset="1" stop-color="#38d39f"/>
+    </linearGradient>
+  </defs>
+  <!-- 圆角徽章：沿用应用主色渐变（accent → accent-2） -->
+  <rect width="64" height="64" rx="16" fill="url(#stGrad)"/>
+  <!-- 缝线阴影（下垫一层深色线，做出刺绣立体质感） -->
+  <path d="M 45.5 17.5 C 29.5 13.5 19.5 25.5 33.5 33.5 C 47.5 41.5 45.5 53.5 21.5 49.5"
+        fill="none" stroke="#0d2042" stroke-opacity=".38" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- 白色缝线：一笔连续的 S（SpeakThread 的 S），针脚两端圆头 -->
+  <path d="M 44 16 C 28 12 18 24 32 32 C 46 40 44 52 20 48"
+        fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- 针眼：线头一个小空心环，暗示「针」 -->
+  <circle cx="44" cy="16" r="3.2" fill="none" stroke="#ffffff" stroke-width="2"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "id": "r5-10-translate-first-person-hallucination",
+  "note": "字幕翻译：原文无第一人称、译文却「我…」开头的第一人称编故事 → 闸门拒收（回退原文，2 次重试后）（闸门拒收 → 502 TRANSLATE_BAD_OUTPUT + degraded:true，前端回退显示原文）",
+  "endpoint": "/api/translate",
+  "request": {
+    "text": "Do you like your eggs fried or scrambled?",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "我喜欢把鸡蛋炒着吃，加一点葱花，每天早上都这么吃。",
+    "我喜欢把鸡蛋炒着吃，加一点葱花，每天早上都这么吃。"
+  ],
+  "expect": {
+    "status": 502,
+    "direction": "en→zh"
+  }
+}

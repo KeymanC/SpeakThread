@@ -1,0 +1,16 @@
+{
+  "id": "define_asdfghjkl",
+  "desc": "乱码 asdfghjkl → 模型判 not_word → 200 found:false not_word",
+  "endpoint": "/api/llm/define",
+  "request": {
+    "word": "asdfghjkl",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_reply": "{\"not_word\": true}",
+  "expect": {
+    "status": 200,
+    "found": false,
+    "reason": "not_word",
+    "llm_calls": 1
+  }
+}

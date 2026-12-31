@@ -1,0 +1,23 @@
+SpeakThread — 评估版授权声明 (Evaluation License)
+==================================================
+
+Copyright (c) 2025-2026 SpeakThread authors. All rights reserved.
+
+本软件（含源码、前端资源、题库数据与随附文档，下称「本软件」）当前以
+**评估版（Evaluation License）** 方式提供，仅限评估、试用与内部测试用途。
+
+1. 允许：为评估本软件而安装、运行、复制与修改；在内部团队内部分享评估结论。
+2. 不授予：任何形式的再分发、公开传播、商业销售、SaaS 托管或对外发布权；
+   未经版权所有者书面许可，不得删除或修改本文件。
+3. 题库数据（data/courses.json、vocab.json、listening.json、daily_sentences.json、
+   glossary.json、weakness_rules.json）随源码提供用于评估，版权归作者所有。
+4. 第三方组件（llama.cpp、faster-whisper、piper 等）与模型权重
+   （Qwen2.5、Llama 3.1、Whisper、Piper voices 等）各自遵循其原许可，
+   详见 THIRD_PARTY_NOTICES.md 与各模型仓库的 LICENSE 文件；本软件不改变
+   也不替代其许可。
+5. 本软件按「现状」提供，不附带任何明示或暗示的担保，包括但不限于适销性、
+   特定用途适用性与不侵权担保。在任何情况下，作者均不对因使用本软件而产生的
+   任何索赔、损害或其他责任负责。
+
+公开正式发布前，需要：完成上述许可证与模型再分发条款的确认，并将本文件替换为
+正式发布的许可条款。

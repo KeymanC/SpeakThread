@@ -1,0 +1,20 @@
+{
+  "id": "r5-02-verify-reject-keeps-unverified",
+  "note": "LLM 自作主张改「more happer → happier」但二段核验说 ok:false → 不纠，落 unverified 灰标签",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "He is much more happer than his brother.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"more happer\", \"fix\": \"happier\", \"why\": \"happy 的比较级是 happier\"}], \"better\": \"\"}",
+    "{\"ok\": false, \"reason\": \"\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "unverified",
+    "source": "none",
+    "corrected_equals": "",
+    "llm_calls": 2
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "tips_ungrounded",
+  "desc": "复盘 tips 全是无出处/空话 → 全部拒绝，降级到确定性模板",
+  "endpoint": "/api/chats/t_r4_replay_1/report",
+  "seed_chat": {
+    "id": "t_r4_replay_1",
+    "scene": "cafe",
+    "startedAt": 1767000000000,
+    "endedAt": 1767000600000,
+    "turns": 2,
+    "messages": [
+      {
+        "role": "assistant",
+        "text": "Hi! What can I get for you today?",
+        "time": 1767000000000
+      },
+      {
+        "role": "user",
+        "text": "he want go to school and order a iced latte",
+        "time": 1767000100000
+      },
+      {
+        "role": "assistant",
+        "text": "Sure! Coming right up.",
+        "time": 1767000200000
+      },
+      {
+        "role": "user",
+        "text": "I want order a iced latte please",
+        "time": 1767000300000
+      }
+    ],
+    "fixes": [
+      {
+        "before": "he want",
+        "after": "he wants",
+        "why": "主语是三单，动词加 -s"
+      }
+    ],
+    "newWords": [
+      "latte",
+      "iced"
+    ],
+    "report": null
+  },
+  "request": {
+    "endpoint": "http://127.0.0.1:8080",
+    "model": "qwen2.5-3b"
+  },
+  "llm_reply": "{\"tips\": [\"iced latte\\u2192iced coffee\", \"\\u8981\\u591a\\u7ec3\\u4e60\\u5b8c\\u6574\\u8868\\u8fbe\"]}",
+  "expect": {
+    "status": 200,
+    "tipsSource": "template"
+  }
+}
