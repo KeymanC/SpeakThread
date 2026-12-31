@@ -1,6 +1,6 @@
 {
   "_comment": "FIX-R4-06（v0.7.12）：英→中术语/习语小词典。整句精确命中（忽略大小写/首尾标点）→ 直接返回译文、不走 LLM；句中命中 → 作为 MUST-use 术语注入翻译 prompt。改内容时把 version +1（前端翻译缓存键随之失效）。",
-  "version": 2,
+  "version": 3,
   "en_zh": {
     "what do you do for a living": "你是做什么工作的？",
     "what do you do": "你是做什么的？",
@@ -155,6 +155,13 @@
     "before meals": "饭前",
     "insurance card": "医保卡 / 保险卡",
     "emergency room": "急诊室",
-    "ambulance": "救护车"
+    "ambulance": "救护车",
+    "check please": "买单，结账",
+    "could you give me a hand with this box": "能帮我搬一下这个箱子吗",
+    "no pain, no gain": "不劳则无获",
+    "see you around": "回头见",
+    "i'm on my way": "我在路上了",
+    "you can say that again": "可不是嘛",
+    "cafe au lait": "牛奶咖啡"
   }
 }

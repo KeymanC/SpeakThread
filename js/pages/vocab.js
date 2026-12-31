@@ -11,6 +11,7 @@ import { buildReviewDeck, loadReview, refreshSrsDue, reviewSmartCounts, saveRevi
 import { micHint } from './../services/stt.js';
 import { userStorageKey } from './../core/store.js'; // FIX-04：用户作用域键（切用户现取）
 import { ttsSpeak } from './../services/tts.js';
+import { buildMistakesView } from './chat/fixbook.js'; // FIX-R6-08：错题本筛选态视图（纯函数，node 可测）
 
 export let vocab = FALLBACK_VOCAB.slice();
 // ESM import 绑定只读：courses.js 不能直接写 vocab，走这个 setter（顺带重建索引）
@@ -423,6 +424,13 @@ function fmtTodayStr() {
 }
 // FEAT-R5-03（v0.7.12）：首页「今日重点」一键开练——按弱点 tag（错误类目 cat）筛选待巩固错题并打开错题本
 // （没有带 cat 的旧错题 / 该 tag 暂无错题时提示并展示全部待巩固，不让按钮点了没反应）
+// FIX-R6-08：tag → 中文标签映射（与 backend/weakness.py 的 id 同口径；未知 tag 原样显示）
+const WEAKNESS_LABELS = {
+  past_tense: '一般过去时', articles: '冠词', agreement: '主谓一致', prepositions: '介词搭配',
+  sentence_pattern: '句型 / 语序', verb_pattern: '动词搭配', modal_aux: '情态 / 助动词',
+  tense: '时态', comparison: '比较级', negation: '否定句', word_choice: '易混词',
+  redundancy: '冗余表达', vocab_lapse: '词汇遗忘', listening: '听读失分句', spelling: '拼写',
+};
 export async function startMistakeReview(tag) {
   await openMistakesModal({ tag: String(tag || '') });
 }
@@ -432,15 +440,15 @@ export async function openMistakesModal(opts = {}) {
     const r = await fetch('/api/mistakes', { signal: AbortSignal.timeout(TIMEOUT.reviews) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || `读取失败（HTTP ${r.status}）`); }
     const d = await r.json();
-    let items = d.items || [];
+    // FIX-R6-08（v0.7.13）：视图构建走纯函数 buildMistakesView——筛选态标题/统计同口径、
+    // 不提供任何清空入口（原实现在筛选态仍显示「清空」按钮，一键开练进来的用户能清掉全部错题）
+    const view = buildMistakesView({ items: d.items || [], tag: String(opts && opts.tag || '').trim(),
+      pendingAll: d.pending ?? null, labels: WEAKNESS_LABELS });
+    const items = view.items;
     const focusTag = String(opts && opts.tag || '').trim();
-    if (focusTag) {
-      const hit = items.filter(x => String(x.cat || '') === focusTag);
-      if (hit.length) items = hit;
-      else toast('这个重点暂时没有对应的错题记录——先展示全部待巩固错题', 'info');
+    if (focusTag && !view.filtered && items.length) {
+      toast('这个重点暂时没有对应的错题记录——先展示全部待巩固错题', 'info');
     }
-    const pending = d.pending != null ? d.pending : items.filter(x => !x.masteredAt).length;
-    const mastered = d.mastered != null ? d.mastered : items.length - pending;
     // NEW-R2-03：按类型计数（后端 kind 优先，旧数据启发式兜底）→ 顶部筛选 chips
     const kindCounts = { grammar: 0, sentence: 0, dictation: 0 };
     for (const it of items) kindCounts[mistakeKindOf(it)]++;
@@ -450,25 +458,28 @@ export async function openMistakesModal(opts = {}) {
       `<button class="fchip" data-kind="sentence"${kindCounts.sentence ? '' : ' disabled'}>句子 ${kindCounts.sentence}</button>` +
       `<button class="fchip" data-kind="dictation"${kindCounts.dictation ? '' : ' disabled'}>听写 ${kindCounts.dictation}</button>` +
       `</div>`;
-    const stats = `<div class="mistakes-stats">待巩固 ${pending} 条 · 已掌握 ${mastered} 条` +
-      `${pending ? '（到期的优先练）' : ''}</div>`;
     const body = items.length
-      ? stats + filterRow + items.map(mistakeCardHtml).join('') +
-        `<div class="mistake-empty">共 ${items.length} 条易错点。清空可在下方二次确认。</div>`
+      ? view.stats + filterRow + items.map(mistakeCardHtml).join('') +
+        `<div class="mistake-empty">${esc(view.footer)}</div>`
       : '<div class="mistake-empty">还没有易错点——在聊天页打开「实时纠正语法」，被纠正的句子会自动归档到这里 📝</div>';
-    openModal({
-      title: `📝 错题本（${items.length} 条）`, // FIX-R2-19：去掉「语法…2.0」——听写/句子错题也在里面
-      bodyHtml: body,
-      okText: '清空',
-      danger: true,
-      onConfirm: async () => {
-        if (!items.length) return true; // 空表：直接关闭
-        const c = await apiPost('/api/mistakes/clear', { confirm: '清空' }, TIMEOUT.reviews);
-        toast('🗑 错题本已清空', 'success');
-        return !!c.ok;
-      },
-      invalidMsg: '清空失败，请重试',
-    });
+    if (view.canClear) {
+      openModal({
+        title: view.title, // FIX-R2-19：去掉「语法…2.0」——听写/句子错题也在里面
+        bodyHtml: body,
+        okText: '清空',
+        danger: true,
+        onConfirm: async () => {
+          if (!items.length) return true; // 空表：直接关闭
+          const c = await apiPost('/api/mistakes/clear', { confirm: '清空' }, TIMEOUT.reviews);
+          toast('🗑 错题本已清空', 'success');
+          return !!c.ok;
+        },
+        invalidMsg: '清空失败，请重试',
+      });
+    } else {
+      // 筛选态（或空表）：只读弹窗——「关闭」按钮，没有任何清空入口
+      openModal({ title: view.title, bodyHtml: body, okText: '关闭' });
+    }
     // 重练按钮：弹窗渲染后按卡片委托绑定（openModal 不暴露卡片引用，从遮罩取）
     const mask = document.getElementById('modal-mask');
     const statsEl = mask.querySelector('.mistakes-stats');

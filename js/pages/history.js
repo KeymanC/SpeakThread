@@ -7,7 +7,7 @@ import { abortPendingReply, activeScene, addMsg, chatScroll, greetFor, history, 
 import { llmConfig, resetReplyIdx } from './../services/llm.js';
 import { backendOnline } from './../services/models.js';
 import { fmtLocalDate } from './../services/progress.js';
-import { micHint } from './../services/stt.js';
+import { setMicIdleHint } from './../services/stt.js'; // FIX-R6-05：恢复提示走 micIdleHint，不被 STT 状态提示覆盖
 
 export { CHAT_KEY }; // FE-01：键统一走 core/store.js 命名空间（lingoleap:chats）
 // C-03 老数据迁移：剔除曾被误归档的示例消息文本（旧版 index.html 的两条 data-dummy）
@@ -60,6 +60,8 @@ export let lastArchivedChatId = '';
 // ESM import 绑定是活值：session.js 里 import sessionRealRounds 读到的是最新计数。
 export let sessionRealRounds = 0;
 export function noteSessionRealRound() { sessionRealRounds += 1; }
+// FIX-R6-05（草稿 v2）：恢复草稿时把轮数接回来——「结束会话」二次确认口径跨刷新正确
+export function setSessionRealRounds(n) { sessionRealRounds = Math.max(0, Number(n) || 0); }
 export const SESSION_STOPWORDS = new Set(['the', 'and', 'you', 'your', 'for', 'that', 'this', 'with', 'have', 'has', 'was', 'were', 'are', 'his', 'her', 'their', 'there', 'they', 'them', 'then', 'than', 'just', 'very', 'really', 'about', 'into', 'some', 'more', 'most', 'only', 'over', 'such', 'like', 'what', 'when', 'where', 'while', 'because', 'could', 'would', 'should', 'will', 'shall', 'might', 'can', 'cannot', 'does', 'did', 'done', 'been', 'being', 'want', 'need', 'think', 'know', 'sure', 'okay', 'ok', 'yes', 'yeah', 'no', 'not', 'nice', 'good', 'great', 'okay', 'please', 'actually', 'today', 'tomorrow', 'maybe', 'thing', 'things', 'time', 'way', 'going', 'come', 'coming', 'well', 'also', 'even', 'ever', 'never', 'always', 'here', 'how', 'why', 'who', 'let', 'lets', 'get', 'got', 'one', 'two', 'three', 'first', 'second', 'next', 'best', 'better', 'left', 'right', 'new', 'old', 'big', 'small', 'long', 'short', 'high', 'low', 'many', 'much', 'little', 'lot', 'really', 'okay', 'hello', 'hi', 'thanks', 'thank', 'sorry', 'bye']);
 export function resetSessionTracking() {
   sessionStartedAt = 0;
@@ -119,12 +121,37 @@ export function restoreChat() {
   let draft = null;
   try { draft = loadDraft(); } catch (_) { draft = null; }
   if (draft && draft.messages && draft.messages.length) {
-    draft.messages.forEach(m => replayArchivedMsg(m));
+    // FIX-R6-05（草稿 v2）：重放静音 + 不请求翻译；pending 建议交给 session.js 的
+    // attachCorrectionPanel 重建可交互面板（与实时对话共用同一函数）
+    const isV2 = Number(draft.v || 1) >= 2;
+    const restoredPending = [];
+    for (const m of draft.messages) {
+      const node = replayArchivedMsg(m, isV2 ? { silent: true, noTrans: true } : {});
+      if (isV2 && m.role === 'user' && m.sug) {
+        if (m.sug.resolved === 'pending') restoredPending.push({ node, sug: m.sug });
+        else if (m.sug.resolved === 'accepted' && node) {
+          // 已采纳的建议：恢复静态徽章（不挂面板，不能再采纳）
+          const ub = node.querySelector('.bubble');
+          if (ub && !ub.querySelector('.correction')) ub.insertAdjacentHTML('beforeend',
+            `<span class="correction" data-corr="1" title="上一会话已采纳的 AI 建议">✓ 已采纳 AI 建议</span>`);
+        }
+      }
+      // v1 旧草稿：徽章文字曾被当 extra 存档 → 换成静态失效标签，不显示「点开确认」死文案
+      if (!isV2 && m.role === 'user' && /^🤔\s*AI 建议/.test(String(m.extra || ''))) {
+        const c = node && node.querySelector('.correction');
+        if (c) c.textContent = '🤔 未保存的 AI 建议（已失效，无法确认）';
+      }
+    }
     sessionFixes.push(...(draft.fixes || []));
     sessionNewWords.push(...(draft.newWords || []));
     if (draft.startedAt) sessionStartedAt = draft.startedAt;
     if (draft.draftId) sessionDraftId = draft.draftId;
-    if (micHint) micHint.textContent = `已恢复未结束的对话（${draft.messages.length} 条）· 草稿自动保存`;
+    if (isV2) setSessionRealRounds(Number(draft.realRounds || 0));
+    if (restoredPending.length && typeof document !== 'undefined') {
+      document.dispatchEvent(new CustomEvent('speakthread:draft-restored', { detail: { pending: restoredPending } }));
+    }
+    // FIX-R6-05：恢复提示走 setMicIdleHint——STT 预热/未安装提示不会把它覆盖掉
+    setMicIdleHint(`已恢复未结束的对话（${draft.messages.length} 条）· 草稿自动保存`);
     return true;
   }
   const obj = loadChats();
@@ -133,13 +160,14 @@ export function restoreChat() {
     // 重放上次对话（含 AI 问候），并恢复 LLM 上下文
     // 归档消息里的 time 字段回放原始时间；noTrans 消息不触发翻译占位
     msgs.forEach(m => replayArchivedMsg(m));
-    micHint.textContent = '已恢复上次对话（' + msgs.length + ' 条），点击麦克风继续。';
+    setMicIdleHint('已恢复上次对话（' + msgs.length + ' 条），点击麦克风继续。');
     return true;
   }
   return false;
 }
 // 回放一条归档/草稿消息（原 restoreChat 的 forEach 体，抽出供草稿与归档共用）
-function replayArchivedMsg(m) {
+// FIX-R6-05：返回消息节点（草稿恢复要挂建议面板）；opts.silent/noTrans 控制重放行为
+function replayArchivedMsg(m, opts = {}) {
   if (m.role === 'user') history.push({ role: 'user', content: m.text });
   else history.push({ role: 'assistant', content: m.text });
   // C-06：旧归档兼容清洗——「翻译中…」占位被当成正式翻译永久展示且不再请求。
@@ -147,9 +175,10 @@ function replayArchivedMsg(m) {
   // demo 标记的演示回复：不翻译、不朗读（原样展示即可）。
   const extra = (m.extra && m.extra !== '翻译中…') ? m.extra : null;
   const div = addMsg(m.role === 'assistant' ? 'ai' : 'me', m.text, extra,
-    { noTrans: !!m.noTrans || !!m.demo || !!extra, silent: !!m.silent || !!m.demo });
+    { noTrans: !!opts.noTrans || !!m.noTrans || !!m.demo || !!extra, silent: !!opts.silent || !!m.silent || !!m.demo });
   // 回放时的时间戳（覆盖 addMsg 生成的当前时间）
   if (m.time && (div.querySelector('.msg-time'))) div.querySelector('.msg-time').textContent = m.time;
+  return div;
 }
 
 // ---------- FIX-R5-03（v0.7.12）：会话草稿（进行中的对话自动保存，刷新/关页/崩溃不丢） ----------
@@ -190,8 +219,9 @@ export function archiveCurrentSession() {
     .map(div => ({
       role: div.classList.contains('ai') ? 'assistant' : 'user',
       text: (div.querySelector('p') || {}).textContent || '',
+      // FIX-R6-05（归档跟随草稿 v2 口径）：extra 只存翻译文本——徽章文字不再被当正文归档
       extra: (() => {
-        const el = div.querySelector('.correction') || div.querySelector('.trans');
+        const el = div.querySelector('.trans');
         const t = el ? el.textContent : null;
         return (!t || t === '翻译中…') ? null : t; // 未完成的翻译占位不归档
       })(),

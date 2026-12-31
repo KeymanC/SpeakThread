@@ -66,7 +66,7 @@ class FactSummaryTest(unittest.TestCase):
         chat = {"scene": "", "turns": 2, "messages": [], "fixes": [], "newWords": ["coffee"]}
         s = routes_post.build_fact_summary(chat)
         self.assertIn("没有触发语法纠错", s)
-        self.assertIn("接触新词 1 个", s)
+        self.assertIn("查过的生词 1 个", s)   # FIX-R6-10（v0.7.13）：措辞与前端同源
         self.assertIn("未标场景", s)
 
     def test_turns_fallback_counts_user_msgs(self):

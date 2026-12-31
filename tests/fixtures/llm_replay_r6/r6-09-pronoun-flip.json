@@ -1,0 +1,20 @@
+{
+  "id": "r6-09-pronoun-flip",
+  "note": "FIX-R6-02（v0.7.13）：3B 把「He suggested me to…」改成「He suggested that he…」——人称组翻转（换了谁做谁的事），后校验直接拒：宁缺毋错，不给改法、不落徽章（verdict=unverified，前端不展示）",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "He suggested me to take a rest.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"suggested me to\", \"fix\": \"suggested that he\", \"why\": \"suggest 不直接接人，用 suggest that sb (should) do\"}], \"better\": \"\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "unverified",
+    "source": "none",
+    "corrected_equals": "",
+    "verified": false,
+    "llm_calls": 1
+  }
+}

@@ -116,12 +116,19 @@ export function scorePanelHtml(d, opts = {}) {
     badge = `<span class="score-badge ${cls}">${kind} ${d.score}%${tail}</span>`;
   }
   // FIX-R5-11（v0.7.12，评审 P2-1）：听写面板补「✍️ 重写」按钮（文案里一直在说「写错可用「重写」再答一次」，但按钮从未存在）
+  // FIX-R6-07（v0.7.13）：满分时按钮改「↻ 再写一遍」（练发音/下一句语境）；FEAT-R6-03：听写面板加「▶ 下一句」（有下一句才显示）
+  const pct = Math.round(Number(d && d.score) || 0);
+  const rwLabel = (dict && pct >= 100) ? '↻ 再写一遍' : '✍️ 重写';
+  const nextBtn = (dict && !overridden && typeof opts.onNext === 'function')
+    ? `<button class="score-next btn btn-ghost btn-sm" type="button">▶ 下一句</button>` : '';
   const actions = (!dict && !overridden)
     ? `<div class="score-actions"><button class="score-rerecord" type="button">🔁 重录一次</button>` +
       `<button class="score-override" type="button">✓ 我读对了，忽略本次</button></div>`
-    : ((dict && !overridden && opts.rewrite) ? `<div class="score-actions"><button class="score-rewrite" type="button">✍️ 重写</button></div>` : '');
+    : ((dict && !overridden && opts.rewrite) ? `<div class="score-actions"><button class="score-rewrite" type="button">${rwLabel}</button>${nextBtn}</div>` : '');
   const note = dict
-    ? '分数基于你写出的文本与原文逐词比对；写错可用「重写」再答一次。'
+    ? (pct >= 100
+      ? '全部写对。可用「🎤 跟读」练发音，或进入下一句。'
+      : '分数按你写出的文本与原文逐词比对；写错可用「重写」再答一次。')
     : '分数基于语音识别转写的逐词匹配——识别误差也会扣在这里，仅供参考。';
   return `<div class="score-panel">` +
     `${badge}${wordsHtml ? `<div>${wordsHtml}</div>` : ''}${heard}${extra}${actions}` +
@@ -155,6 +162,11 @@ export function attachScorePanel(container, d, opts = {}) {
   if (rw) rw.addEventListener('click', () => {
     if (typeof opts.rewrite === 'function') opts.rewrite();
     else { panel.remove(); }
+  });
+  // FEAT-R6-03：听写「▶ 下一句」——直接换下一道未掌握题并播放（无下一句时按钮不出现）
+  const nx = panel.querySelector('.score-next');
+  if (nx) nx.addEventListener('click', () => {
+    if (typeof opts.onNext === 'function') opts.onNext();
   });
 }
 

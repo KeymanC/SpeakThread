@@ -1,6 +1,6 @@
 {
   "id": "r5-07-whole-sentence-better",
-  "note": "issues 退化被丢弃、better 合理 → wholeSentence 兜底（verified 恒 true，整句由用户点开确认才采纳）",
+  "note": "issues 退化被丢弃、better 合理 → wholeSentence 兜底（FIX-R6-02 v0.7.13：wholeSentence 一律 verified:false，整句由用户点开确认才采纳）",
   "endpoint": "/api/llm/grammar",
   "request": {
     "text": "I very like this coffee shop.",
@@ -16,6 +16,6 @@
     "corrected_contains": [
       "really like this coffee shop"
     ],
-    "verified": true
+    "verified": false
   }
 }

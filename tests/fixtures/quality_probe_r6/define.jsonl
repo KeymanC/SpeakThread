@@ -1,0 +1,83 @@
+{"id": 0, "word": "welcome", "expect": {"found_true": true}}
+{"id": 1, "word": "work", "expect": {"found_true": true}}
+{"id": 2, "word": "light", "expect": {"found_true": true}}
+{"id": 3, "word": "time", "expect": {"found_true": true}}
+{"id": 4, "word": "book", "expect": {"found_true": true}}
+{"id": 5, "word": "water", "expect": {"found_true": true}}
+{"id": 6, "word": "need", "expect": {"found_true": true}}
+{"id": 7, "word": "eat", "expect": {"found_true": true}}
+{"id": 8, "word": "open", "expect": {"found_true": true}}
+{"id": 9, "word": "free", "expect": {"found_true": true}}
+{"id": 10, "word": "well", "expect": {"found_true": true}}
+{"id": 11, "word": "hope", "expect": {"found_true": true}}
+{"id": 12, "word": "hate", "expect": {"found_true": true}}
+{"id": 13, "word": "mind", "expect": {"found_true": true}}
+{"id": 14, "word": "stay", "expect": {"found_true": true}}
+{"id": 15, "word": "right", "expect": {"found_true": true}}
+{"id": 16, "word": "coffee", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 17, "word": "order", "expect": {"found_true": true}}
+{"id": 18, "word": "menu", "expect": {"found_true": true}}
+{"id": 19, "word": "price", "expect": {"found_true": true}}
+{"id": 20, "word": "table", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 21, "word": "drink", "expect": {"meaning_not": ["v. 喝；n. 饮料", "v. 动词", "n. 名词"]}}
+{"id": 22, "word": "food", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 23, "word": "friend", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 24, "word": "school", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 25, "word": "family", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 26, "word": "happy", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 27, "word": "money", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 28, "word": "house", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 29, "word": "speak", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 30, "word": "listen", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 31, "word": "read", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 32, "word": "write", "expect": {"meaning_not": ["adj. 写", "v. 动词", "n. 名词"]}}
+{"id": 33, "word": "learn", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 34, "word": "study", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 35, "word": "love", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 36, "word": "like", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 37, "word": "want", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 38, "word": "make", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 39, "word": "take", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 40, "word": "give", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 41, "word": "get", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 42, "word": "come", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 43, "word": "see", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 44, "word": "know", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 45, "word": "think", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 46, "word": "say", "expect": {"meaning_not": ["v. 动词", "n. 名词", "v. 动词", "n. 名词"]}}
+{"id": 47, "word": "tell", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 48, "word": "find", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 49, "word": "feel", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 50, "word": "try", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 51, "word": "ask", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 52, "word": "call", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 53, "word": "pay", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 54, "word": "buy", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 55, "word": "help", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 56, "word": "start", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 57, "word": "stop", "expect": {"found_true": true}}
+{"id": 58, "word": "wait", "expect": {"found_true": true}}
+{"id": 59, "word": "walk", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 60, "word": "run", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 61, "word": "sleep", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 62, "word": "wake", "expect": {"meaning_not": ["v. 动词", "v. 动词", "n. 名词"]}}
+{"id": 63, "word": "live", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 64, "word": "die", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 65, "word": "breakfast", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 66, "word": "weather", "expect": {"found_true": true}}
+{"id": 67, "word": "tomorrow", "expect": {"meaning_not": ["v. 动词", "n. 名词"]}}
+{"id": 68, "word": "for here", "expect": {"found_true": true}}
+{"id": 69, "word": "to go", "expect": {"found_true": true}}
+{"id": 70, "word": "used to", "expect": {"found_true": true}}
+{"id": 71, "word": "take care", "expect": {"found_true": true}}
+{"id": 72, "word": "look forward to", "expect": {"found_true": true}}
+{"id": 73, "word": "asdfghjkl", "expect": {"found_false": true}}
+{"id": 74, "word": "the", "expect": {"found_true": true}}
+{"id": 75, "word": "you", "expect": {"found_true": true}}
+{"id": 76, "word": "cat.", "expect": {"kind": "edge"}}
+{"id": 77, "word": "café", "expect": {"accent": true}}
+{"id": 78, "word": "café au lait", "expect": {"meaning_not": ["咖啡牛奶色", "v. 动词", "n. 名词"]}}
+{"id": 79, "word": "nuance", "expect": {"meaning_not": ["音素", "v. 动词", "n. 名词"]}}
+{"id": 80, "word": "check please", "expect": {"meaning_not": ["请查", "请求提供服务", "v. 动词", "n. 名词"]}}
+{"id": 81, "word": "a lot of", "expect": {"found_true": true}}
+{"id": 82, "word": "excuse me", "expect": {"found_true": true}}

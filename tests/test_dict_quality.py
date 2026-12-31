@@ -113,12 +113,24 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(d["source"], "vocab")
         self.assertEqual(d["word"], "itinerary")
 
-    def test_07_parse_failure_upstream_error(self):
-        # 回归既有行为：LLM 未返回 JSON → 502 UPSTREAM_ERROR
+    def test_07_parse_failure_unverified(self):
+        # FIX-R6-03（v0.7.13）：LLM 未返回 JSON → 不再 502 糊脸，
+        # 诚实返回 200 {"found":false,"reason":"unverified"}
         self._mock_reply("sorry I cannot help")
+        code, d = _post(self.base, {"word": "procrastinate"})
+        self.assertEqual(code, 200)
+        self.assertFalse(d["found"])
+        self.assertEqual(d.get("reason"), "unverified")
+
+    def test_07b_upstream_exception_502_fixed_text(self):
+        # FIX-R6-03（v0.7.13）：上游真异常 → 502，文案固定中文、不泄露异常原文
+        def _boom(*a, **k):
+            raise RuntimeError("boom-internal-detail")
+        routes_post.llm_chat = _boom
         code, d = _post(self.base, {"word": "procrastinate"})
         self.assertEqual(code, 502)
         self.assertEqual(d.get("code"), "UPSTREAM_ERROR")
+        self.assertNotIn("boom", d.get("error", ""))
 
 
 if __name__ == "__main__":

@@ -68,7 +68,9 @@ def _get_health(self, path):
                            # FIX-04：预热状态——前端轮询它决定麦克风按钮提示与转写超时
                            "warm": {"stt": WARM.get("stt") or {}, "tts": WARM.get("tts") or {}},
                            # FEAT-R3-01：纠错引擎健康度（本次后端进程启动以来）
-                           "metrics": {"grammar": gm}})
+                           # FEAT-R6-02（v0.7.13）：只增字段——查词反馈计数（只报数量，不暴露内容）
+                           "metrics": {"grammar": gm,
+                                       "dict_feedback": {"marked": _rp._dict_feedback_count()}}})
 
     # MU-1：用户注册表（公开接口——登录页要先列出用户才能选）
 def _get_users(self, path):

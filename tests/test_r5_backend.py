@@ -57,17 +57,20 @@ class PureRuleTest(unittest.TestCase):
             "n. 欢迎；adj. 欢迎的",
             "v. 吃",
             "art. 一个（用于辅音音素开头的词前）",
-            "modal. 能；可能",
+            "modal. 能、可能",   # FIX-R6-03（v0.7.13）：分号分句须各带词性，顿号并列仍可
             "pl. 人们",
             "n. 光；adj. 轻的；v. 点燃",
-            "pron. 你；你们",
+            "pron. 你、你们",
             "prep. 在……里面",
-            "adv. 很；非常",
+            "adv. 很、非常",
         ]
         for s in ok:
             self.assertTrue(_valid_meaning(s), f"应通过：{s}")
         bad = ["", "n.", "adjective resilient", "n. resilient 有韧性的", "中文没有词性",
-               "n. " + "很长的释义" * 30, "v. eat 吃"]
+               "n. " + "很长的释义" * 30, "v. eat 吃",
+               "modal. 能；可能",   # FIX-R6-03（v0.7.13）：第二个分句缺词性前缀 → 拒
+               "v. 动词；n. 名词",  # 词性名堆砌无实义 → 拒
+               "v. 尝试；试图；试图做某事；试图达到某结果；试图完成某事"]  # >3 sense → 拒
         for s in bad:
             self.assertFalse(_valid_meaning(s), f"应被拒：{s}")
 
@@ -113,7 +116,9 @@ class PureRuleTest(unittest.TestCase):
         self.assertEqual(canonical_why("help me", "help me out", "help me alone sounds incomplete"), "")
         # 中文夹 ≥4 个英文词 → 丢；纯中文短理由 → 保留
         self.assertEqual(canonical_why("x", "y", "因为 see 和 seeing 的用法不同 here we go again"), "")
-        self.assertEqual(canonical_why("see", "seeing", "直接用动词原形更自然"), "直接用动词原形更自然")
+        self.assertEqual(canonical_why("see", "seeing", "介词后接动词更自然"), "介词后接动词更自然")
+        # FIX-R6-02（v0.7.13）：fix 是 -ing、why 却说「原形」→ 自相矛盾，改用固定模板
+        self.assertEqual(canonical_why("see", "seeing", "直接用动词原形更自然"), "介词后接动名词，用 -ing 形式")
         self.assertTrue(canonical_why("want order", "want to order", "want 后接动词要加 to"))
 
     def test_translation_gate(self):

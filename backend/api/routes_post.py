@@ -27,7 +27,7 @@ from pathlib import Path
 from common import SRS_INTERVALS, SSE_TOTAL_TIMEOUT, DOWNLOAD_STALE_SECONDS, write_json_atomic, safe_unlink, check_endpoint, ApiError, DownloadCorruptError, DownloadCancelledError, parse_int, parse_num, require_endpoint, validate_chat_payload, infer_backend, DATA_DIR  # noqa: F401,F403
 from users import get_user, create_user, current_uid, current_file, user_lock, uid_for_token, rename_user, UsernameTakenError, DEFAULT_UID  # noqa: F401,F403
 from store import load_vocab, load_reviews, MISTAKES_MAX, load_mistakes, _mistakes_due_date, today_date, load_progress, migrate_progress, backup_daily, load_chats, load_custom, validate_custom, backup_current_set, reset_day_if_stale, _touch_streak, load_lesson_runs, LESSON_RUNS_MAX, load_daily  # noqa: F401,F403
-from lingo import _norm_sentence, score_pronunciation, clean_transcript, grammar_rules, normalize_sentence, apply_grammar_fixes, llm_correction_reasonable, merge_grammar, build_issue_lines, synthesize_detail_from_better, build_template_tips, canonical_why, GRAMMAR_MAX_CHARS, correction_is_copy_paste, fix_is_noop_copy  # noqa: F401,F403
+from lingo import _norm_sentence, score_pronunciation, clean_transcript, grammar_rules, normalize_sentence, apply_grammar_fixes, llm_correction_reasonable, merge_grammar, build_issue_lines, synthesize_detail_from_better, build_template_tips, canonical_why, GRAMMAR_MAX_CHARS, correction_is_copy_paste, fix_is_noop_copy, close_rules, post_check_correction  # noqa: F401,F403  （FIX-R6-01/02：规则收敛 + 确定性后校验）
 from jsonutil import extract_json_object  # FIX-R3-01/02：宽容 JSON 提取
 from models import MODELS, DOWNLOADS, DOWNLOADS_LOCK, STT_FW_NAMES, stt_dir, stt_model_ready, model_local_path, parse_size_bytes, download_space_guard, expected_download_bytes, http_forward, download_file, hf_mirror, tts_voice_urls, find_tts_voice, TTS_VOICE_FILES  # noqa: F401,F403
 from ai import llm_chat, _STT_INFER_LOCK, get_whisper, _tts_cache_key, tts_cache_get, tts_cache_put, get_piper  # noqa: F401,F403
@@ -39,6 +39,7 @@ from weakness import load_rules, load_weakness_cache, load_weakness_log, recompu
 # FEAT-R3-01：纠错健康度计数器（进程内，不持久化；/api/health.metrics.grammar 读取）
 _GRAMMAR_METRICS = {"clean": 0, "issue": 0, "unverified": 0, "llm_error": 0, "guard_dropped": 0,
                     "verify_rejected": 0,   # FIX-R5-02（v0.7.12）：LLM 改法二段核验没通过（没把握 → 不纠）
+                    "postcheck_rejected": 0,  # FIX-R6-02（v0.7.13）：确定性后校验没通过（人称翻转/完成时+ago 等）
                     "since": time.strftime("%Y-%m-%d %H:%M:%S")}
 
 
@@ -47,36 +48,44 @@ _GRAMMAR_METRICS = {"clean": 0, "issue": 0, "unverified": 0, "llm_error": 0, "gu
 #   3B 既当考生又当判卷老师：先让它改（第一段），再让它只判「这个改法对不对」（第二段）。
 #   没把握 / 判错 / 超时 / 坏帧 → False（宁可给灰标签「没把握」，绝不把错改当修正）。
 # ----------------------------------------------------------------------
+# FIX-R6-02（v0.7.13）：核验提示词改为检查清单——真机 3B 在「人称翻转 / 完成时+ago」上
+# 笼统问「对不对」时判 not ok 不够狠，改成逐条拒绝清单，让第二段真正拦住语义错改。
 _VERIFY_SYS = (
-    "You are a strict English teacher reviewing a PROPOSED correction of a learner's sentence.\n"
-    "Reply with ONLY a JSON object, no other text: {\"ok\": true} or {\"ok\": false}.\n"
-    "ok=true ONLY IF ALL of these hold: (1) PROPOSED is grammatical and natural English; "
-    "(2) it keeps the ORIGINAL meaning and subject; (3) every changed part of ORIGINAL was really wrong "
-    "(if ORIGINAL was already acceptable, ok=false); (4) PROPOSED introduces no new grammar, "
-    "spelling or vocabulary error. Otherwise ok=false."
+    "You are checking an English correction proposed by another model.\n"
+    'Reply ONLY {"ok": true|false, "reason": "..."} .\n'
+    "Return ok=false if ANY of these is true:\n"
+    "1) It changes WHO does WHAT (subject/object/possessor pronoun group changed), "
+    'e.g. "suggested me" -> "suggested that he".\n'
+    "2) The corrected sentence is still ungrammatical or unnatural.\n"
+    "3) It introduces a new error, or it contradicts itself (e.g. perfect tense + "
+    "\"ago\"/\"last week\").\n"
+    "4) It only changes a time word while leaving the tense wrong.\n"
+    "Otherwise ok=true. Do NOT add explanations outside JSON."
 )
 
 
 def _verify_llm_correction(endpoint, backend, model, orig, corrected):
-    """二段核验：返回 True 仅当模型明确回 {"ok": true}；其它一切情况（异常/超时/坏帧）→ False。"""
+    """二段核验（FIX-R6-02 v2）：返回 True 仅当模型明确回 ok:true；
+    reason 进日志不进 UI；异常/超时/坏 JSON → False（保持诚实，宁缺毋错）。"""
     if not orig or not corrected:
         return False
     try:
         reply = llm_chat(endpoint, backend, model, [
             {"role": "system", "content": _VERIFY_SYS},
             {"role": "user", "content": f"ORIGINAL: {orig}\nPROPOSED: {corrected}"},
-        ], temperature=0.0, timeout=15, max_tokens=40)
+        ], temperature=0.0, timeout=15, max_tokens=60)
     except Exception as e:
         print(f"[grammar] verify call failed: {type(e).__name__}: {e}")
         return False
     obj = extract_json_object(reply)
     if not isinstance(obj, dict):
         return False
-    if obj.get("ok") is True:
-        return True
-    if obj.get("ok") is False:
-        return False
-    return str(obj.get("verdict") or "").strip().lower() == "ok"
+    ok = obj.get("ok") is True
+    if not ok:
+        reason = str(obj.get("reason") or "").strip()[:160]
+        if reason:
+            print(f"[grammar] verify rejected: {reason}")
+    return ok
 
 
 
@@ -102,7 +111,8 @@ def build_fact_summary(chat):
     parts = [f"本次在「{chat.get('scene') or '未标场景'}」练习了 {turns} 轮"]
     parts.append(f"共纠正 {len(fixes)} 处表达" if fixes else "没有触发语法纠错")
     if new_words:
-        parts.append(f"接触新词 {len(new_words)} 个")
+        # FIX-R6-10（v0.7.13）：措辞与前端同词——「查过的生词」而不是「接触新词」
+        parts.append(f"查过的生词 {len(new_words)} 个")
     return "，".join(parts) + "。"
 
 
@@ -278,6 +288,9 @@ def _post_progress(self, path, raw):
         # FIX-R5-10（v0.7.12，评审 P2-1）：听写与跟读拆开计数——listen_rounds 只算「跟读/盲听」，
         # 听写记 dictation_rounds（今日任务「听读练习」= 两者之和）
         dictation_rounds = parse_int(payload, "dictation_rounds", 0, 0, 500)
+        # FIX-R6-07（v0.7.13，评审 P1）：听写按句去重——前端带 dictation_sentence_id 时，
+        # dictation_rounds = 今日不同句子数（同一句重写再提交不重复计数）；不带则保持旧累加口径
+        dictation_sid = str(payload.get("dictation_sentence_id") or "").strip()[:80]
         # FIX-17：词汇任务口径改「按词」——words_reviewed=今日复习词数、words_new=今日新学词数
         # （每张卡评分即上报，不再等一轮结束按组上报；reviewed/sets 保留兼容旧前端）
         words_reviewed = parse_int(payload, "words_reviewed", 0, 0, 200)
@@ -344,7 +357,15 @@ def _post_progress(self, path, raw):
             day["sets"] = day.get("sets", 0) + sets
             day["reviewed"] = day.get("reviewed", 0) + reviewed
             day["listen_rounds"] = day.get("listen_rounds", 0) + listen_rounds
-            day["dictation_rounds"] = day.get("dictation_rounds", 0) + dictation_rounds   # FIX-R5-10
+            # FIX-R6-07（v0.7.13）：带句子 id → 按「今日不同句子」计；不带 id（旧前端）→ 旧累加口径
+            if dictation_sid:
+                ids = [x for x in (day.get("dictation_ids") or []) if isinstance(x, str)]
+                if dictation_sid not in ids:
+                    ids.append(dictation_sid)
+                day["dictation_ids"] = ids[:300]
+                day["dictation_rounds"] = len(ids)
+            elif dictation_rounds:
+                day["dictation_rounds"] = day.get("dictation_rounds", 0) + dictation_rounds   # FIX-R5-10
             # FIX-17：按词口径（今日任务「复习到期单词/新学单词」的 done 数据源）
             day["words_reviewed"] = day.get("words_reviewed", 0) + words_reviewed
             day["words_new"] = day.get("words_new", 0) + words_new
@@ -382,7 +403,7 @@ def _post_progress(self, path, raw):
             # F-5 打卡写入（FIX-01/BUG-01）：仅当本次确有学习行为才记入 streak，
             # 维护逻辑抽到 _touch_streak（去重 + 断签重置 + 上限 366 天）
             if mins > 0 or rounds_count > 0 or sets > 0 or reviewed > 0 or listen_rounds > 0 \
-                    or dictation_rounds > 0 \
+                    or dictation_rounds > 0 or dictation_sid \
                     or words_reviewed > 0 or words_new > 0:
                 _touch_streak(day)
                 # FIX-15：最长连续打卡在写入时固化——断签会把 streak.days 重置为 [今天]，
@@ -460,7 +481,9 @@ def _post_progress(self, path, raw):
             # FIX-12：每日首次写入前备份（留 7 天，供导出/恢复与误删兜底）
             backup_daily("progress", current_file("progress.json"))
             write_json_atomic(current_file("progress.json"), data)
-        return self.send_json({"ok": True, "progress": data})
+        # FIX-R6-07：返回体补 dictation_ids（只增字段，旧前端忽略）
+        return self.send_json({"ok": True, "progress": data,
+                               "dictation_ids": (data.get("day") or {}).get("dictation_ids", [])})
     except ApiError as e:
         return self.send_json(e.to_dict(), e.status)
     except Exception as e:
@@ -587,6 +610,12 @@ def _post_llm_grammar(self, path, raw):
     # 评审BUG-03（P0-3）：规则命中即保守（merge_grammar 只回规则）；
     # 仅 LLM 条目时整句改写须过护栏，不过 → 宁可不纠
     rule_detail = grammar_rules(text)
+    stable = True            # 规则收敛标志（FIX-R6-01）：改后自检 grammar_rules(corrected)==[]
+    rule_corrected = ""
+    if rule_detail:
+        # FIX-R6-01（v0.7.13）：规则收敛——把规则反复应用直到没有残留命中；
+        # 不收敛（如双否定要两轮才改完）时降 confidence=medium / verified=false
+        rule_corrected, rule_detail, stable = close_rules(text)
     merged = merge_grammar(rule_detail, _llm_detail if llm_ok else [], text)
     if llm_ok and not rule_detail:
         dropped = len(_llm_detail) - len(merged)
@@ -619,7 +648,8 @@ def _post_llm_grammar(self, path, raw):
     guard_ok = True
     verified_llm = None      # FIX-R5-02：纯 LLM 单条改法的二段核验结论（None=不适用）
     if merged:
-        corrected = apply_grammar_fixes(text, merged)   # 规则 + LLM 替换一起应用（含句首大写规范化）
+        # FIX-R6-01：规则命中时 corrected 用收敛结果 rule_corrected（多轮规则修完、不依赖替换顺序）
+        corrected = rule_corrected if rule_detail else apply_grammar_fixes(text, merged)
         if not rule_detail and not from_better:
             guard_ok = llm_correction_reasonable(text, corrected, merged)
             # 真机案例：LLM 把「he is a doctor」替换成「he is a a doctor」（插入重复词）→ 不纠
@@ -627,21 +657,28 @@ def _post_llm_grammar(self, path, raw):
                     and not re.search(r"\b(\w+)\s+\1\b", text, re.I):
                 guard_ok = False
             reject_kind = None if guard_ok else "guard"
-            # FIX-R5-02（v0.7.12，评审 P0-2）：
-            #   ① 改完的句子自己再过一遍规则——还命中 → 说明没改到点上（如 Do you can → Do you need… 仍不合语法）
+            # FIX-R5-02（v0.7.12，评审 P0-2）：改完的句子自己再过一遍规则——还命中 → 没改到点上
             if guard_ok and corrected and grammar_rules(corrected):
                 reject_kind = "verify"
-            #   ② 二段核验：让模型只判「这个改法对不对」；没把握/判错/超时 → 不纠（落 unverified 灰标签）
+            # FIX-R6-02（v0.7.13）：确定性后校验先行（纯函数、不调模型），再二段核验；
+            # 任一不过 = 没把握 → 不给改法（宁缺毋错），不落灰徽章打扰用户
             if reject_kind is None:
-                verified_llm = _verify_llm_correction(endpoint, payload.get("backend"), model, text, corrected)
-                if not verified_llm:
-                    reject_kind = "verify"
+                pc_ok, pc_reason = post_check_correction(text, corrected, merged)
+                if not pc_ok:
+                    reject_kind = "postcheck"
+                    print(f"[grammar] postcheck rejected ({pc_reason}): {text!r} -> {corrected!r}")
+                else:
+                    verified_llm = _verify_llm_correction(endpoint, payload.get("backend"), model, text, corrected)
+                    if not verified_llm:
+                        reject_kind = "verify"
             if reject_kind:
                 _GRAMMAR_METRICS["guard_dropped"] += len(merged)
                 if reject_kind == "verify":
                     _GRAMMAR_METRICS["verify_rejected"] = _GRAMMAR_METRICS.get("verify_rejected", 0) + 1
+                elif reject_kind == "postcheck":
+                    _GRAMMAR_METRICS["postcheck_rejected"] = _GRAMMAR_METRICS.get("postcheck_rejected", 0) + 1
                 merged, corrected = [], ""
-                # 只有「结构护栏」失败才尝试用 better 整句兜底；核验失败 = 没把握 → 不兜底（避免同一错改换个形态回来）
+                # 只有「结构护栏」失败才尝试用 better 整句兜底；后校验/核验失败 = 没把握 → 不兜底
                 if reject_kind == "guard" and better and better.lower() != normalize_sentence(text).lower() \
                         and llm_correction_reasonable(text, better, [{"fragment": text, "fix": better}]):
                     synth = synthesize_detail_from_better(text, better)
@@ -653,6 +690,13 @@ def _post_llm_grammar(self, path, raw):
                         whole_sentence, corrected = True, better
     elif whole_sentence:
         corrected = better
+    # FIX-R6-02：整句 better（from_better / whole_sentence）也过后校验——不过则连展示也不给
+    if (whole_sentence or from_better) and not rule_detail and better:
+        pc_ok, pc_reason = post_check_correction(text, better, None)
+        if not pc_ok:
+            _GRAMMAR_METRICS["postcheck_rejected"] = _GRAMMAR_METRICS.get("postcheck_rejected", 0) + 1
+            print(f"[grammar] postcheck rejected ({pc_reason}) on better: {text!r} -> {better!r}")
+            better, whole_sentence, merged, corrected = "", False, [], ""
     if not merged and not whole_sentence:
         corrected = ""
         verdict = "clean" if checked else "unverified"
@@ -661,24 +705,24 @@ def _post_llm_grammar(self, path, raw):
 
     # 评审BUG-11（P1-6）：detail 非空时 issues 只放「无法结构化」的补充条目
     strs = str_raw if (llm_ok and merged and not rule_detail and guard_ok and not whole_sentence) else []
-    # 评审BUG-03：透出置信度——规则=high，LLM 单条过护栏=medium（含整句兜底），其余不给
-    if rule_detail:
+    # FIX-R6-01（v0.7.13）：置信度——规则收敛=high，规则不收敛/LLM 单条/整句=medium，其余不给
+    if rule_detail and stable:
         confidence = "high"
-    elif whole_sentence or (merged and len(merged) == 1 and llm_ok):
+    elif rule_detail or whole_sentence or (merged and len(merged) == 1 and llm_ok):
         confidence = "medium"
     else:
         confidence = None
     source = "rule" if rule_detail else ("llm" if (merged or whole_sentence) else "none")
     checked = bool(checked or merged or whole_sentence)
-    # FIX-R5-02（v0.7.12）：verified 字段——规则条目恒 True；纯 LLM 单条改法只有过二段核验才 True
+    # FIX-R6-02（v0.7.13）：verified 语义统一——只给两种来源：
+    #   ① 规则命中且收敛（stable）；② 纯 LLM 单条过「后校验 + 二段核验」。
+    #   整句 from_better/whole_sentence 一律 False（前端标「未经复核」）。
     if rule_detail:
-        verified = True
-    elif from_better or whole_sentence:
-        verified = True
+        verified = bool(stable)
     elif merged:
         verified = bool(verified_llm)
     else:
-        verified = verdict != "unverified"
+        verified = False
     resp = {
         # FIX-R3-01：correct 语义收紧为 verdict=="clean"——「没查出问题」不再等同于「表达正确」
         "correct": verdict == "clean",
@@ -689,7 +733,9 @@ def _post_llm_grammar(self, path, raw):
         "applied": bool(merged) or whole_sentence,
         "wholeSentence": whole_sentence,
         "issues": strs,
-        "better": better if (merged or whole_sentence) else "",
+        # FIX-R6-01（v0.7.13）：source=rule 时 better 恒等于 corrected（不再透出 LLM 原文）；
+        # 整句/单条 LLM 也统一为 corrected（没改法时为空串），防「better 只剩半句」
+        "better": corrected if (merged or whole_sentence) else "",
         "detail": merged,
         "corrected": corrected,
         # FIX-02：透出来源与引擎——前端徽章 tooltip 标「仅供参考」
@@ -977,8 +1023,9 @@ def _translation_ok_en2zh(src, out):
     if not re.search(r"\b(i|i'm|i've|i'd|i'll|my|me|mine|we|our|us)\b", src_s.lower()) \
             and out.lstrip().startswith("我") and len(out) > 12:
         return False
-    # ② 问句译文不得丢问号（Where is the boarding gate? →「去哪了登机口？」保留；丢成陈述句 → 拒）
-    if src_s.endswith("?") and not out.rstrip().endswith(("？", "?")):
+    # ② 问句译文不得丢问号（FIX-R6-09 v0.7.13：问号在中间也算保留——
+    #    「能帮我一下吗？帮我搬一下这个箱子」是合法译文，旧版只认结尾问号会误杀）
+    if src_s.endswith("?") and not re.search(r"[?？]", out):
         return False
     return True
 
@@ -1003,11 +1050,12 @@ def _post_translate(self, path, raw):
     # POLISH-02：prompt 要求口语化、结合上下文润色，不再逐词直译（"好的来了。"类问题）。
     cjk = sum(1 for ch in text if '\u4e00' <= ch <= '\u9fff')
     context = (payload.get("context") or "").strip()
-    # 2026-12-31：纯标点/省略号（流式回复的占位「…」也会被前端拿来翻译）不送 LLM——
-    # 小模型只会原样回标点，校验必然不过 → 白发两次请求 + 日志里刷 502
-    if not any(ch.isalpha() for ch in text):
-        return self.send_json({"translation": text,
-                               "direction": "zh→en" if cjk > 0 else "en→zh"})
+    # 2026-12-31：纯标点/省略号（流式回复的占位「…」也会被前端拿来翻译）不送 LLM。
+    # FIX-R6-10（v0.7.13）：改为 400 INVALID_FIELD——「...」不是可翻译文本，
+    # 回显 200 会让前端把它当成「翻译结果」展示（契约：只拦非字母/非汉字输入）
+    if not re.search(r"[A-Za-z\u4e00-\u9fff]", text):
+        return self.send_json({"error": "text 不含可翻译的字母或汉字",
+                               "code": "INVALID_FIELD", "field": "text"}, 400)
     if cjk > 0:  # 含中文 → zh→en
         # 3B 小模型对短问候语（你好/嗨）容易"聊回去"而不是翻译，
         # 用显式例子把行为钉死：无论什么输入都必须输出英文译文。
@@ -1559,22 +1607,68 @@ def _strip_pos(s):
     return re.sub(r"\s+", " ", t).strip(" ；;，,、/")
 
 
+# FIX-R6-03（v0.7.13，评审 R6-03）：释义校验器 v2——每个分句都必须是「词性. 实义中文」，
+# 去掉词性名后必须还剩实义内容（「v. 动词；n. 名词」这类词性名堆砌直接拒），
+# 并做去重/截 sense 归一化（drink 的「n. 饮料；v. 喝」重复两遍 → 归一为一遍）。
+_POS_HEAD = re.compile(r"^(n|v|adj|adv|prep|pron|conj|art|num|int|interj|modal|phr|pl)\.\s*(.+)$")
+_POS_NAMES = ("动词短语", "名词短语", "形容词短语", "副词短语", "介词短语", "情态动词", "助动词",
+              "动词", "名词", "形容词", "副词", "介词", "代词", "连词", "冠词", "数词", "感叹词", "语气词", "短语", "缩写")
+
+
+def _meaning_senses(s):
+    """把 3B 的释义拆成 sense 逐一校验并归一化；任一 sense 不合格 → None（宁缺毋错）。
+    合格时返回「词性. 中文；词性. 中文」的归一化串（去重、截断过长堆砌）。"""
+    parts = [p.strip() for p in re.split(r"[；;]", s or "") if p.strip()]
+    out, seen = [], set()
+    for p in parts:
+        m = _POS_HEAD.match(p)
+        if not m:
+            return None            # 每个分句都必须是「词性. 中文」
+        pos, body = m.group(1), m.group(2).strip()
+        if not re.search(r"[\u4e00-\u9fff]", body):
+            return None
+        if re.search(r"[A-Za-z]{2,}", body):     # 夹英文解释/回显 → 不可信（保留 FIX-R5-01 口径）
+            return None
+        # 去掉「动词/名词/…」这些词性名后必须还剩实义中文（say/wake 被拒的关键）
+        stripped = body
+        for n in _POS_NAMES:
+            stripped = stripped.replace(n, "")
+        stripped = re.sub(r"[\s、,，/／或和及与的]", "", stripped)
+        if not stripped:
+            return None
+        if len(body) > 24:
+            return None           # 单 sense 过长（try 的堆砌）
+        key = (pos, re.sub(r"\s+", "", body))
+        if key in seen:
+            continue             # 去重（drink 重复两遍）
+        seen.add(key)
+        out.append(f"{pos}. {body}")
+    if not out or len(out) > 3:
+        return None
+    if sum(len(x) for x in out) > 60:
+        return None
+    return "；".join(out)
+
+
 def _valid_meaning(s):
-    s = (s or "").strip()
-    # FIX-R5-01：长度 3–80（「v. 吃」4 字合法；多词性释义最长允许 80）；必须「词性. 中文」开头
-    if not (3 <= len(s) <= 80):
-        return False
-    if not _MEANING_POS.match(s):
-        return False
-    body = _strip_pos(s)
-    if not body:
-        return False
-    cjk = sum(1 for ch in s if "\u4e00" <= ch <= "\u9fff")
-    if cjk < 1:                                   # 旧 cjk<2 误杀「v. 吃 / pron. 你」这类单字释义
-        return False
-    if re.search(r"[A-Za-z]{2,}", body):          # 剥完词性后正文里还夹英文解释/回显 → 不可信
-        return False
-    return True
+    return _meaning_senses(s) is not None
+
+
+# FIX-R6-03（v0.7.13）：JSON 提取——逐 `{` 试 raw_decode，取第一个完整对象。
+# 旧版 re.search(r"\{.*\}") 贪婪匹配把两个对象拼一起 → json.loads 报 Extra data → 502 糊脸。
+def _extract_first_json_obj(reply):
+    dec = json.JSONDecoder()
+    s = reply or ""
+    for i, ch in enumerate(s):
+        if ch != "{":
+            continue
+        try:
+            obj, _ = dec.raw_decode(s[i:])
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            continue
+    return None
 
 
 def _fold_word(w):
@@ -1640,6 +1734,10 @@ def _post_llm_define(self, path, raw):
     _neg = _DEFINE_NEG.get(_nk)
     if _neg and _neg[0] > time.monotonic():
         return self.send_json({"found": False, "word": word, "reason": "unverified"})
+    # FEAT-R6-02（v0.7.13）：用户点过「👎 释义不对」的词（dict_feedback.json，按 uid 隔离）
+    # → 直接负命中，不再让 3B 重弹错义（reason 沿用 unverified，旧前端无需改）
+    if folded in _dict_feedback_folded():
+        return self.send_json({"found": False, "word": word, "reason": "unverified"})
     # 2) LLM：只回 JSON；先自查「这不是一个真实存在的英文词」→ {not_word:true}
     sentence = (payload.get("sentence") or "").strip()[:300]
     system = ("You are an English dictionary for language learners. Reply ONLY with a JSON "
@@ -1680,19 +1778,19 @@ def _post_llm_define(self, path, raw):
             got_bad_output = True
             last_err = None
             continue
-        try:
-            m = re.search(r"\{.*\}", reply or "", re.S)
-            if not m:
-                raise ValueError("LLM 未返回 JSON")
-            parsed = json.loads(m.group(0))
-        except Exception as e:
-            last_err = e
+        # FIX-R6-03（v0.7.13）：宽容 JSON 提取（逐 { raw_decode）；解析失败按坏输出处理，不再 502
+        parsed = _extract_first_json_obj(reply)
+        if parsed is None:
+            got_bad_output = True
+            last_err = None
             continue
         if parsed.get("not_word") is True:
             return self.send_json({"found": False, "word": word, "reason": "not_word"})
         meaning = str(parsed.get("meaning") or "").strip()[:200]
         example = str(parsed.get("example") or "").strip()[:300]
-        if not _valid_meaning(meaning):
+        # FIX-R6-03：校验器 v2——归一化后的释义才返回（去重/截 sense）；不合格 → 下一次尝试
+        clean_meaning = _meaning_senses(meaning)
+        if not clean_meaning:
             got_bad_output = True
             last_err = None
             continue
@@ -1700,7 +1798,7 @@ def _post_llm_define(self, path, raw):
             "found": True,
             "word": word,
             "phonetic": "",                   # FIX-R2-03：AI 音标不可验证 → 不回传（宁缺毋错）
-            "meaning": meaning,              # 已校验：词性 + 中文且长度合法
+            "meaning": clean_meaning,         # 已校验 + 归一化：词性 + 实义中文
             "example": example if _define_example_ok(folded, example) else "",
             "source": "llm",
         })
@@ -1709,7 +1807,9 @@ def _post_llm_define(self, path, raw):
         while len(_DEFINE_NEG) > _DEFINE_NEG_MAX:
             _DEFINE_NEG.popitem(last=False)
     if last_err is not None and not got_bad_output:
-        return self.send_json({"error": f"查词失败：{last_err}", "code": "UPSTREAM_ERROR"}, 502)
+        # FIX-R6-03（v0.7.13）：502 文案固定中文，不暴露上游异常原文；真实异常只进日志
+        print(f"[define] upstream error for {folded!r}: {last_err}")
+        return self.send_json({"error": "查词服务暂时不可用，请稍后再试", "code": "UPSTREAM_ERROR"}, 502)
     print(f"[define] bad output for {folded!r}: 两次尝试均未得到可靠释义 → found:false")
     return self.send_json({"found": False, "word": word, "reason": "unverified"})
 
@@ -1718,6 +1818,76 @@ def _post_llm_define(self, path, raw):
 _DEFINE_NEG = {}            # "uid|word" -> (expire_monotonic, reason)   （dict 保序，超限时丢最旧）
 _DEFINE_NEG_TTL = 600       # 10 分钟
 _DEFINE_NEG_MAX = 256
+# FEAT-R6-02（v0.7.13）：用户点「👎 释义不对」→ 该词进负缓存 7 天（重启后仍从
+# dict_feedback.json 读回，见 _dict_feedback_folded）
+_DEFINE_NEG_TTL_FEEDBACK = 7 * 24 * 3600
+_DICT_FEEDBACK_MAX = 512    # 每用户最多记 512 个词（超出丢最旧）
+
+
+def _dict_feedback_data():
+    """读 data/users/<uid>/dict_feedback.json（不存在 → 空骨架）。只读，不校验结构。"""
+    p = current_file("dict_feedback.json")
+    if not p.exists():
+        return {"entries": []}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(d, dict) or not isinstance(d.get("entries"), list):
+            return {"entries": []}
+        return d
+    except (OSError, ValueError):
+        return {"entries": []}
+
+
+def _dict_feedback_count():
+    """当前用户已标记「释义不对」的词数（FEAT-R6-02：/api/health.metrics 只读计数，不暴露内容）。"""
+    return len(_dict_feedback_data()["entries"])
+
+
+def _dict_feedback_folded():
+    """当前用户已标记「释义不对」的词（折叠小写集合），供 _post_llm_define 负命中。"""
+    return {_fold_word(e.get("word", "")) for e in _dict_feedback_data()["entries"]
+            if isinstance(e, dict) and e.get("word")}
+
+
+def _post_define_feedback(self, path, raw):
+    """FEAT-R6-02（v0.7.13）：查词卡片「👎 释义不对」本地反馈闭环。
+    body: {word, meaning?, verdict:"bad"}。写入 data/users/<uid>/dict_feedback.json
+    （write_json_atomic + user_lock，只存 {word, meaning, at}，不存句子上下文）；
+    同时把词加入进程内负缓存 7 天 → 后续查同词不再弹错义。"""
+    try:
+        payload = self._read_json_body(raw)
+    except ApiError as e:
+        return self.send_json(e.to_dict(), e.status)
+    word = str(payload.get("word") or "").strip()
+    if not word or len(word) > 40:
+        return self.send_json({"error": "word 缺失或过长", "code": "INVALID_FIELD", "field": "word"}, 400)
+    folded = _fold_word(word)
+    if not _DEFINE_WORD_RE.fullmatch(folded) or len(folded.split()) > 3:
+        return self.send_json({"error": "只能反馈英文单词或短语（≤3 个词）",
+                               "code": "INVALID_FIELD", "field": "word"}, 400)
+    verdict = str(payload.get("verdict") or "bad").strip()[:20]
+    if verdict != "bad":
+        return self.send_json({"error": "verdict 目前只支持 bad（释义不对）",
+                               "code": "INVALID_FIELD", "field": "verdict"}, 400)
+    meaning = str(payload.get("meaning") or "").strip()[:200]
+    rec = {"word": word[:40], "meaning": meaning,
+           "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+    with user_lock("dict_feedback.json"):
+        d = _dict_feedback_data()
+        entries = [e for e in d["entries"]
+                   if isinstance(e, dict) and _fold_word(e.get("word", "")) != folded]
+        entries.append(rec)
+        entries = entries[-_DICT_FEEDBACK_MAX:]
+        try:
+            write_json_atomic(current_file("dict_feedback.json"), {"entries": entries})
+        except Exception as e:
+            return self.send_json({"error": f"保存反馈失败：{e}", "code": "INTERNAL"}, 500)
+    # 进程内负缓存 7 天（重启后由 _dict_feedback_folded 兜底）
+    _nk = str(current_uid() or "") + "|" + folded
+    _DEFINE_NEG[_nk] = (time.monotonic() + _DEFINE_NEG_TTL_FEEDBACK, "feedback")
+    while len(_DEFINE_NEG) > _DEFINE_NEG_MAX:
+        _DEFINE_NEG.popitem(last=False)
+    return self.send_json({"ok": True, "recorded": rec["at"], "count": len(entries)})
 _DEFINE_RETRY_HINT = ("\n上一次输出不合格。只输出一个紧凑 JSON，不要重复任何词；"
                       "meaning 形如 \"n. 中文释义\"，多词性用「；」分隔（如 \"n. 灯；adj. 轻的\"），每个词性后只跟中文。")
 
@@ -2521,6 +2691,7 @@ POST_EXACT = {
     "/api/restore": _post_restore,
     "/api/data/reset": _post_data_reset,
     "/api/llm/define": _post_llm_define,
+    "/api/llm/define/feedback": _post_define_feedback,  # FEAT-R6-02（v0.7.13）：释义不对本地反馈
     "/api/stt/transcribe": _post_stt_transcribe,
     "/api/score": _post_score,
     "/api/mistakes": _post_mistakes,

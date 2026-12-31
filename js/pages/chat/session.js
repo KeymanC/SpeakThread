@@ -15,6 +15,7 @@ import { SESSION_STOPWORDS, archiveCurrentSession, chatKey, clearDraft, lastArch
 // 注：history 数组就在本模块第 47 行定义并导出，不能再 import 同名绑定（ESM 会报
 // Identifier 'history' has already been declared，整个模块解析失败）。
 import { markVisited } from '../home.js';
+import { guessCatFromFix, recordAcceptedFix, summarizeSession } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）
 import { vocabIdx } from '../vocab.js';
 import { checkGrammar, demoReply, grammarFeedback, isLocalLlamaEndpoint, llmConfig, llmReply, resetReplyIdx, runtimeState } from '../../services/llm.js';
 import { backendOnline } from '../../services/models.js';
@@ -70,11 +71,13 @@ function collectDraftMessages() {
     .map(div => ({
       role: div.classList.contains('ai') ? 'assistant' : 'user',
       text: (div.querySelector('p') || {}).textContent || '',
+      // FIX-R6-05（草稿 v2）：extra 只存翻译文本——过去优先取 .correction，徽章文字被当正文重放
       extra: (() => {
-        const el = div.querySelector('.correction') || div.querySelector('.trans');
+        const el = div.querySelector('.trans');
         const t = el ? el.textContent : null;
         return (!t || t === '翻译中…') ? null : t;
       })(),
+      sug: div._sug ? JSON.parse(JSON.stringify(div._sug)) : undefined, // 建议完整载荷（v2：恢复时重建面板）
       time: (div.querySelector('.msg-time') || {}).textContent || nowTime(),
       ts: Number((div.querySelector('.msg-time') || {}).dataset?.ts) || undefined,
       voice: div.dataset.voice === '1' || undefined,
@@ -91,7 +94,8 @@ export function flushDraft() {
     // 只有 1 条 AI 问候 = 还没开始聊 → 不留草稿（与 archiveCurrentSession 的「单问候不归档」同口径）
     if (!msgs.length || (msgs.length === 1 && msgs[0].role === 'assistant')) { clearDraft(); return; }
     saveDraft({
-      scene: activeScene(), startedAt: sessionStartedAt || Date.now(),
+      v: 2, scene: activeScene(), startedAt: sessionStartedAt || Date.now(), // FIX-R6-05：草稿 v2
+      realRounds: sessionRealRounds, // 轮数入草稿（恢复后「结束会话」二次确认口径正确）
       messages: msgs, fixes: sessionFixes.slice(0, 20), newWords: sessionNewWords.slice(0, 50),
     });
   } catch (_) { /* 草稿失败静默 */ }
@@ -105,6 +109,14 @@ try {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDraft(); });
   // render.js 在「消息上屏 / 翻译填好 / 消息被移除」后派发事件 → 这里统一做 400ms 防抖落盘
   document.addEventListener('speakthread:chat-changed', scheduleDraftSave);
+  // FIX-R6-05（草稿 v2 恢复）：history.js restoreChat 重放消息后派发本事件——
+  // 对 pending 建议重建可交互面板（attachCorrectionPanel 与实时对话共用同一函数）
+  document.addEventListener('speakthread:draft-restored', e => {
+    const pending = (e && e.detail && e.detail.pending) || [];
+    for (const p of pending) {
+      if (p && p.node && p.node.isConnected && p.sug && p.sug.f) attachCorrectionPanel(p.node, p.sug.f);
+    }
+  });
 } catch (_) { /* 非浏览器环境忽略 */ }
 
 // AI 回复：走后端 /api/llm/chat（带对话历史）；后端不可用时退回演示回复
@@ -201,177 +213,16 @@ export async function send(text, source) {
   if (grammarOn) {
     // FIX-R4-14：回调体抽成 applyGrammar，正常路径（/api/llm/grammar）与 fastDemo 路径（前端规则兜底）共用
     const applyGrammar = f => {
-      if (f && rid === requestId && key === chatKey() && myDiv.isConnected) {
-        // FIX-R4-01（v0.7.12）：LLM 没把握的「疑似问题」（verdict=unverified）→ 只挂一枚灰色提示标签：
-        //   · 不是纠错、不可点击展开、不写 sessionFixes、不进错题本、不参与「修正句」复制；
-        //   · 只告诉用户「这句可能有小毛病」，不伪造一个确定的改法。
+      if (!f || rid !== requestId || key !== chatKey() || !myDiv.isConnected) return;
+        // FIX-R6-02 改动 5（v0.7.13，评审 R6-13 灰徽章降噪）：verdict=unverified 不再画任何可见徽章
+        //   ——没把握就不打扰正确句（宁缺毋错）；只在气泡留不可见的 data 痕迹供调试，
+        //   不进纠错统计、不进错题本、不参与「修正句」复制。
         if (f.unverified) {
           const ub = myDiv.querySelector('.bubble');
-          if (ub) ub.insertAdjacentHTML('beforeend',
-            `<span class="correction unverified" data-corr-unverified="1" title="AI 怀疑这句可能不够地道，但没通过校验、没有把握给出修改；不计入纠错统计与错题本。">🤔 ${esc(f.summary || '可能有小问题，但没把握改——仅供参考')}</span>`);
+          if (ub) ub.dataset.corrUnverified = '1'; // 留痕（不可见）；后端 verdict 字段仍在响应里
           return;
         }
-        const bubble = myDiv.querySelector('.bubble');
-        // 徽章文案保持一行（归档 .correction 字段读它），对照面板单独挂在气泡里
-        // FIX-02：tooltip 标「仅供参考」——3B 模型纠错可能误报，不作为权威判定
-        // FIX-R3-03：engine 展示映射为中文可读名
-        const isLlm = f.source === 'llm';
-        const ENGINE_NAMES = { 'qwen2.5-3b': '本地模型 Qwen2.5-3B', 'qwen2.5-7b': '本地模型 Qwen2.5-7B' };
-        const engineLabel = ENGINE_NAMES[f.engine] || f.engine || '';
-        const nRows = (f.rows && f.rows.length) || 0;
-        const nSuggest = nRows || (f.wholeSentence ? 1 : 0);
-        // FEAT-R5-02（v0.7.12，评审 P0-2）：纠错确认制——AI 建议默认只是「建议」，
-        // 不进复盘素材（sessionFixes）、不进错题本、不计入「语法纠错 N 处」；只有用户点「👍 采纳」才入账。
-        // 规则来源（source 不是 llm：后端规则 / 前端演示规则）仍自动入账，不增加点击负担。
-        let confirmed = !isLlm;
-        const fixItems = () => {
-          if (f.wholeSentence && f.corrected) return [{ before: f.original || '', after: f.corrected || '', why: '整句更自然' }];
-          return (f.rows || []).map(r => ({ before: r.fragment || '', after: r.fix || '', why: r.why || '' }));
-        };
-        const pushSessionFixes = () => {
-          const pushed = [];
-          for (const it of fixItems()) {
-            if (sessionFixes.length >= 20) break;
-            sessionFixes.push(it); pushed.push(it);
-          }
-          return pushed;
-        };
-        const unpushSessionFixes = (pushed) => {
-          for (const it of pushed) { const i = sessionFixes.indexOf(it); if (i >= 0) sessionFixes.splice(i, 1); }
-        };
-        let pushedFixes = isLlm ? [] : pushSessionFixes();
-        const badgeCls = isLlm ? 'correction llm' : 'correction';
-        // FIX-R5-11（v0.7.12，评审 P1-6）：重写「重写/倒装式肯定句」类病句时，规则层给 fixed 仍是乱句 →
-        // 有 rows 修正且 corrected 明显不合理（含连续两个句号/问号、或修正后与原句相同）时不展示「采纳整句」。
-        // 说明：规则层已扩了 4 条覆盖 there is many / do+情态 / it's rain / said me that；这里只做前端兜底。
-        const badgeText = isLlm
-          ? (nRows ? `🤔 AI 建议 ${nSuggest} 处 · 点开确认`
-                  : (f.wholeSentence ? '🤔 AI 建议：换个更自然的说法 · 点开确认' : (f.summary || '🤔 AI 建议 · 点开确认')))
-          : f.summary;
-        bubble.insertAdjacentHTML('beforeend',
-          `<span class="${badgeCls}" data-corr="1" title="AI 纠错仅供参考（${esc(f.source || '本地规则')} · ${esc(engineLabel)}）">${esc(badgeText)}${isLlm ? '<span class="corr-tag">AI 建议</span>' : ''}</span>`);
-        const panel = document.createElement('div');
-        panel.className = 'corr-panel';
-        panel.hidden = true;
-        panel.innerHTML =
-          `<div class="corr-row"><span class="corr-label orig">原文</span><span>${esc(f.original)}</span></div>` +
-          (f.corrected ? `<div class="corr-row"><span class="corr-label fixed">${isLlm ? 'AI 建议' : '修正'}</span><span>${esc(f.corrected)}</span></div>` : '') +
-          ((f.rows.length || f.legacy.length)
-            ? `<ul class="corr-issues">${f.rows.map(r =>
-                `<li>${r.fragment ? `「${esc(r.fragment)}」` : ''}${r.fix ? ` → 「${esc(r.fix)}」` : ''}${r.why ? ` · ${esc(r.why)}` : ''}</li>`
-              ).join('') + (f.legacy.length ? `<li>${f.legacy.map(esc).join('；')}</li>` : '')}</ul>`
-            : '') +
-          (isLlm
-            ? `<div class="corr-unverified-note">AI 建议改法（未经核验，请自行判断）——采纳后才会记入本次复盘与错题本。</div>` +
-              '<button class="corr-accept" type="button">👍 采纳</button>' +
-              '<button class="corr-edit" type="button">✍️ 改一下再记</button>' +
-              '<button class="corr-ignore" type="button">忽略此建议</button>'
-            : '') +
-          '<button class="corr-bad" type="button">👎 这条纠错不对</button>';
-        bubble.appendChild(panel);
-        const badge = bubble.querySelector('.correction[data-corr="1"]');
-        badge.addEventListener('click', () => { panel.hidden = !panel.hidden; });
-        // FIX-R3-03 + FIX-R5-02：错题本归档——规则命中自动入；LLM 建议只有「采纳 / 改一下再记」才入。
-        const ruleHit = String(f.source || '').includes('rule');
-        const archiveEligible = ruleHit || f.confidence === 'high';
-        const whyText = ((f.rows && f.rows[0] && f.rows[0].why) || (f.legacy && f.legacy[0]) || '');
-        const errCat = String(((f.rows || [])[0] || {}).cat || f.cat || '').slice(0, 32); // FIX-R5-04：错误类目随错题上报
-        let archivedId = '', ignored = false, accepted = false;
-        const deleteArchived = () => {
-          if (!archivedId) return;
-          fetch('/api/mistakes/delete', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: archivedId }), signal: AbortSignal.timeout(TIMEOUT.report),
-          }).catch(() => {});
-          archivedId = '';
-        };
-        const postMistake = (fixedText) => fetch('/api/mistakes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orig: f.original, fixed: fixedText || f.corrected, kind: "sentence", // NEW-R2-03：聊天整句纠错标类型
-            why: String(whyText).slice(0, 200), scene: activeScene(), cat: errCat }),
-          signal: AbortSignal.timeout(TIMEOUT.report),
-        });
-        const sendFeedback = (verdict, correctedText) => fetch('/api/grammar/feedback', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: f.original, corrected: correctedText != null ? correctedText : (f.corrected || ''),
-            detail: (f.rows || []).slice(0, 8), source: f.source || '', engine: f.engine || '',
-            verdict }),
-          signal: AbortSignal.timeout(TIMEOUT.report),
-        }).catch(() => null);
-        if (!isLlm && backendOnline && archiveEligible && f.corrected && f.corrected.trim() !== f.original.trim()) {
-          postMistake().then(r => (r && r.ok ? r.json() : null)).then(d => {
-            if (d && d.id) { archivedId = d.id; if (ignored) deleteArchived(); }
-          }).catch(() => {});
-        }
-        const acceptBtn = panel.querySelector('.corr-accept');
-        const editBtn = panel.querySelector('.corr-edit');
-        const igBtn = panel.querySelector('.corr-ignore');
-        const badBtn = panel.querySelector('.corr-bad');
-        // 采纳（含「改一下再记」）：入复盘素材 + 进错题本 + 反馈 accept
-        const acceptWith = (fixedText, edited) => {
-          if (accepted) return;
-          accepted = true; confirmed = true; ignored = false;
-          if (edited) {
-            // 用户改过的版本：以用户文本为准入账（替换掉此前的 AI 建议条目）
-            unpushSessionFixes(pushedFixes);
-            pushedFixes = [];
-            if (sessionFixes.length < 20) { const it = { before: f.original || '', after: fixedText, why: '采纳 AI 建议（用户修改）' }; sessionFixes.push(it); pushedFixes.push(it); }
-          }
-          if (backendOnline && fixedText && fixedText.trim() !== String(f.original || '').trim()) {
-            postMistake(fixedText).then(r => (r && r.ok ? r.json() : null)).then(d => {
-              if (d && d.id) { archivedId = d.id; if (ignored) deleteArchived(); }
-            }).catch(() => {});
-          }
-          sendFeedback('accept', fixedText);
-          if (acceptBtn) { acceptBtn.textContent = edited ? '✓ 已修改并记入' : '✓ 已采纳'; acceptBtn.disabled = true; }
-          if (editBtn) editBtn.disabled = true;
-          if (igBtn) igBtn.textContent = '撤销采纳';
-          if (badge) badge.classList.remove('llm');
-        };
-        if (acceptBtn) acceptBtn.addEventListener('click', () => acceptWith(f.corrected, false));
-        if (editBtn) editBtn.addEventListener('click', () => {
-          if (editBtn.disabled) return;
-          openModal({
-            title: '✍️ 改一下再记',
-            bodyHtml: `<p class="report-sub">把 AI 的建议改成你认为正确的说法，确认后记入本次复盘与错题本。</p>
-              <textarea id="corr-edit-input" rows="3" style="width:100%;font-size:var(--fs-base)">${esc(f.corrected || '')}</textarea>`,
-            okText: '保存并记入',
-            onConfirm: () => {
-              const el = document.getElementById('corr-edit-input');
-              const v = (el && el.value || '').trim();
-              if (!v) { toast('请输入修改后的句子', 'info'); return false; }
-              acceptWith(v, true);
-              return true;
-            },
-          });
-        });
-        if (igBtn) igBtn.addEventListener('click', () => {
-          if (!isLlm) { ignored = true; badge.remove(); panel.remove(); deleteArchived(); return; }
-          if (accepted) {
-            // 撤销采纳：撤回复盘素材与错题本（反馈保留 accept，不重复记 reject）
-            accepted = false; confirmed = false; ignored = true;
-            unpushSessionFixes(pushedFixes); pushedFixes = [];
-            deleteArchived();
-            if (acceptBtn) { acceptBtn.textContent = '👍 采纳'; acceptBtn.disabled = false; }
-            if (editBtn) editBtn.disabled = false;
-            igBtn.textContent = '忽略此建议';
-            if (badge) badge.classList.add('llm');
-            return;
-          }
-          ignored = true; confirmed = false;
-          unpushSessionFixes(pushedFixes); pushedFixes = [];
-          badge.remove(); panel.remove(); deleteArchived();
-        });
-        if (badBtn) badBtn.addEventListener('click', () => {
-          if (badBtn.disabled) return;
-          badBtn.disabled = true;
-          sendFeedback('reject').then(d => {
-            badBtn.textContent = d && d.ok ? '✓ 已记录反馈' : '反馈失败';
-            if (!(d && d.ok)) badBtn.disabled = false;
-          });
-        });
-      }
+        attachCorrectionPanel(myDiv, f);
     };
     if (fastDemo) {
       // 演示模式：本地没有可用的对话模型 → 直接走前端内置规则（与后端 grammar_rules 同口径），不白打请求
@@ -511,6 +362,178 @@ export async function send(text, source) {
       else reportProgress('chat', { mins: roundMins, rounds: realReply ? 1 : 0, real_reply: realReply });
     }
   }
+}
+
+// FIX-R6-04（v0.7.13）：面板构建抽成导出的视图函数——发送流程与「重放 / 历史恢复」（history.js）共用；
+// 建议徽章文案统一写入 div._sug（归档存 _sug、恢复读 _sug，不再解析徽章文本）。
+// 以下主体为原 applyGrammar 内联逻辑原样搬移（缩进未改），仅 myDiv→div、记账走 fixbook 纯函数。
+export function attachCorrectionPanel(div, f) {
+  const bubble = div.querySelector('.bubble');
+  if (!bubble) return;
+    // 徽章文案保持一行（归档 .correction 字段读它），对照面板单独挂在气泡里
+    // FIX-02：tooltip 标「仅供参考」——3B 模型纠错可能误报，不作为权威判定
+    // FIX-R3-03：engine 展示映射为中文可读名
+    const isLlm = f.source === 'llm';
+    const ENGINE_NAMES = { 'qwen2.5-3b': '本地模型 Qwen2.5-3B', 'qwen2.5-7b': '本地模型 Qwen2.5-7B' };
+    const engineLabel = ENGINE_NAMES[f.engine] || f.engine || '';
+    const nRows = (f.rows && f.rows.length) || 0;
+    const nSuggest = nRows || (f.wholeSentence ? 1 : 0);
+    // FEAT-R5-02（v0.7.12，评审 P0-2）：纠错确认制——AI 建议默认只是「建议」，
+    // 不进复盘素材（sessionFixes）、不进错题本、不计入「语法纠错 N 处」；只有用户点「👍 采纳」才入账。
+    // 规则来源（source 不是 llm：后端规则 / 前端演示规则）仍自动入账，不增加点击负担。
+    let confirmed = !isLlm;
+    const fixItems = () => {
+      if (f.wholeSentence && f.corrected) return [{ before: f.original || '', after: f.corrected || '', why: '整句更自然' }];
+      return (f.rows || []).map(r => ({ before: r.fragment || '', after: r.fix || '', why: r.why || '' }));
+    };
+    const pushSessionFixes = () => {
+      const pushed = [];
+      for (const it of fixItems()) {
+        if (sessionFixes.length >= 20) break;
+        sessionFixes.push(it); pushed.push(it);
+      }
+      return pushed;
+    };
+    const unpushSessionFixes = (pushed) => {
+      for (const it of pushed) { const i = sessionFixes.indexOf(it); if (i >= 0) sessionFixes.splice(i, 1); }
+    };
+    let pushedFixes = isLlm ? [] : pushSessionFixes();
+    const badgeCls = isLlm ? 'correction llm' : 'correction';
+    // FIX-R5-11（v0.7.12，评审 P1-6）：重写「重写/倒装式肯定句」类病句时，规则层给 fixed 仍是乱句 →
+    // 有 rows 修正且 corrected 明显不合理（含连续两个句号/问号、或修正后与原句相同）时不展示「采纳整句」。
+    // 说明：规则层已扩了 4 条覆盖 there is many / do+情态 / it's rain / said me that；这里只做前端兜底。
+    const badgeText = isLlm
+      ? (nRows ? `🤔 AI 建议 ${nSuggest} 处 · 点开确认`
+              : (f.wholeSentence ? '🤔 AI 整句建议 · 点开确认' : (f.summary || '🤔 AI 建议 · 点开确认'))) // FIX-R6-02 改动 4：整句建议徽章统一口径
+      : f.summary;
+    // FIX-R6-04：建议徽章打 data-sug 标记，文案写入 div._sug——归档存 _sug、恢复读 _sug，不再解析徽章文本
+    bubble.insertAdjacentHTML('beforeend',
+      `<span class="${badgeCls}" data-corr="1" data-sug="${isLlm ? '1' : '0'}" title="AI 纠错仅供参考（${esc(f.source || '本地规则')} · ${esc(engineLabel)}）">${esc(badgeText)}${isLlm ? '<span class="corr-tag">AI 建议</span>' : ''}</span>`);
+    // FIX-R6-05：_sug 存完整载荷 { f, resolved }——草稿 v2 归档存它、恢复时 attachCorrectionPanel 重建面板
+    div._sug = { f: f, resolved: 'pending' };
+    const panel = document.createElement('div');
+    panel.className = 'corr-panel';
+    panel.hidden = true;
+    panel.innerHTML =
+      `<div class="corr-row"><span class="corr-label orig">原文</span><span>${esc(f.original)}</span></div>` +
+      (f.corrected ? `<div class="corr-row"><span class="corr-label fixed">${isLlm ? 'AI 建议' : '修正'}</span><span>${esc(f.corrected)}</span></div>` : '') +
+      ((f.rows.length || f.legacy.length)
+        ? `<ul class="corr-issues">${f.rows.map(r =>
+            `<li>${r.fragment ? `「${esc(r.fragment)}」` : ''}${r.fix ? ` → 「${esc(r.fix)}」` : ''}${r.why ? ` · ${esc(r.why)}` : ''}</li>`
+          ).join('') + (f.legacy.length ? `<li>${f.legacy.map(esc).join('；')}</li>` : '')}</ul>`
+        : '') +
+      (isLlm
+        ? `<div class="corr-unverified-note">${f.verified === true ? 'AI 建议（已通过本地复核）' : 'AI 建议（未经复核，请自行判断）'}——采纳后才会记入本次复盘与错题本。</div>` + // FIX-R6-02 改动 4：面板文案跟着 verified 字段走
+          '<button class="corr-accept" type="button">👍 采纳</button>' +
+          '<button class="corr-edit" type="button">✍️ 改一下再记</button>' +
+          '<button class="corr-ignore" type="button">忽略此建议</button>'
+        : '') +
+      '<button class="corr-bad" type="button">👎 这条纠错不对</button>';
+    bubble.appendChild(panel);
+    const badge = bubble.querySelector('.correction[data-corr="1"]');
+    badge.addEventListener('click', () => { panel.hidden = !panel.hidden; });
+    // FIX-R3-03 + FIX-R5-02：错题本归档——规则命中自动入；LLM 建议只有「采纳 / 改一下再记」才入。
+    const ruleHit = String(f.source || '').includes('rule');
+    const archiveEligible = ruleHit || f.confidence === 'high';
+    const whyText = ((f.rows && f.rows[0] && f.rows[0].why) || (f.legacy && f.legacy[0]) || '');
+    const errCat = String((f.rows || []).map(r => r && r.cat).find(Boolean) || guessCatFromFix(f.original, f.corrected || '') || '').slice(0, 32); // FIX-R5-04 + FIX-R6-04：错误类目随错题上报；拿不准走保守映射，仍拿不准不归类
+    let archivedId = '', ignored = false, accepted = false;
+    const deleteArchived = () => {
+      if (!archivedId) return;
+      fetch('/api/mistakes/delete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: archivedId }), signal: AbortSignal.timeout(TIMEOUT.report),
+      }).catch(() => {});
+      archivedId = '';
+    };
+    const postMistake = (fixedText) => fetch('/api/mistakes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orig: f.original, fixed: fixedText || f.corrected, kind: "sentence", // NEW-R2-03：聊天整句纠错标类型
+        why: String(whyText).slice(0, 200), scene: activeScene(), cat: errCat }),
+      signal: AbortSignal.timeout(TIMEOUT.report),
+    });
+    const sendFeedback = (verdict, correctedText) => fetch('/api/grammar/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: f.original, corrected: correctedText != null ? correctedText : (f.corrected || ''),
+        detail: (f.rows || []).slice(0, 8), source: f.source || '', engine: f.engine || '',
+        verdict }),
+      signal: AbortSignal.timeout(TIMEOUT.report),
+    }).catch(() => null);
+    if (!isLlm && backendOnline && archiveEligible && f.corrected && f.corrected.trim() !== f.original.trim()) {
+      postMistake().then(r => (r && r.ok ? r.json() : null)).then(d => {
+        if (d && d.id) { archivedId = d.id; if (ignored) deleteArchived(); }
+      }).catch(() => {});
+    }
+    const acceptBtn = panel.querySelector('.corr-accept');
+    const editBtn = panel.querySelector('.corr-edit');
+    const igBtn = panel.querySelector('.corr-ignore');
+    const badBtn = panel.querySelector('.corr-bad');
+    // 采纳（含「改一下再记」）：入复盘素材 + 进错题本 + 反馈 accept
+    const acceptWith = (fixedText, edited) => {
+      if (accepted) return;
+      accepted = true; confirmed = true; ignored = false;
+      // FIX-R6-04：统一——先撤掉本面板上一次的入账（重试/改一下再记），再入账一次
+      // （recordAcceptedFix 纯函数：fixedText 与原文相同 → 不计）
+      const entry = recordAcceptedFix(f, fixedText, edited);
+      if (pushedFixes.length) { unpushSessionFixes(pushedFixes); pushedFixes = []; }
+      if (entry && sessionFixes.length < 20) { sessionFixes.push(entry); pushedFixes.push(entry); }
+      if (div._sug) div._sug.resolved = 'accepted'; // FIX-R6-05：草稿 v2 状态同步
+      if (backendOnline && fixedText && fixedText.trim() !== String(f.original || '').trim()) {
+        postMistake(fixedText).then(r => (r && r.ok ? r.json() : null)).then(d => {
+          if (d && d.id) { archivedId = d.id; if (ignored) deleteArchived(); }
+        }).catch(() => {});
+      }
+      sendFeedback('accept', fixedText);
+      if (acceptBtn) { acceptBtn.textContent = edited ? '✓ 已修改并记入' : '✓ 已采纳'; acceptBtn.disabled = true; }
+      if (editBtn) editBtn.disabled = true;
+      if (igBtn) igBtn.textContent = '撤销采纳';
+      if (badge) badge.classList.remove('llm');
+    };
+    if (acceptBtn) acceptBtn.addEventListener('click', () => acceptWith(f.corrected, false));
+    if (editBtn) editBtn.addEventListener('click', () => {
+      if (editBtn.disabled) return;
+      openModal({
+        title: '✍️ 改一下再记',
+        bodyHtml: `<p class="report-sub">把 AI 的建议改成你认为正确的说法，确认后记入本次复盘与错题本。</p>
+          <textarea id="corr-edit-input" rows="3" style="width:100%;font-size:var(--fs-base)">${esc(f.corrected || '')}</textarea>`,
+        okText: '保存并记入',
+        onConfirm: () => {
+          const el = document.getElementById('corr-edit-input');
+          const v = (el && el.value || '').trim();
+          if (!v) { toast('请输入修改后的句子', 'info'); return false; }
+          acceptWith(v, true);
+          return true;
+        },
+      });
+    });
+    if (igBtn) igBtn.addEventListener('click', () => {
+      if (!isLlm) { ignored = true; badge.remove(); panel.remove(); deleteArchived(); return; }
+      if (accepted) {
+        // 撤销采纳：撤回复盘素材与错题本（反馈保留 accept，不重复记 reject）
+        accepted = false; confirmed = false; ignored = true;
+        unpushSessionFixes(pushedFixes); pushedFixes = [];
+        deleteArchived();
+        if (div._sug) div._sug.resolved = 'pending'; // FIX-R6-05：回到可再采纳状态
+        if (acceptBtn) { acceptBtn.textContent = '👍 采纳'; acceptBtn.disabled = false; }
+        if (editBtn) editBtn.disabled = false;
+        igBtn.textContent = '忽略此建议';
+        if (badge) badge.classList.add('llm');
+        return;
+      }
+      ignored = true; confirmed = false;
+      unpushSessionFixes(pushedFixes); pushedFixes = [];
+      if (div._sug) div._sug.resolved = 'ignored'; // FIX-R6-05：草稿 v2 状态同步
+      badge.remove(); panel.remove(); deleteArchived();
+    });
+    if (badBtn) badBtn.addEventListener('click', () => {
+      if (badBtn.disabled) return;
+      badBtn.disabled = true;
+      sendFeedback('reject').then(d => {
+        badBtn.textContent = d && d.ok ? '✓ 已记录反馈' : '反馈失败';
+        if (!(d && d.ok)) badBtn.disabled = false;
+      });
+    });
 }
 document.getElementById('btn-send').addEventListener('click', () => send());
 input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
@@ -676,13 +699,14 @@ export async function lessonRoundDone(roundMins) {
 // AI 复盘（summary + 改进建议）填充到弹窗里；LLM 失败不阻塞（显示「暂无复盘」）
 export async function showSessionSummary() {
   const userMsgs = chatScroll.querySelectorAll('.msg.me').length;
-  const fixes = chatScroll.querySelectorAll('.msg.me .correction').length;
+  // FIX-R6-06（口径统一）：「语法纠错 N 处」= sessionFixes.length（已确认：规则收敛 / 用户采纳），
+  // 不再扫 DOM .correction 徽章——与后端 build_fact_summary 的 len(chat["fixes"]) 同源，永远一致
+  const { fixesCount: fixes, newWords: nw } = summarizeSession({ sessionFixes, newWords: sessionNewWords });
   const voiceMsgs = chatScroll.querySelectorAll('.msg.me[data-voice="1"]').length;
   if (!userMsgs) return; // 只问候没聊过：不打扰
-  // FIX-R2-11：措辞改为「接触生词」+ 样例词直接可见（≤3 个），不再只给一个总数
-  // FIX-R5-06（v0.7.12）：没有主动查过/收藏的词时不再显示「接触生词：0 个」（口径已改为用户主动查过的词）
-  const nwSample = sessionNewWords.length ? `（如 ${sessionNewWords.slice(0, 3).map(esc).join('、')}）` : '';
-  const nwHtml = sessionNewWords.length ? ` · 查过的生词：<b>${sessionNewWords.length}</b> 个${nwSample}` : '';
+  // FIX-R6-06：newWords 去重 + 长度≥2 兜底（caf 根因在 FIX-R6-03 的 clean 保留重音）
+  const nwSample = nw.length ? `（如 ${nw.slice(0, 3).map(esc).join('、')}）` : '';
+  const nwHtml = nw.length ? ` · 查过的生词：<b>${nw.length}</b> 个${nwSample}` : '';
   openModal({
     title: '📋 本次会话小结',
     bodyHtml: `<div style="font-size:var(--fs-base);line-height:1.8">

@@ -1878,8 +1878,8 @@
     {
       "w": "order",
       "p": "/ˈɔːrdər/",
-      "m": "n. 订单",
-      "e": "My order shows delayed.",
+      "m": "n. 订单；v. 点餐；下单",
+      "e": "I'd like to order a flat white.",
       "cat": "daily",
       "src": "dailytalk",
       "cefr": "A2",
@@ -2188,8 +2188,8 @@
     {
       "w": "owner",
       "p": "/ˈoʊnər/",
-      "m": "n. 负责人",
-      "e": "Who is the owner of this report?",
+      "m": "n. 所有者；物主",
+      "e": "Who is the owner of this car?",
       "cat": "work",
       "src": "dailytalk",
       "cefr": "A2",
@@ -3877,7 +3877,7 @@
     {
       "w": "fit",
       "p": "/fɪt/",
-      "m": "v. 适合；合身 adj. 健康的；合适的",
+      "m": "v. 适合；合身；adj. 健康的；合适的",
       "e": "This jacket fits you perfectly.",
       "cat": "daily",
       "cefr": "A2",
@@ -4111,7 +4111,7 @@
     {
       "w": "host",
       "p": "/hoʊst/",
-      "m": "n. 主人；主持人 v. 主办；招待",
+      "m": "n. 主人；主持人；v. 主办；招待",
       "e": "Our host made everyone feel welcome.",
       "cat": "daily",
       "cefr": "B1",
@@ -4471,7 +4471,7 @@
     {
       "w": "monitor",
       "p": "/ˈmɑːnɪtər/",
-      "m": "v. 监控；监测 n. 显示器",
+      "m": "v. 监控；监测；n. 显示器",
       "e": "Please monitor the screen during testing.",
       "cat": "work",
       "cefr": "A2",
@@ -4561,7 +4561,7 @@
     {
       "w": "note",
       "p": "/noʊt/",
-      "m": "n. 笔记；便条 v. 注意到；记录",
+      "m": "n. 笔记；便条；v. 注意到；记录",
       "e": "Please leave a note if you go out.",
       "cat": "daily",
       "cefr": "A2",
@@ -4678,7 +4678,7 @@
     {
       "w": "pace",
       "p": "/peɪs/",
-      "m": "n. 速度；节奏 v. 踱步",
+      "m": "n. 速度；节奏；v. 踱步",
       "e": "Let's slow down our pace a bit.",
       "cat": "daily",
       "cefr": "B1",
@@ -4966,7 +4966,7 @@
     {
       "w": "reach",
       "p": "/riːtʃ/",
-      "m": "v. 到达；联系上 n. 范围",
+      "m": "v. 到达；联系上；n. 范围",
       "e": "Can you reach me after six o'clock?",
       "cat": "daily",
       "cefr": "A2",
@@ -5191,7 +5191,7 @@
     {
       "w": "safe",
       "p": "/seɪf/",
-      "m": "adj. 安全的 n. 保险箱",
+      "m": "adj. 安全的；n. 保险箱",
       "e": "Keep your passport in a safe place.",
       "cat": "daily",
       "cefr": "A2",
@@ -5732,7 +5732,7 @@
       "w": "tracking number",
       "p": "/ˈtrækɪŋ ˈnʌmbər/",
       "m": "n. （快递）运单号；追踪号码",
-      "e": "The tracking number shows the parcel shipped.",
+      "e": "The tracking number shows the parcel has shipped.",
       "cat": "daily",
       "cefr": "B1",
       "freq": 3
@@ -7510,6 +7510,66 @@
       "cat": "daily",
       "cefr": "A2",
       "freq": 2
+    },
+    {
+      "w": "say",
+      "p": "/seɪ/",
+      "m": "v. 说；讲；n. 发言权",
+      "e": "What did you say?",
+      "cat": "daily",
+      "src": "r6",
+      "cefr": "A1",
+      "freq": 5
+    },
+    {
+      "w": "wake",
+      "p": "/weɪk/",
+      "m": "v. 醒来；唤醒；n. 醒着",
+      "e": "I wake up at seven.",
+      "cat": "daily",
+      "src": "r6",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "nuance",
+      "p": "/nuːɑːns/",
+      "m": "n. 细微差别；微妙之处",
+      "e": "The nuance is easy to miss.",
+      "cat": "daily",
+      "src": "r6",
+      "cefr": "B2",
+      "freq": 1
+    },
+    {
+      "w": "try",
+      "p": "/traɪ/",
+      "m": "v. 尝试；努力",
+      "e": "Let me try again.",
+      "cat": "daily",
+      "src": "r6",
+      "cefr": "A1",
+      "freq": 5
+    },
+    {
+      "w": "drink",
+      "p": "/drɪŋk/",
+      "m": "v. 喝（茶水、酒等）；n. 饮料；一杯的量",
+      "e": "Would you like a drink?",
+      "cat": "daily",
+      "src": "r6",
+      "cefr": "A1",
+      "freq": 4
+    },
+    {
+      "w": "write",
+      "p": "/raɪt/",
+      "m": "v. 写；书写；写作；填写",
+      "e": "Can you write your name here?",
+      "cat": "daily",
+      "src": "r6",
+      "cefr": "A1",
+      "freq": 4
     }
   ]
 }

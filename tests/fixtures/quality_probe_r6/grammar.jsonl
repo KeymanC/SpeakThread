@@ -1,0 +1,56 @@
+{"id": 0, "input": "I want order a flat white.", "expect": {"kind": "issue", "must_include": ["to"]}}
+{"id": 1, "input": "He go to school every day.", "expect": {"kind": "issue", "must_include": ["es"]}}
+{"id": 2, "input": "I am agree with you.", "expect": {"kind": "issue"}}
+{"id": 3, "input": "She don't like coffee.", "expect": {"kind": "issue", "must_include": ["es"]}}
+{"id": 4, "input": "Yesterday I go to the park with my friends.", "expect": {"kind": "issue", "must_include": ["went"]}}
+{"id": 5, "input": "My mother cook dinner every night.", "expect": {"kind": "issue", "must_include": ["s"]}}
+{"id": 6, "input": "Everyone are here.", "expect": {"kind": "issue"}}
+{"id": 7, "input": "She is interesting in music.", "expect": {"kind": "issue", "must_include": ["ed"]}}
+{"id": 8, "input": "I look forward to see you.", "expect": {"kind": "issue", "must_include": ["ing"]}}
+{"id": 9, "input": "He suggested me to take a rest.", "expect": {"kind": "issue", "allow_reject": true, "must_not_include": ["that he"]}}
+{"id": 10, "input": "She said me that she was busy.", "expect": {"kind": "issue", "must_include": ["told me"], "must_not_include": ["said her"]}}
+{"id": 11, "input": "There is many books on the desk.", "expect": {"kind": "issue", "must_include": ["are many"], "must_not_include": ["is many", "much books"]}}
+{"id": 12, "input": "It's rain now, so take an umbrella.", "expect": {"kind": "issue", "must_include": ["ing"]}}
+{"id": 13, "input": "I have bought a new phone last week.", "expect": {"kind": "issue", "allow_reject": true, "must_not_include": ["a week ago", "have bought"]}}
+{"id": 14, "input": "Do you can help me?", "expect": {"kind": "issue", "must_include": ["can you help"], "must_not_include": ["do you can", "need help me"]}}
+{"id": 15, "input": "I have a good news for you.", "expect": {"kind": "clean", "allow_issue_fix": true, "must_not_include": ["a good news"]}}
+{"id": 16, "input": "He is more taller than me.", "expect": {"kind": "issue"}}
+{"id": 17, "input": "I didn't went to school yesterday.", "expect": {"kind": "issue", "must_include": ["go"]}}
+{"id": 18, "input": "I very like this movie.", "expect": {"kind": "issue"}}
+{"id": 19, "input": "He don't have no money.", "expect": {"kind": "issue", "must_include": ["any money"], "must_not_include": ["no money"]}}
+{"id": 20, "input": "I want order a flat white. I want order a flat white.", "expect": {"kind": "issue", "must_include": ["to order a flat white. I want to"]}}
+{"id": 21, "input": "Can you tell me where is the station?", "expect": {"kind": "clean", "allow_issue_fix": true, "must_not_include": ["where is the station"]}}
+{"id": 22, "input": "You had better to go now.", "expect": {"kind": "clean", "allow_issue_fix": true, "must_not_include": ["better to go"]}}
+{"id": 23, "input": "I am born in 1995.", "expect": {"kind": "issue"}}
+{"id": 24, "input": "He can plays the piano.", "expect": {"kind": "issue"}}
+{"id": 25, "input": "We discussed about the problem.", "expect": {"kind": "issue"}}
+{"id": 26, "input": "I married with him last year.", "expect": {"kind": "issue"}}
+{"id": 27, "input": "She insisted to pay for the dinner.", "expect": {"kind": "issue"}}
+{"id": 28, "input": "I want that you come to my party.", "expect": {"kind": "issue"}}
+{"id": 29, "input": "This is a useful information.", "expect": {"kind": "clean"}}
+{"id": 30, "input": "He suggested me that she should go.", "expect": {"kind": "issue"}}
+{"id": 31, "input": "Me and him went to the park.", "expect": {"kind": "clean"}}
+{"id": 32, "input": "There are less people here than yesterday.", "expect": {"kind": "clean"}}
+{"id": 33, "input": "I have went to Beijing before.", "expect": {"kind": "issue", "must_include": ["gone"]}}
+{"id": 34, "input": "She is married with a doctor.", "expect": {"kind": "issue", "must_include": ["married to"], "must_not_include": ["married with", "married a doctor"]}}
+{"id": 35, "input": "He said me hello.", "expect": {"kind": "issue"}}
+{"id": 36, "input": "I am living here since 2010.", "expect": {"kind": "clean", "allow_issue_fix": true, "must_not_include": ["am living"]}}
+{"id": 37, "input": "My father is a teacher, he work in a high school.", "expect": {"kind": "issue", "must_include": ["s"]}}
+{"id": 38, "input": "I'm gonna grab a bite, wanna come along?", "expect": {"kind": "clean"}}
+{"id": 39, "input": "I'm looking forward to hearing from you.", "expect": {"kind": "clean"}}
+{"id": 40, "input": "He has been working here since 2020.", "expect": {"kind": "clean"}}
+{"id": 41, "input": "She suggested that I take a rest.", "expect": {"kind": "clean"}}
+{"id": 42, "input": "The weather is nice today, isn't it?", "expect": {"kind": "clean"}}
+{"id": 43, "input": "I'd like to book a table for two.", "expect": {"kind": "clean"}}
+{"id": 44, "input": "Could you say that again, please?", "expect": {"kind": "issue"}}
+{"id": 45, "input": "If I were you, I would take the job.", "expect": {"kind": "clean"}}
+{"id": 46, "input": "Neither of them knows the answer.", "expect": {"kind": "clean"}}
+{"id": 47, "input": "I have been to Japan twice.", "expect": {"kind": "clean"}}
+{"id": 48, "input": "There are a lot of people in the park.", "expect": {"kind": "clean"}}
+{"id": 49, "input": "He is used to getting up early.", "expect": {"kind": "clean"}}
+{"id": 50, "input": "It's been a while since we last met.", "expect": {"kind": "clean"}}
+{"id": 51, "input": "Hello.", "expect": {"kind": "issue"}}
+{"id": 52, "input": "我昨天去了公园", "expect": {"kind": "bad_input"}}
+{"id": 53, "input": "こんにちは", "expect": {"kind": "bad_input"}}
+{"id": 54, "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "expect": {"kind": "bad_input"}}
+{"id": 55, "input": "   ", "expect": {"kind": "bad_input"}}

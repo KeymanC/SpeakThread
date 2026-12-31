@@ -41,6 +41,11 @@ def now_iso():
     return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+# FIX-R6-10（v0.7.13）：worker 线程的 run 序号（thread-local）——
+# _update / 终态处理器据此判断「这次更新是不是我这一轮的」
+_workerRun = threading.local()
+
+
 class DownloadTask:
     """持久化任务实体（§5.6.1）。字段全量进 snapshot()，落盘 + SSE 共用。"""
 
@@ -61,6 +66,9 @@ class DownloadTask:
         self.updatedAt = self.startedAt
         self.finishedAt = None
         self.cancel = threading.Event()   # 真取消标志（worker 各检查点轮询）
+        # FIX-R6-10（v0.7.13）：run 序号——同一 mid 取消后立刻重开时，旧 worker 线程可能
+        # 晚到一步调 _update；runId 不匹配就丢弃，防止把新任务改成 cancelled/failed。
+        self.runId = 0
 
     def snapshot(self):
         return {"modelId": self.modelId, "kind": self.kind, "state": self.state,
@@ -78,6 +86,7 @@ class DownloadManager:
         self._persist_lock = threading.Lock()   # 串行化落盘（两个下载线程并发写同一文件）
         self._tasks = {}
         self._subs = {}          # mid -> [queue.Queue]
+        self._runSeq = 0         # FIX-R6-10：run 序号发号器（同一 mid 每次 start 递增）
         self._restore()
 
     # ---------- 持久化 ----------
@@ -140,10 +149,12 @@ class DownloadManager:
                 return 409, {"error": "该模型正在下载中", "code": "DOWNLOAD_IN_PROGRESS",
                              "task": t.snapshot()}
             task = DownloadTask(mid, kind)
+            self._runSeq += 1                      # FIX-R6-10：新一轮下载的 run 序号
+            task.runId = self._runSeq
             self._tasks[mid] = task
             self._persist()   # 持锁落盘：与 _update 同锁序，不会与另一个下载线程的落盘交错
         log_event("download.start", modelId=mid, kind=kind)
-        threading.Thread(target=self._worker, args=(mid,), daemon=True, name=f"dl-{mid}").start()
+        threading.Thread(target=self._worker, args=(mid, task), daemon=True, name=f"dl-{mid}").start()
         return 200, {"taskId": mid, "modelId": mid, "state": "queued"}
 
     def cancel(self, mid):
@@ -240,6 +251,11 @@ class DownloadManager:
             t = self._tasks.get(mid)
             if not t:
                 return
+            # FIX-R6-10（v0.7.13）：worker 线程只允许更新自己那一轮的任务——
+            # 取消后立刻重开同 mid，旧 worker 晚到的 _update 会把新任务改成 cancelled/failed
+            mine = getattr(_workerRun, "runId", None)
+            if mine is not None and getattr(t, "runId", None) != mine:
+                return
             for k, v in fields.items():
                 setattr(t, k, v)
             t.updatedAt = now_iso()
@@ -256,7 +272,10 @@ class DownloadManager:
             print(f"[downloads] {kind} 重新预热触发失败（不影响下载）：{e}")
 
     # ---------- worker ----------
-    def _worker(self, mid):
+    # FIX-R6-10：worker 线程用 thread-local 记住自己那轮任务的 runId——
+    # _update / 终态处理器据此拒绝「旧 worker 晚到一步」的更新
+    def _worker(self, mid, task):
+        _workerRun.runId = getattr(task, "runId", 0)
         m = next((x for x in MODELS if x["id"] == mid), None)
         try:
             if m["kind"] == "stt":
@@ -270,7 +289,8 @@ class DownloadManager:
         except DownloadCancelledError:
             with self._lock:
                 t = self._tasks.get(mid)
-                if t and t.state != "cancelling":
+                # FIX-R6-10：只认自己那一轮的任务（晚到的旧 worker 不得改新任务终态）
+                if t and getattr(t, "runId", None) == getattr(_workerRun, "runId", None) and t.state != "cancelling":
                     t.state = "cancelled"
                     t.message = "下载已取消，临时文件已清理"
                     t.errorCode = "DOWNLOAD_CANCELLED"
@@ -287,7 +307,8 @@ class DownloadManager:
                 msg = download_error_zh(code)
             with self._lock:
                 t = self._tasks.get(mid)
-                if t:
+                # FIX-R6-10：同上——旧 worker 的失败不得污染新一轮任务
+                if t and getattr(t, "runId", None) == getattr(_workerRun, "runId", None):
                     t.state = "failed"
                     t.errorCode = code
                     t.message = msg

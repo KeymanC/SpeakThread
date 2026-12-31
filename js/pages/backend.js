@@ -50,7 +50,8 @@ async function renderMainCard() {
     const gm = (h.metrics && h.metrics.grammar) || {};
     const gline = `纠错引擎：clean ${Number(gm.clean || 0)} / issue ${Number(gm.issue || 0)} / unverified ${Number(gm.unverified || 0)}` +
       (Number(gm.llm_error || 0) ? `（异常 ${Number(gm.llm_error || 0)}）` : '') +
-      (Number(gm.verify_rejected || 0) ? ` · 核验拦下 ${Number(gm.verify_rejected || 0)}` : ''); // FIX-R5-02：二段核验拦截计数
+      (Number(gm.verify_rejected || 0) ? ` · 核验拦下 ${Number(gm.verify_rejected || 0)}` : '') + // FIX-R5-02：二段核验拦截计数
+      (Number(((h.metrics || {}).dict_feedback || {}).marked || 0) ? ` · 查词反馈：已标记 ${Number(((h.metrics || {}).dict_feedback || {}).marked || 0)} 个词释义不对` : ''); // FEAT-R6-02：只报数量
     el.innerHTML = [
       stateChip(true, '在线 · v' + esc(String(h.version || '')) + ' · 端口 ' + esc(String(h.port || ''))),
       `<span class="chip">${esc('Python ' + String(h.python || ''))}</span>`,

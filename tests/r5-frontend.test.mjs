@@ -58,7 +58,9 @@ test('演示规则：4 条新规则生效（there is many / do+情态 / it\'s ra
 
 test('静态守卫：草稿 / 确认制 / 查词 / 听写 / 版本', () => {
   const session = rd('js/pages/chat/session.js');
-  assert.match(session, /AI 建议改法（未经核验，请自行判断）/, 'LLM 建议面板须标注未核验');
+  assert.match(session, /已通过本地复核/, 'LLM 建议面板须区分「已复核」文案（FIX-R6-02 改动 4）');
+  assert.match(session, /未经复核，请自行判断/, '未复核建议须如实标注（FIX-R6-02 改动 4）');
+  assert.doesNotMatch(session, /correction unverified/, '灰徽章已降噪：unverified 不再画可见徽章（FIX-R6-02 改动 5）');
   assert.match(session, /corr-accept/, '须有「👍 采纳」按钮');
   assert.match(session, /改一下再记/, '须有「✍️ 改一下再记」按钮');
   assert.match(session, /scheduleDraftSave|flushDraft/, '须有草稿自动保存');
@@ -70,5 +72,5 @@ test('静态守卫：草稿 / 确认制 / 查词 / 听写 / 版本', () => {
   const practice = rd('js/services/practice.js');
   assert.match(practice, /score-rewrite/, '听写面板须有重写按钮');
   const ver = rd('backend/version.py');
-  assert.match(ver, /APP_VERSION = "0\.7\.12"/);
+  assert.match(ver, /APP_VERSION = "0\.7\.13"/); // v0.7.13 发布（FIX-R6 全部落地）
 });

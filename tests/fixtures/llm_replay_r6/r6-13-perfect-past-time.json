@@ -1,0 +1,20 @@
+{
+  "id": "r6-13-perfect-past-time",
+  "note": "FIX-R6-02（v0.7.13）：3B 把「I went to Beijing a week ago.」改成现在完成时——完成时与过去时间点 a week ago 自相矛盾，后校验拒（宁缺毋错，不给改法，二段核验都不该发生）",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I went to Beijing a week ago.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"went\", \"fix\": \"have gone\", \"why\": \"应该用现在完成时\"}], \"better\": \"\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "unverified",
+    "source": "none",
+    "corrected_equals": "",
+    "verified": false,
+    "llm_calls": 1
+  }
+}

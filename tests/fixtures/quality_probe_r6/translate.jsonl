@@ -1,0 +1,30 @@
+{"id": 0, "src": "What do you do for a living?", "expect": {"code": 200}}
+{"id": 1, "src": "It's not my cup of tea.", "expect": {"code": 200}}
+{"id": 2, "src": "Could you give me a hand with this box?", "expect": {"code": 200, "must_contain": ["帮我"]}}
+{"id": 3, "src": "Where is the boarding gate?", "expect": {"code": 200}}
+{"id": 4, "src": "Let's play it by ear and see how it goes.", "expect": {"code": 200}}
+{"id": 5, "src": "That'll be five dollars and fifty cents.", "expect": {"code": 200}}
+{"id": 6, "src": "I'm gonna grab a bite, wanna come along?", "expect": {"code": 200}}
+{"id": 7, "src": "Could I get a flat white to go, please?", "expect": {"code": 200}}
+{"id": 8, "src": "I'd like to book a table for two at seven.", "expect": {"code": 200}}
+{"id": 9, "src": "Can I have the bill, please?", "expect": {"code": 200}}
+{"id": 10, "src": "I'm looking forward to hearing from you.", "expect": {"code": 200}}
+{"id": 11, "src": "She suggested that I take a rest.", "expect": {"code": 200}}
+{"id": 12, "src": "It's raining cats and dogs outside.", "expect": {"code": 200, "must_contain": ["大雨"]}}
+{"id": 13, "src": "I was over the moon when I heard the news.", "expect": {"code": 200}}
+{"id": 14, "src": "Break a leg!", "expect": {"code": 200}}
+{"id": 15, "src": "You're pulling my leg.", "expect": {"code": 200}}
+{"id": 16, "src": "How's it going?", "expect": {"code": 200}}
+{"id": 17, "src": "Long time no see.", "expect": {"code": 200}}
+{"id": 18, "src": "That makes sense.", "expect": {"code": 200}}
+{"id": 19, "src": "I can't make it tonight.", "expect": {"code": 200}}
+{"id": 20, "src": "It depends on the weather.", "expect": {"code": 200}}
+{"id": 21, "src": "The check, please.", "expect": {"code": 200, "must_contain": ["买单"]}}
+{"id": 22, "src": "I have been to Japan twice.", "expect": {"code": 200}}
+{"id": 23, "src": "He is used to getting up early.", "expect": {"code": 200}}
+{"id": 24, "src": "What does 'for here or to go' mean?", "expect": {"code": 200, "must_contain": ["意思"]}}
+{"id": 25, "src": "No pain, no gain.", "expect": {"code": 200, "must_contain": ["不劳"]}}
+{"id": 26, "src": "Once in a blue moon.", "expect": {"code": 200}}
+{"id": 27, "src": "You can say that again.", "expect": {"code": 200}}
+{"id": 28, "src": "I'm on my way.", "expect": {"code": 200}}
+{"id": 29, "src": "See you around.", "expect": {"code": 200}}

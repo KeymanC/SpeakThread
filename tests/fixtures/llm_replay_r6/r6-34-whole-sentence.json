@@ -1,0 +1,21 @@
+{
+  "id": "r6-34-whole-sentence",
+  "note": "FIX-R6-02 验收（v0.7.13 文档 398 行）：整句改写（wholeSentence）一律 verified=false——前端标「未经复核」，只有单条改法过「后校验+二段核验」才 verified=true",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I like apple.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [], \"better\": \"I like an apple.\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "source": "llm",
+    "verified": false,
+    "wholeSentence": true,
+    "corrected_contains": ["like an apple"],
+    "llm_calls": 1
+  }
+}

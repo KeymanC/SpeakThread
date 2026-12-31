@@ -22,6 +22,7 @@ import { reportProgress } from '../services/progress.js'; // 评审BUG-07：跟�
 import { ttsSpeakBtn } from '../services/tts.js';
 import { slowPlaybackRate } from '../services/settings/voice.js'; // 2026-12-30：🐢 慢速倍率走「慢速播放速度」设置（0.75×/0.5×）
 import { backendOnline } from '../services/models.js';    // NEW-01：听写错题归档需要后端在线
+import { pickNextSentence } from './chat/fixbook.js';    // FEAT-R6-03：下一句选题（纯函数，node 可测）
 import { LISTEN_MODE_KEY as MODE_KEY, LISTEN_BEST_KEY as BEST_KEY, LISTEN_DONE_KEY as DONE_KEY,
          LISTEN_CATS_KEY as CATS_KEY, LISTEN_DICT_KEY as DICT_KEY } from '../core/store.js';
 // MU-3（2026-12-29 多用户隔离）：听读页键改走 store.js 的用户命名空间常量
@@ -194,15 +195,20 @@ if (btnUnmastered) btnUnmastered.addEventListener('click', () => {
 // ---------- 出题 / 换题 ----------
 function pickNext() {
   if (!pool.length) return;
+  let it;
   if (mode === 'seq') {
-    cur = pool[seqIdx % pool.length];
+    it = pool[seqIdx % pool.length];
     seqIdx += 1;
-    lastId = cur.id;
   } else {
-    let pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pool.length > 1 && pick.id === lastId) pick = pool[(pool.indexOf(pick) + 1) % pool.length];
-    cur = pick; lastId = cur.id;
+    it = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && it.id === lastId) it = pool[(pool.indexOf(it) + 1) % pool.length];
   }
+  selectSentence(it); // 锁定选定题目并走同一套 UI 重置
+}
+// FEAT-R6-03：选定某一道题并重置 UI（「下一句」按钮要指定题目，不能走随机/顺序选择）
+function selectSentence(it) {
+  cur = it;
+  lastId = it.id;
   // 重置 UI：隐藏句子/提示/评分/空提示，收起跟读按钮；
   // NEW-01：听写模式隐藏「揭示」（防止提前看答案）、显示输入区；跟读模式相反
   emptyEl.hidden = true; btnRetry.hidden = true;
@@ -291,9 +297,11 @@ function submitDictation() {
   if (!typed) { toast('请先写出你听到的句子再提交', 'info'); dictInput.focus(); return; }
   const d = diffSentence(cur.en, typed);
   const mins = +((Math.max(1000, Date.now() - pickT0) / 60000 + 0.1).toFixed(2)); // 听+写耗时折算分钟
+  const sid = String(cur.id ?? cur.en ?? '').slice(0, 80); // FIX-R6-07：句子 id（与错题本 dictation_sentence_id 同值）
   // 与跟读同口径（FIX-R5-10，v0.7.12）：听写单独计 dictation_rounds（不再混进 listen_rounds「跟读句数」）；
   // 今日任务「完成 3 句听读练习（跟读或听写）」= listen_rounds + dictation_rounds。
-  reportProgress('listen', { mins, dictation_rounds: 1, listen_rounds: 0,
+  // FIX-R6-07：带 dictation_sentence_id——后端按句子聚合「反复错同一句」
+  reportProgress('listen', { mins, dictation_rounds: 1, listen_rounds: 0, dictation_sentence_id: sid,
     listen_best: { id: cur.id, score: d.score }, listen_done: 1, listen_cat: cur.cat });
   // 错题本归档：写错/漏词/多写（不满分）时，把听写原文→正确句子存进易错点
   // FIX-R5-12（v0.7.12）：0 命中（score==0）不收进错题本——多半是误触/噪声，只记一次失败（进度照旧上报）
@@ -310,8 +318,29 @@ function submitDictation() {
   reveal();               // 揭示句子 + 中文 + 提示做对照
   btnShadow.hidden = false; // 判分后可跟读巩固发音
   // FIX-R5-11（v0.7.12）：听写面板「✍️ 重写」——清空输入框与面板，焦点回输入框再答一次
+  // FIX-R6-07（v0.7.13）：重写时必须把已揭示的答案藏回去，否则「不看原文再答一次」无从谈起；
+  // 满分文案改口 + FEAT-R6-03「▶ 下一句」（未掌握优先选题，环回；全掌握回第一句）
   attachScorePanel(scoreWrap, d, {
-    rewrite: () => { if (dictInput) { dictInput.value = ''; dictInput.focus(); } scoreWrap.innerHTML = ''; },
+    rewrite: () => {
+      if (dictInput) { dictInput.value = ''; dictInput.focus(); }
+      scoreWrap.innerHTML = '';
+      // 关键：藏回句子/中文/提示（submitDictation 提交后还会再揭示）
+      if (cur) {
+        sentenceEl.hidden = true; sentenceEl.textContent = '';
+        zhEl.hidden = true; zhEl.textContent = '';
+        tipEl.hidden = true; tipEl.textContent = '';
+        if (dictInput) dictInput.placeholder = '不看原文，再写一遍…';
+        btnShadow.hidden = true; // 跟读按钮也一并收起（重写期间不展示答案语境）
+      }
+    },
+    onNext: () => {
+      const best = readBest();
+      const masteredIds = Object.keys(best).filter(id => best[id] >= MASTER_PASS);
+      const next = pickNextSentence(pool, cur && cur.id, masteredIds);
+      if (!next || (pool.length <= 1 && cur && next.id === cur.id)) { toast('没有下一句了', 'info'); return; }
+      selectSentence(next); // 锁定「下一句」题目并重置 UI（不走随机/顺序选择）
+      btnPlay.click();
+    },
   });
   markDone(); noteBest(cur.id, d.score); noteCats(cur.cat);
   refreshFoot();

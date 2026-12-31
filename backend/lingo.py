@@ -2,6 +2,7 @@
 """SpeakThread 后端模块：lingo（FIX-05 从 server.py 纯搬移拆分，逻辑零改动）"""
 
 import argparse
+import collections   # FIX-R6-02（v0.7.13）：post_check_correction 用 Counter
 import datetime
 import difflib
 import hashlib
@@ -27,7 +28,9 @@ __all__ = ['_CONTRA_MAP', '_norm_sentence', '_norm_word', 'score_pronunciation',
            # FIX-R4-01（v0.7.12）：纠错护栏 + 规则补全
            'GRAMMAR_MAX_CHARS', 'correction_is_copy_paste', 'fix_is_noop_copy', '_BARE_VERBS', '_BARE_VERB_SET', '_WANT_VERBS',
            # FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory 清单）
-           'COLLOQUIAL_FORMS']
+           'COLLOQUIAL_FORMS',
+           # FIX-R6-01/02（v0.7.13）：规则收敛 + 确定性后校验
+           'close_rules', 'post_check_correction', 'PRONOUN_GROUP', 'PERFECT', 'PAST_TIME']
 
 _CONTRA_MAP = {
     "i'm": "i am", "i've": "i have", "i'll": "i will", "i'd": "i would",
@@ -252,7 +255,12 @@ GRAMMAR_RULES = [
     (r"\brepeat\s+again\b", "repeat", "repeat 本身含「重复」，去掉 again", "redundancy"),
     (r"\bdiscuss\s+about\b", "discuss", "discuss 是及物动词，不加 about：discuss the plan", "prepositions"),
     (r"\bexplain\s+(me|us|him|her|them)\b", "explain to {1}", "explain 接人要用 to：explain to me", "prepositions"),
-    (r"\bmarried\s+with\b", "married", "「与某人结婚」用 marry sb / be married to，不说 married with", "prepositions"),
+    # FIX-R6-01（v0.7.13）：be married with → be married to；marry sb / get married 则只去 with
+    # （一条规则 + 回调，避免两条规则同时命中同一片段在 merge 时打架）
+    (r"\bmarried\s+with\b",
+     lambda m: "married to" if re.search(r"\b(am|is|are|was|were|been|being)\s+$",
+                                         m.string[:m.start()], re.IGNORECASE) else "married",
+     "「与某人结婚」用 be married to sb / marry sb，不用 married with", "prepositions"),
     (r"\benter\s+in(?:to)?\b", "enter", "enter 是及物动词，不加 in：enter the room", "prepositions"),
     # ---- E. FIX-R5-02（v0.7.12，评审 P0-2）：真机高频错句的确定性规则（不交给 3B，避免错改） ----
     # there be 主谓一致（复数限定词）：There is many/several/few books → There are …
@@ -271,8 +279,15 @@ GRAMMAR_RULES = [
      lambda m: f"it's {m.group(1)}ing",
      "天气用现在进行时：It's raining / It's snowing", "tense"),
     # said me that → told me that（said 不直接接人）
+    # FIX-R6-10（v0.7.13）：分类 tense → verb_pattern（这是动词搭配问题，不是时态问题）
     (r"\bsaid\s+(me|him|her|us|them)\s+that\b",
-     lambda m: f"told {m.group(1)} that", "said 不直接接人：say to sb 或 tell sb that", "tense"),
+     lambda m: f"told {m.group(1)} that", "said 不直接接人：say to sb 或 tell sb that", "verb_pattern"),
+    # FIX-R6-01（v0.7.13）：双否定收尾——否定词后接「no + 名词」→ any
+    # （He doesn't have no money → He doesn't have any money）
+    (r"\b(don'?t|doesn'?t|didn'?t|can'?t|won'?t|couldn'?t|shouldn'?t|wouldn'?t)\s+"
+     r"(have|got|need|want|like|know|see|say|do|make|take|eat|drink|buy|use)\s+no\b(?=\s+[a-z])",
+     lambda m: f"{m.group(1)} {m.group(2)} any",
+     "否定句里用 any，不用 no（不说 doesn't have no money）", "negation"),
 ]
 
 # ---------- STT 转写预处理（确定性，不占 issues） ----------
@@ -333,6 +348,96 @@ def apply_grammar_fixes(text, detail):
             continue
         out = re.sub(re.escape(frag), lambda _m: fix, out, flags=re.IGNORECASE)   # FIX-R5-13：同句多处全部替换
     return normalize_sentence(out)
+
+# ---------- FIX-R6-01（v0.7.13）：规则收敛（close_rules） ----------
+def close_rules(text, max_rounds=2):
+    """把 grammar_rules 反复应用到文本上直到收敛（一轮 grammar_rules(corrected)==[] 即稳定）。
+    返回 (corrected, details, stable)：
+    - details 合并各轮命中，按 (fragment, fix) 去重，保留第一轮命中（why/cat 一致）
+    - stable=False：max_rounds 用尽仍有命中，或某轮应用后文本没变（死循环护栏）
+      —— 调用方据此降 confidence=medium / verified=False，宁缺毋错。
+    双否定案例（He don't have no money）：第一轮主谓一致改 doesn't，
+    第二轮双否定规则才能命中，两轮收敛后才 stable=True。"""
+    current = (text or "").strip()
+    all_details, seen = [], set()
+    stable = False
+    for _ in range(max_rounds + 1):
+        detail = grammar_rules(current)
+        if not detail:
+            stable = True
+            break
+        for d in detail:
+            k = ((d.get("fragment") or "").lower(), (d.get("fix") or "").lower())
+            if k in seen:
+                continue
+            seen.add(k)
+            all_details.append(dict(d))
+        nxt = apply_grammar_fixes(current, detail)
+        if nxt.strip().lower() == current.strip().lower():
+            break   # 应用后没变化 → 别再空转，判不稳定
+        current = nxt
+    return current, all_details, stable
+
+# ---------- FIX-R6-02（v0.7.13）：确定性后校验（纯函数，不调模型） ----------
+# 三类「结构合法但语义错」的确定性检测：
+#   ① 人称组翻转（He suggested me… → He suggested that he…）—— 换了「谁做谁的事」
+#   ② 完成时 + 过去时间词（I have gone to Beijing last week.）—— 自相矛盾
+#   ③ 片段级自相矛盾（fix 是 -ing 形式，why 却说不定式/原形）
+PRONOUN_GROUP = {
+    "i": "1s", "me": "1s", "my": "1s", "mine": "1s",
+    "you": "2", "your": "2", "yours": "2",
+    "he": "3m", "him": "3m", "his": "3m",
+    "she": "3f", "her": "3f", "hers": "3f",
+    "it": "3n", "its": "3n",
+    "we": "1p", "us": "1p", "our": "1p", "ours": "1p",
+    "they": "3p", "them": "3p", "their": "3p", "theirs": "3p",
+}
+# 不规则过去分词表（bought/gone/seen…）——只靠 ed/en 后缀会漏掉，r6-13 的
+# 「have bought」就是漏检案例（bought 不以任何规则后缀结尾）。
+_IRREG_PP = ("bought gone seen done made taken given written spoken known thrown "
+             "drawn felt held kept lost met set shown stood understood worn won "
+             "built caught thought brought taught left put cut hit hurt read "
+             "rung risen flown driven ridden stolen washed")
+IRREG_ALT = "|".join(_IRREG_PP.split())
+PERFECT = re.compile(r"\b(have|has|had)\s+(?:\w+\s+)?(?:" + IRREG_ALT + r"|\w+(?:ed|en|ne|one|een|ade|own|aid|ung|ound))\b",
+                     re.IGNORECASE)
+PAST_TIME = re.compile(r"\b(last\s+(?:night|week|month|year|time)|yesterday|ago|in\s+(?:19|20)\d\d)\b",
+                       re.IGNORECASE)
+
+def post_check_correction(orig, corrected, detail=None):
+    """确定性后校验（评审 R6-02 核心）：LLM 改写的 corrected 是否「结构合法但语义错」。
+    只作用于 LLM 改法（rule 路径不走本函数——规则层是确定性的、有 golden 护栏）。
+    返回 (ok, reason)；宁缺毋错：拿不准就拒（reason 进指标/日志，供 quality_probe 归因）。"""
+    o, c = (orig or "").strip(), (corrected or "").strip()
+    if not c or c.lower() == o.lower():
+        return False, "empty_or_unchanged"
+    # ① 人称/主语组不得改变（He suggested me → He suggested that he：{he,me}→{he,he} 直接拒）
+    def groups(t):
+        cnt = collections.Counter()
+        for w in re.findall(r"[A-Za-z']+", t.lower()):
+            if w in PRONOUN_GROUP:
+                cnt[PRONOUN_GROUP[w]] += 1
+        return cnt
+    if groups(o) != groups(c):
+        return False, "pronoun_changed"
+    # ② 改句同时带完成时与明确过去时间点（… have gone … last week / a week ago）——自相矛盾。
+    #    FIX-R6-02 收紧（r6-13 真机）：只看改句、不看原文是否有完成时——原文
+    #    「I have bought … last week.」本身就矛盾，LLM 保留 have bought 只换时间词
+    #    同样是错改法；旧条件 not PERFECT.search(o) 会让 r6-13 永远不触发。
+    if PERFECT.search(c) and PAST_TIME.search(c):
+        return False, "perfect_with_past_time"
+    # ③ 改完还命中确定性规则 → 拒（没改到点上 / 自己新引入错误）
+    if grammar_rules(c):
+        return False, "still_hits_rule"
+    # ④ 长度失控（防整句重写混进单条改法）
+    if abs(len(c) - len(o)) > max(20, int(0.6 * len(o))):
+        return False, "too_long_change"
+    # ⑤ 改动片段必须真的出现在原文对应处（防幻觉改法）
+    for d in (detail or []):
+        frag = str(d.get("fragment") or "").strip()
+        if frag and frag.lower() not in o.lower():
+            return False, "fragment_not_in_origin"
+    return True, ""
 
 # ---------- 评审BUG-03（P0-3）：纠错保守合并 + 护栏 ----------
 # 固定搭配保护表：纠错不得吞掉原文里的这些搭配（3B 常把 going to 当错误改写）
@@ -504,6 +609,12 @@ def canonical_why(fragment, fix, why):
     if not _CJK_RE.search(w):
         return ""
     if len(re.findall(r"[A-Za-z]{2,}", w)) > 3:
+        return ""
+    # FIX-R6-02（v0.7.13）：反向净化——fix 与 why 自相矛盾时改模板/丢弃
+    # （fix 含 -ing 形式却说不定式「更自然」→ 用动名词模板；fix 是过去式却说不定式/原形 → 丢弃）
+    if re.search(r"\b\w+ing\b", x) and re.search(r"不定式|动词原形|原形", w):
+        return "介词后接动名词，用 -ing 形式"
+    if re.search(r"\b\w+(?:ed|gone|been|seen|done|taken|eaten)\b", x) and re.search(r"原形|不定式|现在时", w):
         return ""
     return w
 

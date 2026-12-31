@@ -56,6 +56,26 @@ export function lemma(word) {
   if (/ed$/.test(w)) { const b = w.slice(0, -2); return b.length >= 2 ? b : w; }
   return w;
 }
+// FIX-R6-03（v0.7.13）：lemma 候选数组——一个屈折形式可能对应多个原形（running→run/runne、
+// makes→make/make）；查词时把全部候选都过一遍词库，避免「3B 裸猜」面扩大
+export function lemmaCandidates(w) {
+  const out = new Set();
+  const s = String(w || '').trim();
+  if (!s) return [];
+  out.add(s);
+  if (IRREGULAR_VERBS[s]) out.add(IRREGULAR_VERBS[s]);
+  if (s.endsWith('ing') && s.length > 4) {
+    const b = s.slice(0, -3);
+    out.add(b); out.add(b + 'e');
+    if (/([b-df-hj-np-tv-z])\1$/.test(b)) out.add(b.slice(0, -1));  // running → run
+  }
+  if (s.endsWith('ies') && s.length > 4) out.add(s.slice(0, -3) + 'y');
+  if (s.endsWith('ied') && s.length > 4) out.add(s.slice(0, -3) + 'y');
+  if (s.endsWith('ed') && s.length > 3) { const b = s.slice(0, -2); out.add(b); out.add(b + 'e'); }
+  if (s.endsWith('es') && s.length > 3) out.add(s.slice(0, -2));
+  if (s.endsWith('s') && !s.endsWith('ss') && s.length > 3) out.add(s.slice(0, -1));
+  return [...out];
+}
 // 查词缓存（localStorage，简单 LRU：满 200 条删最早写入的）
 // FIX-04：键按当前用户命名空间动态取（切用户不再共用缓存——B 查词不会命中 A 的缓存）
 export function dictCacheKey() { return userStorageKey('dict-cache'); }
@@ -63,6 +83,15 @@ export const DICT_CACHE_MAX = 200;
 export function dictCacheGet(word) {
   try { return JSON.parse(localStorage.getItem(dictCacheKey()) || '{}')[String(word).toLowerCase()] || null; }
   catch (_) { return null; }
+}
+// FEAT-R6-02（v0.7.13）：用户点「👎 释义不对」后把该词的缓存删掉（下次重查走后端负缓存）
+export function dictCacheRemove(word) {
+  try {
+    const key = dictCacheKey();
+    const c = JSON.parse(localStorage.getItem(key) || '{}');
+    delete c[String(word).toLowerCase()];
+    localStorage.setItem(key, JSON.stringify(c));
+  } catch (_) {}
 }
 export function dictCacheSet(word, entry) {
   try {
@@ -103,9 +132,9 @@ const DICT_TIMEOUT_MS = Math.min(10000, TIMEOUT.llm || 10000);
 // 查词：词库（含 lemma 原形映射）→ 本地缓存 → 后端 /api/llm/define；结果弹卡片
 export async function showDictPopover(word, sentence, rect) {
   closeDictPop();
-  const clean = String(word || '').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); // FIX-R5-01：去首尾标点（修 `cat.` 被 400）
+  const clean = String(word || '').replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); // FIX-R6-03（v0.7.13）：\p{L} 保留重音字母（café/résumé/fiancé 不再被剥成 caf）
   const lower = (clean || String(word || '')).toLowerCase();
-  const cands = [lower, lemma(lower)].filter(Boolean);
+  const cands = [...new Set([lower, ...lemmaCandidates(lower), lemma(lower)])].filter(Boolean); // FIX-R6-03：多候选原形都过词库
   let entry = null;
   for (const c of cands) {
     const v = findVocab(c);
@@ -113,8 +142,10 @@ export async function showDictPopover(word, sentence, rect) {
   }
   if (!entry) entry = dictCacheGet(lower);
   if (entry && entry.source !== '词库') {
-    entry.source = entry.source === '场景短语' ? '场景短语' : '缓存';
-    entry.phonetic = '';   // FIX-R2-03：老缓存里的 AI 音标不可信，读取即清空
+    // FIX-R6-03/R6-10（v0.7.13）：缓存不再改写 source——AI 身份保留（显示「AI · 缓存」），
+    // 老缓存里的 '缓存' 标签继续照原样显示；AI 音标不可信仍然清空
+    if (entry.source !== '缓存') entry.cached = true;
+    entry.phonetic = '';
   }
   if (!entry) {
     if (!backendOnline) { showDictMiss(clean || word, sentence, '后端未连接，无法在线查词', rect); return; }
@@ -164,7 +195,8 @@ export async function showDictPopover(word, sentence, rect) {
         dictCacheSet(lower, entry);
       } else {
         dictNegSet(lower);
-        showDictMiss(clean || lower, sentence, d.error || '查词失败，请稍后再试', rect);
+        // FIX-R6-03（v0.7.13）：不再拼 d.error（可能带上游异常原文）；固定中文 + 再试一次按钮
+        showDictMiss(clean || lower, sentence, '查词服务暂时不可用（本地模型没有正常返回），请点「再试一次」', rect);
         return;
       }
     } catch (e) {
@@ -184,14 +216,16 @@ export async function showDictPopover(word, sentence, rect) {
   // FIX-14：source==='AI' 时音标/释义标注「AI 生成，仅供参考」；音标为空不渲染空 span；
   // 释义为空给出「未查到可靠释义」而不是空白行
   const aiNote = entry.source === 'AI' ? '<span class="dict-ai-note">（AI 生成，仅供参考）</span>' : '';
+  // FIX-R6-03/R6-10（v0.7.13）：来源标签——AI 条目二查仍显示 AI 身份（「AI · 缓存」），不再变「缓存」
+  const srcLabel = entry.source === 'AI' ? (entry.cached ? 'AI · 缓存' : 'AI') : (entry.source || '词库');
   pop.innerHTML =
-    `<div><span class="dict-word">${esc(entry.word)}</span>${entry.phonetic ? `<span class="dict-phonetic">${esc(entry.phonetic)}</span>` : ''}<span class="dict-src">来源：${esc(entry.source)}</span>${aiNote}</div>` +
+    `<div><span class="dict-word">${esc(entry.word)}</span>${entry.phonetic ? `<span class="dict-phonetic">${esc(entry.phonetic)}</span>` : ''}<span class="dict-src">来源：${esc(srcLabel)}</span>${aiNote}</div>` +
     (entry.meaning ? `<div class="dict-row">${esc(entry.meaning)}</div>` : '<div class="dict-row dim">未查到可靠释义</div>') +
     (entry.example ? `<div class="dict-row"><i>${esc(entry.example)}</i></div>` : '') +
     `<div class="dict-actions">
       <button class="btn btn-ghost btn-sm" data-d-copy title="复制这个词的释义到剪贴板">📋 复制释义</button>
       <button class="btn btn-ghost btn-sm" data-d-speak>🔊 朗读</button>
-      <button class="btn btn-ghost btn-sm" data-d-add ${inWb ? 'disabled' : ''}>${inWb ? '✓ 已在生词本' : entry.source === 'AI' ? '＋ 加入生词本（AI 释义）' : '＋ 加入生词本'}</button>
+      <button class="btn btn-ghost btn-sm" data-d-add ${inWb ? 'disabled' : ''}>${inWb ? '✓ 已在生词本' : entry.source === 'AI' ? '＋ 加入生词本（AI 释义）' : '＋ 加入生词本'}</button>${entry.source === 'AI' ? '\n      <button class="btn btn-ghost btn-sm" data-d-bad title="本地记住：这个释义不对，下次不再用它">👎 释义不对</button>' : ''}
     </div>`;
   document.body.appendChild(pop);
   // FE-14 ①：复制释义（clipboard API，失败退回 execCommand 兜底）
@@ -219,6 +253,33 @@ export async function showDictPopover(word, sentence, rect) {
     addBtn.disabled = true;
     noteWordLookedUp(entry.word); // FIX-R5-06：收藏进生词本的词同样计入「查过的生词」
     toast(`已把「${entry.word}」加入生词本`, 'success');
+  });
+  // FEAT-R6-02（v0.7.13）：「👎 释义不对」本地反馈闭环——写后端 dict_feedback.json（按 uid 隔离），
+  // 同时清本地缓存 + 进负缓存：下次查同一个词不再弹错义
+  const badBtn = pop.querySelector('[data-d-bad]');
+  if (badBtn) badBtn.addEventListener('click', async () => {
+    if (badBtn.disabled) return;
+    badBtn.disabled = true;
+    try {
+      const r = await fetch('/api/llm/define/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ word: entry.word, meaning: entry.meaning || '', verdict: 'bad' }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) {
+        dictCacheRemove(lower);
+        dictNegSet(lower);
+        badBtn.textContent = '✓ 已记住';
+        toast(`已记住：「${entry.word}」的这条释义不可靠，下次不再展示`, 'success');
+      } else {
+        badBtn.disabled = false;
+        toast('反馈没保存成功，请稍后再试', 'error');
+      }
+    } catch (_) {
+      badBtn.disabled = false;
+      toast('反馈没保存成功，请检查后端是否在运行', 'error');
+    }
   });
   dictPopEl = pop;
   placeDictPop(pop, rect);

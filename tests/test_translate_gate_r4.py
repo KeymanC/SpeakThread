@@ -149,14 +149,16 @@ class TranslateGateApiTest(unittest.TestCase):
         self.assertIsNone(d.get("translation"))
         self.assertEqual(len(calls), 2, "应重试 1 次（共 2 次）")
 
-    def test_04_punctuation_only_no_llm(self):
+    def test_04_punctuation_only_400(self):
+        # FIX-R6-10（v0.7.13）：纯标点/省略号 → 400 INVALID_FIELD（不再回显 200）
         def boom(*a, **k):
             raise AssertionError("纯标点不得调用 LLM")
         with patch("api.routes_post.llm_chat", boom), \
              patch("api.routes_post.check_local_model_guard", lambda *a, **k: None):
             d, c = self._translate({"text": "…"})
-        self.assertEqual(c, 200)
-        self.assertEqual(d.get("translation"), "…")
+        self.assertEqual(c, 400)
+        self.assertEqual(d.get("code"), "INVALID_FIELD")
+        self.assertEqual(d.get("field"), "text")
 
 
 class GlossaryDataTest(unittest.TestCase):

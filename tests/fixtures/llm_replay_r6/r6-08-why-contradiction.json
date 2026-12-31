@@ -1,0 +1,23 @@
+{
+  "id": "r6-08-why-contradiction",
+  "note": "FIX-R6-02（v0.7.13）：LLM 改法合法（look forward to seeing）但 why 自相矛盾（说不定式「更自然」）——反向净化用动名词模板，改法照常透出且 verified=true",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I look forward to see you.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"to see you\", \"fix\": \"to seeing you\", \"why\": \"直接用动词不定式更自然\"}], \"better\": \"\"}",
+    "{\"ok\": true, \"reason\": \"look forward to 后接动名词，改对了\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "source": "llm",
+    "corrected_contains": ["look forward to seeing you"],
+    "verified": true,
+    "confidence": "medium",
+    "llm_calls": 2,
+    "detail_not_contains": ["不定式", "原形"]
+  }
+}

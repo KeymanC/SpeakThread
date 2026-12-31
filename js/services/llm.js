@@ -139,7 +139,7 @@ export async function grammarFeedback(text, signal) {
       return {
         summary: `👉 整句更自然：${corrected}`, original: text, corrected, rows: [], legacy: [],
         source: d.source || '', engine: d.engine || '', confidence: d.confidence || 'medium',
-        wholeSentence: true, verdict, verified: d.verified !== false,
+        wholeSentence: true, verdict, verified: d.verified === true, // FIX-R6-02：宁缺毋错——字段缺失一律按未复核
       };
     }
     const nIssues = detail.length || legacy.length;
@@ -152,7 +152,7 @@ export async function grammarFeedback(text, signal) {
     // 评审BUG-03：透出 confidence（规则=high / LLM 单条过护栏=medium / 其余空）——错题本归档门槛用
     // FIX-R5-02：透出 verified（是否通过二段核验）与每行的 cat（错误类目，随错题上报弱点画像）
     return { summary, original: text, corrected, rows: detail, legacy, source: d.source || '', engine: d.engine || '',
-             confidence: d.confidence || '', wholeSentence: false, verdict, verified: d.verified !== false };
+             confidence: d.confidence || '', wholeSentence: false, verdict, verified: d.verified === true }; // FIX-R6-02：宁缺毋错——字段缺失一律按未复核
   } catch (e) {
     // P2：被主动取消（取消生成/切会话）→ 不再规则兜底、不冒徽章
     if (e.name === 'AbortError') return null;

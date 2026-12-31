@@ -9,6 +9,11 @@
 #     core.test.mjs 从来没被门禁跑过；
 #   - 第 5 步：没有 .git 目录（解压包/拷贝分发）时跳过并明确提示，不再误报失败；
 #   - 新增第 6 步：tests\run_llm_replay.py（录制 LLM 回复离线回放，不依赖模型在跑，≤5 秒）。
+#
+# v0.7.13 变更（第 4 轮）：
+#   - 新增 R6 回放步（run_llm_replay_r6.py，FIX-R6-02 后校验 4 条）；
+#   - 新增真机质量探针步（tools\quality_probe.py --assert，FEAT-R6-01）：
+#     服务器未启动时退出码 2 → WARN 跳过，不阻塞离线 CI；不达标 → 失败。
 
 # PS 5.1 坑：$ErrorActionPreference=Stop 时原生进程写 stderr 会变成终止性 NativeCommandError，
 # 且 2>$null / *>$null 重定向拦不住（pytest 未装、后端测试写服务日志都会误杀整个门禁）。
@@ -106,6 +111,31 @@ Step 'LLM 回放（run_llm_replay.py）' {
 # 7) R5 回放（v0.7.12 新增）：纠错二段核验 / 查词退化 / 翻译闸门的 11 条录制回放
 Step 'R5 回放（run_llm_replay_r5.py）' {
     & $py tests\run_llm_replay_r5.py
+}
+
+# 8) R6 回放（v0.7.13 新增，FIX-R6-02）：后校验拒错改 / verified 语义 / why 净化 4 条录制回放
+Step 'R6 回放（run_llm_replay_r6.py）' {
+    & $py tests\run_llm_replay_r6.py
+}
+
+# 9) 真机质量探针（FEAT-R6-01，v0.7.13 新增）：需要 llama-server 已加载 3B + 后端在跑。
+#    未启动（退出码 2）→ 打印 WARN 跳过，不阻塞离线 CI；--assert 不达标（退出码 1）→ 失败。
+Write-Host "`n=== 真机质量探针（quality_probe.py --assert） ===" -ForegroundColor Cyan
+$probeExit = 2
+try {
+    & $py tools\quality_probe.py --assert --limit 0
+    $probeExit = $LASTEXITCODE
+} catch {
+    $probeExit = 1
+}
+$global:LASTEXITCODE = 0
+if ($probeExit -eq 2) {
+    Write-Host '  ⚠ 服务器未启动（8766/8080 不可达）——跳过质量探针（WARN，不计失败）。' -ForegroundColor Yellow
+} elseif ($probeExit -eq 0) {
+    Write-Host '  ✓ 真机质量探针 通过' -ForegroundColor Green
+} else {
+    $failed += '真机质量探针'
+    Write-Host "  !! 真机质量探针 失败（exit $probeExit）" -ForegroundColor Red
 }
 
 Write-Host "`n================ 门禁结果 ================" -ForegroundColor $(if ($failed.Count) { 'Red' } else { 'Green' })

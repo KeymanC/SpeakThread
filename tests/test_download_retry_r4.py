@@ -16,6 +16,7 @@ import os
 import sys
 import time
 import types
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -78,6 +79,13 @@ class WorkerRetryTest(unittest.TestCase):
         dm.DOWNLOAD_MGR._tasks.pop(self._mid, None)
 
     def tearDown(self):
+        # FIX-R6-10（v0.7.13）：先等本轮 worker 线程退出再摘任务记录——
+        # 上一用例（如 test_cancel_during_backoff）的 worker 可能在 tearDown 弹出
+        # _tasks[mid] 之后才走到取消/失败分支，晚到的 _update 会把下一用例新建的
+        # 同 mid 任务改成 cancelled（产品层 run_id 护栏兜底，这里再堵住源头）。
+        for th in threading.enumerate():
+            if th.name == f"dl-{self._mid}" and th.is_alive():
+                th.join(3)
         dm.DOWNLOAD_MGR._tasks.pop(self._mid, None)
         # 清掉本测试在临时 DATA_DIR 里造的假模型文件（否则同会话后面的 sha256 校验用例会看到半成品）
         import shutil

@@ -1,0 +1,22 @@
+{
+  "id": "r6-33-perfect-participle",
+  "note": "FIX-R6-02（v0.7.13）：「I have went」→「I have gone」（过去分词改对）——后校验通过 + 二段核验 ok:true → 采纳，source=llm、verified=true、confidence=medium",
+  "endpoint": "/api/llm/grammar",
+  "request": {
+    "text": "I have went to Beijing before.",
+    "endpoint": "http://127.0.0.1:8080"
+  },
+  "llm_replies": [
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"have went\", \"fix\": \"have gone\", \"why\": \"现在完成时要用过去分词 gone\"}], \"better\": \"\"}",
+    "{\"ok\": true, \"reason\": \"gone 是 go 的过去分词，改对了\"}"
+  ],
+  "expect": {
+    "status": 200,
+    "verdict": "issue",
+    "source": "llm",
+    "corrected_contains": ["have gone to Beijing"],
+    "verified": true,
+    "confidence": "medium",
+    "llm_calls": 2
+  }
+}
