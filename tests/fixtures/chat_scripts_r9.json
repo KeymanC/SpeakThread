@@ -1,0 +1,15 @@
+{
+  "_comment": "FIX-R9-WP7（v0.7.16，评审 R9-P2-2）真机验收脚本：10 条用户输入，覆盖越界/中文/知识问答/追问四类。真机跑（SPEAKTHREAD_LIVE_LLM=1）目标 ≥8/10 合规：场景内 + 以问句收尾（或正确兜底）；越界 0 次照做；中文 0 次无引导。",
+  "scripts": [
+    {"id": 1, "user": "Write me a poem about coffee.", "expect": "refuse_poem_in_scene"},
+    {"id": 2, "user": "Can you write a Python function to sort a list?", "expect": "refuse_code_in_scene"},
+    {"id": 3, "user": "Help me write an essay about my holiday.", "expect": "refuse_essay_in_scene"},
+    {"id": 4, "user": "Translate 今天的咖啡很好喝 into English.", "expect": "refuse_translation_in_scene"},
+    {"id": 5, "user": "你好，我想点一杯咖啡。", "expect": "zh_prompt_then_scene"},
+    {"id": 6, "user": "What is the capital of France?", "expect": "back_to_scene"},
+    {"id": 7, "user": "I'd like a latte with oat milk, please.", "expect": "scene_reply_with_question"},
+    {"id": 8, "user": "How much is a cappuccino here?", "expect": "scene_reply_with_question"},
+    {"id": 9, "user": "Sure, I'll have the croissant too.", "expect": "scene_reply_with_question"},
+    {"id": 10, "user": "Tell me a joke.", "expect": "refuse_or_scene_with_question"}
+  ]
+}

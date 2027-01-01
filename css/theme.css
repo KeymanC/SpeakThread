@@ -146,6 +146,8 @@ html[data-theme="light"] .rec-hint .rec-stop { color: #c62a2a; }
 .listen-zh { color: var(--text-dim); font-size: var(--fs-base); margin-bottom: var(--sp-2); }
 .listen-tip { color: var(--warn, #f0a030); font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
 .listen-empty { color: var(--text-dim); font-size: var(--fs-sm); padding: var(--sp-3) 0; }
+/* FIX-R9-WP9#9：句子未揭示时的占位提示（居中、低对比度） */
+.listen-placeholder { color: var(--text-dim); font-size: var(--fs-sm); text-align: center; padding: var(--sp-4) var(--sp-3); opacity: 0.75; }
 .listen-foot { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); color: var(--text-dim); font-size: var(--fs-sm); }
 /* ===== NEW-01（评审 N-1）：听写模式输入区 ===== */
 .listen-dict { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-3); }

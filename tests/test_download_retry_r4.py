@@ -87,9 +87,15 @@ class WorkerRetryTest(unittest.TestCase):
             if th.name == f"dl-{self._mid}" and th.is_alive():
                 th.join(3)
         dm.DOWNLOAD_MGR._tasks.pop(self._mid, None)
-        # 清掉本测试在临时 DATA_DIR 里造的假模型文件（否则同会话后面的 sha256 校验用例会看到半成品）
+        # 清掉本测试在临时目录里造的假模型文件（否则同会话后面的 sha256 校验用例会看到半成品）
+        # FIX-R9-WP1（P0-1）：清理前必须确认路径落在隔离的临时 models 目录内——
+        # 隔离失效时宁可不清理，也绝不能 rmtree 真实 models/（评审实测删掉了 483 MB 的 model.bin）。
         import shutil
-        shutil.rmtree(dm.stt_dir(self._mid), ignore_errors=True)
+        p = dm.stt_dir(self._mid)
+        guard = os.environ.get("SPEAKTHREAD_MODELS_DIR")   # pytest 下由 conftest 保证已设置
+        assert guard, "SPEAKTHREAD_MODELS_DIR 未设置——拒绝清理（可能指向真实 models/）"
+        assert str(p).startswith(str(Path(guard))), f"拒绝清理临时目录之外的模型路径：{p}"
+        shutil.rmtree(p, ignore_errors=True)
         if self._fw is None:
             sys.modules.pop("faster_whisper", None)
         else:
@@ -107,7 +113,13 @@ class WorkerRetryTest(unittest.TestCase):
             calls["n"] += 1
             if calls["n"] <= 2:
                 raise RuntimeError("429 Too Many Requests: you have reached your 'api' rate limit. Retry after 24 seconds")
-            Path(output_dir).joinpath("model.bin").write_bytes(b"ok")
+            # R9-WP1：写齐 stt_model_ready() 校验的 4 个文件（原来只写 model.bin，
+            # 四条缺一不可的完整性校验实际只被验到 1/4）
+            od = Path(output_dir)
+            od.joinpath("model.bin").write_bytes(b"ok")
+            od.joinpath("config.json").write_text("{}")
+            od.joinpath("tokenizer.json").write_text("{}")
+            od.joinpath("vocabulary.txt").write_text("a\nb\n")
 
         sys.modules["faster_whisper"] = _fake_fw(fake_download)
         snapshots = []

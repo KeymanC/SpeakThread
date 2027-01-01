@@ -141,6 +141,8 @@ body:not(.stt-ready) #daily-shadow { display: none !important; }
   padding: 3px 8px;
 }
 .corr-unverified-note { font-size: var(--fs-xs); color: var(--text-dim); margin: 4px 0 6px; }
+/* FIX-R9-WP5（v0.7.16）：unverified 气泡下的中性提示小字（低对比度，不打扰） */
+.corr-unverified-hint { font-size: var(--fs-xs); color: var(--text-dim); opacity: .85; margin: 2px 0 6px; }
 /* FIX-02（评审 F-2）：演示回复角标——醒目橙色小标签，可点击跳「后台」页排障 */
 .demo-tag {
   display: inline-block; margin-top: 6px; margin-left: 0; padding: 2px 8px;

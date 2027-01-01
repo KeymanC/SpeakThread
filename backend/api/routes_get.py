@@ -144,7 +144,11 @@ def _get_models_status(self, path):
 # NEW-02（v1.1）：首跑体检向导的模型层聚合——前端向导页调它拿 LLM/TTS/STT 三项状态
 #（backend 连通性由前端自己 ping /api/health；麦克风权限只能在前端测）
 def _get_onboarding_check(self, path):
-    from model_runtime import running_alias, alias_of
+    # 2027-01-02 性能修复（用户反馈「体检向导缓慢」）：旧版每次体检都用
+    # running_alias() 裸探 8080（超时 3s、无缓存）——在「连接被拒」返回慢的
+    # 机器上（实测本机 ~2s），体检要等满探活才出结果。改用 _guard_running_alias()：
+    # 1s 超时 + 5s TTL 缓存（与 M-04 守卫同一口径），连续体检/复检几乎零等待。
+    from model_runtime import _guard_running_alias, alias_of
     from models import recommend_llm_id
     stt_paths = stt_installed_paths()
     items = []
@@ -156,7 +160,7 @@ def _get_onboarding_check(self, path):
     rec_id = recommend_llm_id()
     installed_llms.sort(key=lambda x: 0 if x["id"] == rec_id else 1)
     try:
-        running = running_alias()
+        running = _guard_running_alias()
     except Exception:
         running = None
     running_entry = next((x for x in llm_local if running and (alias_of(x) or "") == running), None)
@@ -447,7 +451,8 @@ def _get_export(self, path):
                 # FEAT-01：课时记录随整包导出（新增字段——旧工具忽略未知键，向后兼容）
                 "lessonRuns": lesson_runs,
                 # FEAT-02：弱点画像缓存 + 事件日志（派生数据，导入时可整体重建）
-                "weakness": weakness, "weaknessLog": weakness_log,
+                # FIX-R9-WP9#8（v0.7.16）：空日志导出骨架而非 {}，避免回灌时误报警
+                "weakness": weakness, "weaknessLog": weakness_log or {"schemaVersion": 1, "events": []},
                 # FEAT-R3-04：纠错准确性反馈（纯新增，向后兼容）
                 "grammarFeedback": grammar_feedback,
                 # R8 WP5：真值入包（纯新增键，旧工具忽略——向后兼容）

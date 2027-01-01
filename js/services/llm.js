@@ -122,7 +122,8 @@ export async function grammarFeedback(text, signal) {
     const verdict = d.verdict || (d.applied === true ? 'issue' : (d.correct === true ? 'clean' : 'unverified'));
     if (verdict === 'unverified') {
       return { unverified: true, verdict: 'unverified', original: text,
-        summary: '可能有小问题，但没把握改——仅供参考' };
+        summary: '可能有小问题，但没把握改——仅供参考',
+        hint: String(d.hint || '') };   // FIX-R9-WP5：后端中性提示透传给气泡下灰字
     }
     if (verdict !== 'issue') return null;
     const detail = (Array.isArray(d.detail) ? d.detail : []).filter(x => x && (x.fragment || x.fix || x.why));
@@ -369,6 +370,9 @@ export async function llmReply(userText, { onDelta = null, abortSignal = null } 
     // 最后一帧不带结尾空行时不再丢尾部增量。
     // 🔵5（说明）：onDelta(full) 传的是【累计全文】而非增量——调用方按全文整体
     // 替换气泡内容（session.js），后续维护者不要按「增量拼接」使用否则会重复文本。
+    // FIX-R7-08（v0.7.14）：护栏帧 {"replace":最终文本,"guard":类型} —— replace 覆盖
+    // 已累积的 full（后端「累积后一次性发帧」协议）；guard 仅留痕供调试/统计，不展示给用户。
+    let lastGuard = '';
     const feedLine = line => {
       if (!line.startsWith('data:')) return;
       const payload = line.slice(5).trim();
@@ -376,7 +380,14 @@ export async function llmReply(userText, { onDelta = null, abortSignal = null } 
       let obj;
       try { obj = JSON.parse(payload); } catch (_) { return; }
       if (obj && typeof obj === 'object' && obj.error) throw new Error(obj.error);
-      // 对象帧 {delta/content} 与字符串帧 "text" 都算有效增量
+      // FIX-R7-08：护栏替换帧优先于增量帧
+      if (obj && typeof obj === 'object' && typeof obj.replace === 'string') {
+        full = obj.replace;
+        lastGuard = String(obj.guard || '');
+        if (onDelta) onDelta(full);
+        return;
+      }
+      // 对象帧 {delta/content} 与字符串帧 "text" 都算有效增量（{"start":true} 无内容 → 忽略）
       const piece = typeof obj === 'string' ? obj : (obj && (obj.delta || obj.content) || '');
       if (piece) { full += piece; if (onDelta) onDelta(full); }
     };

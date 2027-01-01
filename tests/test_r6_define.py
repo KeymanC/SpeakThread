@@ -201,12 +201,14 @@ class DefineFeedbackR6Test(unittest.TestCase):
 
     def test_07_feedback_isolated_per_user(self):
         """别的用户没点过 👎 → 同一词照常走 LLM（反馈按 uid 隔离）。"""
+        # FIX-R9-WP4（v0.7.16）：gadget 已收录离线词典 → 改用未收录的 quaxo 走 LLM 路径
+        # （各测试文件用不同未收录词，避免进程内查词缓存串扰）
         rb, cb = _req(self.base, "POST", "/api/users", {"name": "查词R6隔离用户B"})
         assert cb == 200, rb
         def fake(*a, **k):
-            return '{"phonetic": "", "meaning": "n. 小部件；n. 装置", "example": "This gadget works well."}'
+            return '{"phonetic": "", "meaning": "n. 小部件；n. 装置", "example": "This quaxo works well."}'
         with patch("api.routes_post.llm_chat", fake):
-            d, c = self._define({"word": "gadget", "endpoint": "http://127.0.0.1:8080"},
+            d, c = self._define({"word": "quaxo", "endpoint": "http://127.0.0.1:8080"},
                                 token=rb["token"])
         self.assertEqual(c, 200)
         self.assertIs(d.get("found"), True)

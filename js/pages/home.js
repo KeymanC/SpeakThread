@@ -215,17 +215,21 @@ async function renderFirstVisitModels() {
     let running = '';
     if (rc && rc.ok) { try { const rcd = await rc.json(); running = (rcd.running && rcd.running.alias) || ''; } catch (_) {} }
     const LABEL = { llm: '💬 对话模型 LLM', stt: '🎤 语音识别 STT', tts: '🔊 语音模型 TTS' };
+    let greens = 0;
     const chips = Object.keys(LABEL).map(k => {
       const ok = models.some(m => m.kind === k && m.installed);
       if (k === 'llm') {
-        if (running) return `<span class="chip ok">${LABEL[k]} ✅ 运行中（${esc(running)}）</span>`;
+        if (running) { greens += 1; return `<span class="chip ok">${LABEL[k]} ✅ 运行中（${esc(running)}）</span>`; }
         if (ok) return `<span class="chip warn">${LABEL[k]} ⬇️ 已下载未启用（点卡片/体检向导的「▶ 立即启用」）</span>`;
         return `<span class="chip warn">${LABEL[k]} ⬇️ 待下载</span>`;
       }
+      if (ok) greens += 1;
       return `<span class="chip${ok ? ' ok' : ' warn'}">${LABEL[k]} ${ok ? '✅ 已就绪' : '⬇️ 待下载'}</span>`;
     }).join(' ');
     box.innerHTML = '<div class="fv-model-note">模型准备情况：</div>' + chips;
     box.hidden = false;
+    // FIX-R9-WP9#10（v0.7.16）：返回「三 chip 全绿」供 refreshFirstVisit 折叠引导卡
+    return greens === 3;
   } catch (_) { box.hidden = true; box.innerHTML = ''; }
 }
 export async function refreshFirstVisit() {
@@ -254,7 +258,22 @@ export async function refreshFirstVisit() {
   }
   card.style.display = visited ? 'none' : 'flex';
   if (hero) hero.style.display = visited ? '' : 'none'; // 首访时 hero 换成引导卡（文档 2.1.4）
-  if (!visited && backendOnline) await renderFirstVisitModels();
+  // FIX-R9-WP9#10（v0.7.16）：三类模型 chip 全绿时四步卡不再占首屏——
+  // 折叠为一行摘要条「✅ 模型已就绪 · 开始对话 →」，hero 重新显示；
+  // 四步文案仍在「🩺 体检向导」里可查
+  // 2027-01-02 修复「首页没模型提示」：原来用 backendOnline 门控——checkBackend 的
+  // /api/health 探测一旦超时（慢机器/后端还在预热），模型状态行永远不渲染。
+  // renderFirstVisitModels 自身失败时会隐藏状态行，无需外部门控：首访用户始终尝试渲染。
+  if (!visited) {
+    const allGreen = await renderFirstVisitModels();
+    if (allGreen) {
+      card.innerHTML = '<div class="fv-ready-bar"><span class="chip ok">✅ 模型已就绪</span>'
+        + '<button class="btn btn-primary btn-sm" id="fv-go">开始对话 →</button></div>';
+      const go = card.querySelector('#fv-go');
+      if (go) go.addEventListener('click', () => { location.hash = '#chat'; });
+      if (hero) hero.style.display = '';
+    }
+  }
 }
 export function markVisited() { localStorage.setItem(visitedKey(), '1'); refreshFirstVisit(); }
 

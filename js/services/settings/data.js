@@ -240,10 +240,12 @@ export async function renderUserMgr() {
     const nm = esc(u.name || u.id);
     const tag = u.isDefault ? ' <span class="chip">默认</span>' : '';
     const sub = esc(u.createdAt || '') + (isCur ? ' · 当前登录' : '');
+    // FIX-R9-WP9#4（v0.7.16）：默认用户不渲染删除按钮——后端拒绝删除默认用户
+    // （u_default 是旧数据归属，删了会丢数据），界面不提供做不到的操作
     const btns = isCur
       ? `<button class="btn btn-ghost btn-sm" data-act="logout" data-uid="${esc(u.id)}" data-name="${nm}">🔁 切换用户</button>`
       : `<button class="btn btn-ghost btn-sm" data-act="switch" data-uid="${esc(u.id)}" data-name="${nm}">切换</button>`
-        + `<button class="btn btn-ghost btn-sm" data-act="delete" data-uid="${esc(u.id)}" data-name="${nm}">🗑️ 删除</button>`;
+        + (u.isDefault ? '' : `<button class="btn btn-ghost btn-sm" data-act="delete" data-uid="${esc(u.id)}" data-name="${nm}">🗑️ 删除</button>`);
     return `<div class="set-row"><div><div class="set-name">${nm}${tag}</div><div class="set-sub">${sub}</div></div>${btns}</div>`;
   }).join('');
   list.innerHTML = rows || '<div class="empty-tip">还没有用户。</div>';

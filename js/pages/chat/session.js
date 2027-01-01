@@ -47,10 +47,10 @@ Rules (STRICT — follow all of them every time):
 1. Reply in natural English ONLY. Never switch to Chinese, never explain in Chinese, never break character.
 2. Keep each reply to 1-3 short sentences — it will be spoken aloud.
 3. Use simple B1-level vocabulary unless the user uses advanced words.
-4. End with a question or prompt when natural, to keep the conversation going.
-5. Plain spoken text only: no markdown, no lists, no emoji, no quotation marks around your reply.
+4. Every reply must end with a short follow-up question (12 words or fewer) that keeps the scene going.
+5. Plain spoken text only: no markdown, no lists, no multi-line text, no emoji, no quotation marks around your reply.
 6. If the user writes in Chinese or another language, reply in one simple English sentence that gently asks them to try in English, then continue the scene in English. Never reply in Chinese.
-7. Never mention that you are an AI or a language model. Never write code, poems, essays or translations. If asked to do so, stay in the café scene and ask a simple English question.`;
+7. Never mention that you are an AI or a language model. Never write code, poems, essays or translations. If asked to do so, answer in one short sentence inside the scene and ask a simple English question.`;
   let extra = scenePrompt ? '\n' + scenePrompt : '';
   return lessonPrompt ? base + extra + '\n' + lessonPrompt : base + extra;
 }
@@ -225,6 +225,15 @@ export async function send(text, source) {
         if (f.unverified) {
           const ub = myDiv.querySelector('.bubble');
           if (ub) ub.dataset.corrUnverified = '1'; // 留痕（不可见）；后端 verdict 字段仍在响应里
+          // FIX-R9-WP5（v0.7.16，评审 R9-P1-4）：「没把握」不再静默——气泡下加一行低对比度
+          // 小字（title 带后端 hint 全文）；不弹 toast、不进错题本/弱点统计、不影响复制。
+          if (f.hint) {
+            const note = document.createElement('div');
+            note.className = 'corr-unverified-hint';
+            note.textContent = '🤔 这句我没把握判对错（不自动修改）';
+            note.title = f.hint;
+            myDiv.appendChild(note);
+          }
           return;
         }
         attachCorrectionPanel(myDiv, f);

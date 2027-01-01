@@ -20,8 +20,8 @@ import { esc, toast } from '../core/dom.js';
 import { attachScorePanel, recordAndScore, diffSentence } from '../services/practice.js';
 import { reportDrillDone, markFocusDone } from '../services/learnerProfile.js'; // R8 WP2（AC-WP2-05）：跟读打分 → 自动点亮今日重点「听读」
 import { reportProgress } from '../services/progress.js'; // 评审BUG-07：跟读耗时计入学习时长；FIX-03：听读统计透传后端
-import { ttsSpeakBtn } from '../services/tts.js';
-import { slowPlaybackRate } from '../services/settings/voice.js'; // 2026-12-30：🐢 慢速倍率走「慢速播放速度」设置（0.75×/0.5×）
+import { ttsSpeak, ttsSpeakBtn } from '../services/tts.js';
+import { slowPlaybackRate, voiceSettings } from '../services/settings/voice.js'; // 2026-12-30：🐢 慢速倍率走「慢速播放速度」设置（0.75×/0.5×）；FIX-R9-WP9#9：进页自动朗读看「自动朗读」开关
 import { backendOnline } from '../services/models.js';    // NEW-01：听写错题归档需要后端在线
 import { pickNextSentence } from './chat/fixbook.js';    // FEAT-R6-03：下一句选题（纯函数，node 可测）
 import { LISTEN_MODE_KEY as MODE_KEY, LISTEN_BEST_KEY as BEST_KEY, LISTEN_DONE_KEY as DONE_KEY,
@@ -56,7 +56,7 @@ const metaEl = $('listen-meta'), sentenceEl = $('listen-sentence'), zhEl = $('li
   btnReveal = $('btn-listen-reveal'), btnNext = $('btn-listen-next'), btnMode = $('btn-listen-mode'),
   btnRetry = $('btn-listen-retry'), btnBestReset = $('btn-listen-best-reset'),
   btnDict = $('btn-listen-dict'), dictWrap = $('listen-dict'), dictInput = $('listen-dict-input'),
-  btnDictSubmit = $('btn-listen-dict-submit');
+  btnDictSubmit = $('btn-listen-dict-submit'), placeholderEl = $('listen-placeholder'); // FIX-R9-WP9#9
 
 // ---------- 题库加载（失败可重试） ----------
 async function loadItems() {
@@ -82,6 +82,7 @@ async function loadItems() {
   return loadPromise;
 }
 function showEmpty(failed) {
+  if (placeholderEl) placeholderEl.hidden = true; // FIX-R9-WP9#9：空态时占位提示让位
   emptyEl.hidden = false;
   btnRetry.hidden = !failed;
   emptyEl.textContent = failed
@@ -132,6 +133,9 @@ export async function initListeningPage() {
   await syncFromServer();
   await migrateLegacyLocal();
   await loadItems();
+  // FIX-R9-WP9#9（v0.7.16）：进页后若「自动朗读」开着 → 自动播一次当前句
+  // （ttsSpeak 内部：开关关→跳过；TTS 未就绪→走 60 秒节流提示，不刷屏）
+  if (pool.length && cur && voiceSettings.tts !== false) ttsSpeak(cur.en);
 }
 
 // ---------- 筛选 ----------
@@ -212,6 +216,8 @@ function selectSentence(it) {
   lastId = it.id;
   // 重置 UI：隐藏句子/提示/评分/空提示，收起跟读按钮；
   // NEW-01：听写模式隐藏「揭示」（防止提前看答案）、显示输入区；跟读模式相反
+  // FIX-R9-WP9#9：句子未揭示 → 显示占位提示（避免首屏大面积空白）
+  if (placeholderEl) placeholderEl.hidden = false;
   emptyEl.hidden = true; btnRetry.hidden = true;
   sentenceEl.hidden = true; sentenceEl.textContent = '';
   zhEl.hidden = true; zhEl.textContent = '';
@@ -444,6 +450,7 @@ if (btnReveal) btnReveal.addEventListener('click', () => {
   reveal();
 });
 function reveal() {
+  if (placeholderEl) placeholderEl.hidden = true; // FIX-R9-WP9#9：已揭示，占位提示让位
   sentenceEl.innerHTML = esc(cur.en);
   zhEl.textContent = cur.zh || '';
   tipEl.textContent = cur.tip ? `💡 ${cur.tip}` : '';

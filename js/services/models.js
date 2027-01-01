@@ -467,9 +467,11 @@ function afterDownloadDone(card, id) {
 
 // ---------- 删除模型（P2-3：DELETE /api/models/{id}，删除后卡片回到未下载可重新下载） ----------
 export function fmtDisk(bytes) {
-  if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(1) + ' GB';
-  if (bytes >= 1024 ** 2) return Math.round(bytes / 1024 ** 2) + ' MB';
-  return Math.round(bytes / 1024) + ' KB';
+  // FIX-R9-WP9#3（v0.7.16）：统一十进制单位——标称 size（"486 MB"）与实测都按
+  // 1000 进位标 MB/GB/KB（旧版 1024 进位却标 MB，实测 464 "MB" 与标称 486 MB 打架）
+  if (bytes >= 1e9) return (bytes / 1e9).toFixed(1) + ' GB';
+  if (bytes >= 1e6) return Math.round(bytes / 1e6) + ' MB';
+  return Math.round(bytes / 1e3) + ' KB';
 }
 export async function deleteModel(card) {
   const id = card.dataset.id;

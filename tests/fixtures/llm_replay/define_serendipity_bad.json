@@ -1,14 +1,14 @@
 {
   "id": "define_serendipity_bad",
-  "desc": "3B 给英文释义（不合格）两次 → 200 found:false unverified，不 502",
+  "desc": "3B 给英文释义（不合格）两次 → 200 found:false unverified，不 502（v0.7.16：serendipity 已收录离线词典，改用未收录词走 LLM 路径）",
   "endpoint": "/api/llm/define",
   "request": {
-    "word": "serendipity",
+    "word": "zurfle",
     "endpoint": "http://127.0.0.1:8080"
   },
   "llm_replies": [
-    "{\"phonetic\": \"/\\u02ccser\\u0259n\\u02c8d\\u026ap\\u0259ti/\", \"meaning\": \"the occurrence of happy events by chance\", \"example\": \"It was pure serendipity.\"}",
-    "{\"phonetic\": \"/\\u02ccser\\u0259n\\u02c8d\\u026ap\\u0259ti/\", \"meaning\": \"finding good things by accident\", \"example\": \"Serendipity brought them together.\"}"
+    "{\"phonetic\": \"/\\u02ccz\\u0259rf\\u0259l/\", \"meaning\": \"the occurrence of happy events by chance\", \"example\": \"It was pure zurfle.\"}",
+    "{\"phonetic\": \"/\\u02ccz\\u0259rf\\u0259l/\", \"meaning\": \"finding good things by accident\", \"example\": \"Zurfle brought them together.\"}"
   ],
   "expect": {
     "status": 200,

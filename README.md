@@ -2,7 +2,7 @@
 
 > 完全本地运行的 AI 英语口语练习工具：语音对话、语法纠错、听读练习、情景课程、词汇卡与复习都在本机完成，不依赖云端 API。
 >
-> 当前版本：**0.7.15**（版本唯一来源：`backend/version.py`）
+> 当前版本：**0.7.16**（版本唯一来源：`backend/version.py`）
 
 ---
 
@@ -11,7 +11,7 @@
 - **AI 聊天**：TTS 示范朗读 → 录音跟读 → 本地 Whisper 转写 → 逐词打分；支持中文字幕、0.5× 慢速重播。
 - **语法纠错**：规则命中直接给出修正与对照；LLM 给出的改法先经二段核验，再以「🤔 AI 建议」呈现，需要点「👍 采纳 / 改一下再记」才计入复盘与错题本，也支持忽略或反馈「这条不对」。
 - **对话草稿**：未结束的对话自动保存在本机浏览器草稿中（按用户隔离，保留 7 天），刷新或重新打开可恢复。
-- **查词与词汇卡**：内置 929 词词库 + 165 条场景短语（如 `for here` 直接出卡）；模型查词有结果校验、超时预算与负缓存，不会无限等待。
+- **查词与词汇卡**：内置 929 个词条（词与短语）词库 + 165 条场景短语（如 `for here` 直接出卡）；模型查词有结果校验、超时预算与负缓存，不会无限等待。
 - **听读练习**：分类/难度筛选、听写逐词判分、可重写重答；跟读计 `listen_rounds`，听写计 `dictation_rounds`。
 - **情景课程**：19 门课程，支持分类与搜索，课程结束后生成小结。
 - **今日重点 / 复习**：按弱点画像推荐练习，支持按错题类目开练、到期复习、只看未掌握听读、推荐课程直达；词汇按 SM-2 简化间隔复习。
@@ -24,10 +24,10 @@
 
 ---
 
-## v0.7.15 更新说明
+## v0.7.16 更新内容（R9 修复与新增）
 
-- 修复了课程内容质量问题：修正词义、译文、对话角色与音标记音，重审全部 324 道小测答案，并对齐 108 课时的目标句、生词与对话，同时升级错题归类、结课判定与成果卡展示。
-- 修复小屏与键盘无障碍体验、草稿场景恢复、查词覆盖，加固本机数据安全边界与备份完整性，并新增内容真值与发布门禁自动化校验。
+- 修复：跑测试会误删语音识别模型、小测成绩接口未登录可读写；跟读评分对金额、时间、电话号码误判；查词改为内置离线词典（命中率与词性更准），语法纠错补齐 8 类高频错误并提示 “没把握”。
+- 改进：重写 216 道模板小测题；对话更贴场景并主动追问；修复查词按钮挤压、听读空卡、首页四步卡占满首屏等问题。
 
 ---
 
@@ -149,7 +149,7 @@ SpeakThread 0.7.15/
 │   └── version.py                 版本号唯一来源（APP_VERSION = "0.7.15"）
 ├── ✓ data/                        随包分发的内容题库
 │   ├── courses.json               19 门情景课程
-│   ├── vocab.json                 929 词
+│   ├── vocab.json                 929 个词条（词与短语）
 │   ├── listening.json             听读练习材料
 │   ├── daily_sentences.json       每日一句
 │   ├── glossary.json              165 条场景短语/术语
@@ -162,12 +162,12 @@ SpeakThread 0.7.15/
 │   ├── requirements.cuda.lock.txt NVIDIA CUDA wheels
 │   ├── requirements.dev.txt       开发/测试依赖
 │   └── cuda_probe.py / cuda_setup.py / probe_pkgs.py / test_cuda_a.py
-├── ✓ tests/                       回归测试（pytest 291 条 + node --test 41+ 条）
+├── ✓ tests/                       回归测试（后端：runtime\python\python.exe -m pytest tests；前端：node --test tests\*.test.mjs js\core\core.test.mjs）
 │   ├── fixtures/llm_replay/       LLM 离线回放样例
 │   ├── fixtures/llm_replay_r5/    v0.7.12 契约回放样例（11 条）
 │   ├── fixtures/llm_replay_r6/    v0.7.13 契约回放样例（4 条，FIX-R6-02）
 │   ├── fixtures/quality_probe_r6/ 真机质量探针输入集（语法 56 / 查词 83 / 翻译 30）
-│   ├── fixtures/quality_probe_r7/ v0.7.15 r7 语料冻结（反例 40 / 语法 49 / 查词 49 / 翻译 27 / 对抗 5）
+│   ├── fixtures/quality_probe_r7/ v0.7.14 r7 语料冻结（反例 40 / 语法 49 / 查词 49 / 翻译 27 / 对抗 5）
 │   ├── grammar_golden.jsonl       语法规则 golden 集（218 条）
 │   └── run_llm_replay*.py / run_grammar_golden.py
 ├── ✓ tools/                       辅助脚本（发布门禁 / 数据校验 / 模型启动器）
@@ -242,7 +242,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\smoke_release.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\precommit.ps1
 ```
 
-当前基线：后端 `291 passed`、前端 `node --test` 全绿、内容校验异常 0 条、三套 LLM 回放（R4/R5/R6）通过；真机质量探针需模型在跑才可用（未启动时发布门禁自动跳过并提示 WARN）。
+当前基线（v0.7.16 实测）：后端 `527 passed + 3 skipped（33 subtests）`、前端 `node --test` `108 pass` 全绿、内容真值审计 0 错 0 警、路由鉴权审计 0 漏网、语法 golden 全部通过；发布门禁 `tools\smoke_release.ps1` 支持 `-Quick` 快速模式，发布必须跑完整模式（含 LLM 回放、工作区干净检查、真机质量探针；E2E R8 在后端未启动时 WARN 跳过）。
 
 测试隔离：`tests\conftest.py` 会把数据目录重定向到临时目录并复制题库文件，不会修改真实 `data\`。
 

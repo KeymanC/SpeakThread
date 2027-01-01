@@ -13,6 +13,7 @@
  */
 import { authUid } from './auth.js';
 import { toast } from './dom.js';
+import { TIMEOUT } from './api.js';
 
 const ONBOARD_KEY = () => `lingoleap:${authUid()}:onboarded`;
 
@@ -171,13 +172,35 @@ async function renderWizard(items) {
   overlay.querySelector('#onb-start').addEventListener('click', () => { markOnboarded(); closeOverlay(); });
   overlay.querySelector('#onb-skip').addEventListener('click', () => { markOnboarded(); closeOverlay(); });
   overlay.querySelector('#onb-recheck').addEventListener('click', () => {
-    fetchChecks().then(items2 => renderWizard(items2)).catch(() => {});
+    renderLoadingOverlay();   // 复检也要有反馈（2027-01-02 体检慢的观感修复）
+    fetchChecks().then(items2 => renderWizard(items2)).catch(e => {
+      closeOverlay();
+      toast('⚠️ 复检失败——请确认后端在线后重试', 'error');
+    });
   });
 }
 
-/** 拉后端体检项（失败返回 null——调用方自行决定静默） */
+/** 加载占位卡：手动体检点击后先立即可见地弹出「正在检查…」，
+ *  避免 2027-01-02 用户反馈的「点了没反应/很慢」观感（体检聚合要 1~3 秒）。 */
+function renderLoadingOverlay() {
+  closeOverlay();
+  const overlay = document.createElement('div');
+  overlay.id = 'onb-overlay';
+  overlay.innerHTML = `<style>${CSS}</style>
+    <div id="onb-card" role="dialog" aria-label="体检加载中">
+      <h3>🩺 体检</h3>
+      <p class="onb-sub">⏳ 正在检查后端与模型状态，约 1~3 秒…</p>
+    </div>`;
+  document.body.appendChild(overlay);
+  const app = document.querySelector('.app');
+  if (app && 'inert' in app) app.inert = true;
+}
+
+/** 拉后端体检项（失败抛错——调用方自行决定静默或提示）。
+ *  2027-01-02：超时 4s→TIMEOUT.onboarding(10s)——慢机器上 4s 判死会让首跑体检
+ *  静默不弹、手动体检误报「后端不在线」。 */
 async function fetchChecks() {
-  const r = await fetch('/api/onboarding/check', { signal: AbortSignal.timeout(4000) });
+  const r = await fetch('/api/onboarding/check', { signal: AbortSignal.timeout(TIMEOUT.onboarding) });
   if (!r.ok) throw new Error(String(r.status));
   return (await r.json()).items || [];
 }
@@ -196,13 +219,18 @@ export async function maybeShowOnboarding() {
 export async function openOnboardingNow() {
   const existing = document.getElementById('onb-overlay');
   if (existing) return;                                          // 已开着，不重复弹
+  renderLoadingOverlay();                                        // 先弹加载占位，点击即刻有反馈
   let items = null;
-  try { items = await fetchChecks(); } catch (_) {
-    toast('⚠️ 后端不在线，体检不可用——请先运行 start.bat', 'error',
+  try { items = await fetchChecks(); } catch (e) {
+    closeOverlay();
+    const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    toast(timedOut
+      ? '⚠️ 体检请求超时——后端响应慢，请稍后再点一次重试'
+      : '⚠️ 后端不在线，体检不可用——请先运行 start.bat', 'error',
       { actionText: '去后台看日志', onAction: () => gotoBackendPage() });
     return;
   }
-  if (!items.length) { toast('后端没有可体检的项目', 'info'); return; }
+  if (!items.length) { closeOverlay(); toast('后端没有可体检的项目', 'info'); return; }
   await renderWizard(items);
 }
 

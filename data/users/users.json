@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "users": [
+    {
+      "id": "u_default",
+      "name": "默认用户",
+      "token": "W_nz6fIjy8dWjI-O6uMiDeHj94JRMcs7",
+      "createdAt": "2026-12-31 12:37:46",
+      "migratedFrom": "legacy"
+    }
+  ]
+}

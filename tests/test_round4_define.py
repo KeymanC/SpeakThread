@@ -80,36 +80,46 @@ class DefineFixTest(unittest.TestCase):
         if d.exists():
             shutil.rmtree(d)
 
+    def setUp(self):
+        # FIX-R7-03（v0.7.14）：正向缓存是进程内共享的 —— 每个用例前清掉，
+        # 否则 test_01 缓存的 resilient 会让 test_03 拿到 cached 回包（期望走 LLM 重试）。
+        from api import routes_post as rp
+        rp._DEFINE_POS.clear()
+        rp._DEFINE_NEG.clear()
+
     def _define(self, body):
         return _req(self.base, "POST", "/api/llm/define", body, token=self.token)
 
     def test_01_valid_llm_result(self):
-        reply = json.dumps({"phonetic": "/ˈrɛzɪliənt/", "meaning": "adj. 有韧性的",
-                            "example": "She is a resilient person who never gives up."})
+        # FIX-R9-WP4（v0.7.16）：resilient 已收录离线词典 → 改用未收录词 zurfle 走 LLM 路径
+        reply = json.dumps({"phonetic": "/ˈzɜːflɛnt/", "meaning": "adj. 有韧性的",
+                           "example": "He stayed a zurfle person who never gives up."})
         with patch("api.routes_post.llm_chat", lambda *a, **k: reply):
-            data, code = self._define({"word": "resilient", "endpoint": "http://127.0.0.1:8080"})
+            data, code = self._define({"word": "zurfle", "endpoint": "http://127.0.0.1:8080"})
         self.assertEqual(code, 200)
         self.assertEqual(data["phonetic"], "", "AI 音标不可验证 → 不回传")
-        self.assertIn("resilient", data["example"])
+        self.assertIn("zurfle", data["example"])
         self.assertEqual(data["source"], "llm")
 
     def test_02_example_not_containing_word_is_cleared(self):
+        # FIX-R9-WP4（v0.7.16）：serendipity 已收录离线词典 → 改用未收录词 snortle
         reply = json.dumps({"phonetic": "/ˈx/", "meaning": "n. 咖啡师",
                             "example": "The barista recommends today's special."})
         with patch("api.routes_post.llm_chat", lambda *a, **k: reply):
-            data, code = self._define({"word": "serendipity", "endpoint": "http://127.0.0.1:8080"})
+            data, code = self._define({"word": "snortle", "endpoint": "http://127.0.0.1:8080"})
         self.assertEqual(code, 200)
         self.assertEqual(data["example"], "", "例句不含该词 → 置空")
 
     def test_03_bad_meaning_retries_then_not_found(self):
         # FIX-R4-04（v0.7.12）：两次都不合格 → 不再 502 糊脸，改为诚实返回 200 {found:false}
+        # FIX-R9-WP4（v0.7.16）：改用未收录词 borzel（与 test_01/02 不同词，防进程内缓存串扰）
         calls = []
         def fake(endpoint, backend, model, messages, **kw):
             calls.append(1)
             return json.dumps({"phonetic": "/x/", "meaning": "adjective resilient",
                                "example": "x resilient y"})
         with patch("api.routes_post.llm_chat", fake):
-            data, code = self._define({"word": "resilient", "endpoint": "http://127.0.0.1:8080"})
+            data, code = self._define({"word": "borzel", "endpoint": "http://127.0.0.1:8080"})
         self.assertEqual(code, 200)
         self.assertIs(data.get("found"), False)
         self.assertEqual(data.get("reason"), "unverified")

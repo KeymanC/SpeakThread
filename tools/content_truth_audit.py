@@ -8,6 +8,8 @@
   1. 已知错误反例（forbidden）：数据文件命中禁止值 → 失败（固定错误码）
   2. 小测结构：答案下标合法/选项不重复不空/Q1、Q2 答案可追溯到本课 sentences/
      Q2≠Q3 同答案/quizRechecks 复核项
+     R9（WP8）新增：题面命中元语言模板正则 → ERROR（R9-QUIZ-TEMPLATE）；
+     选项数 <3 / trim 后重复 → ERROR；选项长度 >70 或极差 >45 → WARN
   3. 音标规范：p 包裹斜杠、无英式记音（əʊ、ɒ）混入默认美音模式
   4. 发牌顺序（P1-04）：weather/cash/the/a 进入前 200，前 100 无 B2+
   5. 覆盖欠账基线（P1-01，既有缺口，只升不降）：目标句/生词课内出现数、
@@ -52,7 +54,13 @@ def check_forbidden(fx: dict, data_dir: str, errors: list):
             errors.append(f"[{item['id']}] {rel} 命中禁止值「{item['match']}」——{item.get('note','')}")
 
 # ---------- 2. 小测结构 ----------
-def check_quizzes(courses: list, fx: dict, errors: list):
+# R9（WP8 / R9-P1-3）：元语言模板题面正则——命中即 ERROR
+R9_QUIZ_TEMPLATE_RE = re.compile(r"(本课的目标句型|下面哪句英语最合适|这一课里，哪一句|这一课的目标)")
+QUIZ_OPT_LEN_WARN = 70   # 单选项长度 WARN 线
+QUIZ_SPREAD_WARN = 45    # 选项长度极差 WARN 线
+
+
+def check_quizzes(courses: list, fx: dict, errors: list, warnings: list):
     n = 0
     for course in courses:
         cid = course["id"]
@@ -67,13 +75,22 @@ def check_quizzes(courses: list, fx: dict, errors: list):
             for qi, item in enumerate(quiz):
                 opts = item.get("options", [])
                 a = item.get("answer")
+                q = item.get("q", "")
+                if R9_QUIZ_TEMPLATE_RE.search(q):
+                    errors.append(f"[R9-QUIZ-TEMPLATE] {cid} L{li+1} Q{qi+1} 题面命中元语言模板: {q[:30]}…")
+                if len(opts) < 3:
+                    errors.append(f"[QUIZ-MIN3] {cid} L{li+1} Q{qi+1} 选项数 {len(opts)} < 3")
                 if not opts or any(not o.strip() for o in opts):
                     errors.append(f"[QUIZ-EMPTY] {cid} L{li+1} Q{qi+1} 空选项")
                 if not isinstance(a, int) or not (0 <= a < len(opts)):
                     errors.append(f"[QUIZ-RANGE] {cid} L{li+1} Q{qi+1} 答案下标越界: {a!r}")
                     continue
-                if len(set(opts)) != len(opts):
-                    errors.append(f"[QUIZ-DUP] {cid} L{li+1} Q{qi+1} 选项重复")
+                trimmed = [o.strip() for o in opts]
+                if len(set(trimmed)) != len(trimmed):
+                    errors.append(f"[QUIZ-DUP] {cid} L{li+1} Q{qi+1} 选项重复（trim 后）")
+                lens = [len(o) for o in opts]
+                if max(lens) > QUIZ_OPT_LEN_WARN or (max(lens) - min(lens)) > QUIZ_SPREAD_WARN:
+                    warnings.append(f"[QUIZ-LENGTH] {cid} L{li+1} Q{qi+1} 选项长度 {max(lens)}/极差 {max(lens)-min(lens)}")
                 if qi in (0, 1) and sents and opts[a] not in sents:
                     errors.append(f"[QUIZ-TRACE] {cid} L{li+1} Q{qi+1} 答案不在本课目标句集合: {opts[a]!r}")
                 keys.append(opts[a])
@@ -183,7 +200,7 @@ def run_audit(data_dir: str = None, strict: bool = False, verbose: bool = True):
     data_dir = data_dir or os.path.join(ROOT, "data")
     fx_path = os.path.join(ROOT, "tests", "fixtures", "content_truth_r8.json")
     fx = load_fixture(fx_path)
-    errors, warnings = [], []
+    errors, warnings = [], []  # warnings：R9 起真实收集（选项长度等软告警）
 
     # 数据加载
     try:
@@ -194,7 +211,7 @@ def run_audit(data_dir: str = None, strict: bool = False, verbose: bool = True):
         return 1, [f"[LOAD] 数据加载失败: {e}"], []
 
     check_forbidden(fx, data_dir, errors)
-    check_quizzes(courses, fx, errors)
+    check_quizzes(courses, fx, errors, warnings)
     check_ipa(vocab, errors)
     check_dealing(vocab, fx, errors)
     check_coverage(courses, fx, errors, strict)
@@ -234,6 +251,8 @@ def main(argv=None) -> int:
         print(f"错误 {len(errors)} · 告警 {len(warnings)}")
         for e in errors:
             print("  ✗", e)
+        for w in warnings:
+            print("  ⚠", w)
         print("✅ 内容真值审计通过" if code == 0 else "❌ 内容真值审计失败")
     return code
 

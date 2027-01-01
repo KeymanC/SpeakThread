@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""FEAT-R7-02（v0.7.14）契约测试：核心高频词库覆盖 + glossary 场景短语。
+r"""FEAT-R7-02（v0.7.14）契约测试：核心高频词库覆盖 + glossary 场景短语。
 
 文档 §FEAT-R7-02 指定的 2 条用例：
   test_vocab_core_coverage —— 直接读 data/vocab.json：

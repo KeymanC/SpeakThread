@@ -89,7 +89,10 @@ export function renderWordbook() {
             <button class="btn btn-ghost btn-sm wb-del" data-word="${esc(i.w)}">🗑️ 删除</button>
           </div>
         </div>`).join('')
-      : '<div class="empty-tip">没有匹配的生词，换个分类或清空搜索试试 🐾</div>';
+      // FIX-R9-WP9#7（v0.7.16）：区分两种空——生词本本身为空 vs 筛选无结果
+      : (items.length === 0
+          ? '<div class="empty-tip">生词本还是空的：在对话里点单词 → 加入生词本，或在词卡上点 ☆ 收藏。📖</div>'
+          : '<div class="empty-tip">没有匹配的生词，换个分类或清空搜索试试 🐾</div>');
     // 点击词条 → 走 /api/tts/speak 朗读发音（ttsSpeak 内部走后端合成音频）
     wbList.querySelectorAll('.wb-card').forEach(c =>
       c.addEventListener('click', () => ttsSpeak(c.dataset.word)));

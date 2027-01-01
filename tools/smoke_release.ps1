@@ -99,6 +99,11 @@ Step '内容真值审计（content_truth_audit.py）' {
     & $py tools\content_truth_audit.py
 }
 
+# 4.7) 路由鉴权审计（R9 WP2，P0-2 防再漏：私有前缀 × 路由全集交叉核对）
+Step '路由鉴权审计（api_auth_audit.py）' {
+    & $py tools\api_auth_audit.py
+}
+
 # 4.6) E2E 可见性/移动/键盘（R8 WP7）：后端未启动（exit 2）→ WARN 跳过，不阻塞离线自检
 Write-Host "`n=== E2E R8（e2e_r8.py） ===" -ForegroundColor Cyan
 $e2eExit = 0

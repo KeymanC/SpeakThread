@@ -1,0 +1,21 @@
+{
+  "tasks": {
+    "whisper-small": {
+      "modelId": "whisper-small",
+      "kind": "stt",
+      "state": "done",
+      "phase": "stt",
+      "done": 486100300,
+      "total": null,
+      "speedBps": 0.0,
+      "etaSec": null,
+      "attempt": 0,
+      "maxAttempts": 3,
+      "message": "STT 模型下载完成",
+      "errorCode": null,
+      "startedAt": "2027-01-02T00:42:24+08:00",
+      "updatedAt": "2027-01-02T00:42:29+08:00",
+      "finishedAt": "2027-01-02T00:42:29+08:00"
+    }
+  }
+}

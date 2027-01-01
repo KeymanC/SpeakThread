@@ -42,9 +42,13 @@ export function authUid() { return currentUid(); }
 const _origFetch = window.fetch.bind(window);
 // FIX-R3-10：私有接口前缀（与 backend/handler.py PRIVATE_API_PREFIXES 同口径）——
 // 未登录（无 token）时不发这些请求：避免首屏一条 401 噪音，也避免触发下方 reload 兜底
+// FIX-R9-WP2：与后端 handler.py PRIVATE_API_PREFIXES 完全一致（tests/test_quiz_auth_r9.py
+// 的 test_frontend_private_prefix_parity 钉死）——后端新增私有前缀时两边必须同步。
 const PRIVATE_API_PREFIXES = ['/api/progress', '/api/reviews', '/api/chats', '/api/mistakes',
   '/api/custom', '/api/export', '/api/restore', '/api/data/', '/api/today-plan',
-  '/api/stats', '/api/whoami', '/api/lesson-runs', '/api/weakness', '/api/grammar/feedback'];
+  '/api/stats', '/api/whoami', '/api/lesson-runs', '/api/weakness', '/api/grammar/feedback',
+  '/api/llm/define/feedback', '/api/backend', '/api/runtime', '/api/env/repair',
+  '/api/quiz/attempts'];
 window.fetch = async function (input, init) {
   let url = typeof input === 'string' ? input : (input && input.url) || '';
   const isApi = url.startsWith('/api/') || url.startsWith('/api') || /\/api\//.test(url);
@@ -269,9 +273,13 @@ function removeGate() {
 //    （登录成功后 location.reload()，不会走到后续启动序列）
 // ------------------------------------------------------------------
 export async function ensureAuthGate() {
-  // FIX-R3-10：欢迎层首帧即出（不等 /api/users 返回）；已有有效登录态时随后撤掉
+  // 修复「登录界面一闪而过」：旧版（FIX-R3-10）无条件首帧建门壳，已登录用户
+  // whoami 校验通过后立刻撤掉——每次启动都看到登录门闪一下。现改为：
+  // 仅无登录态时才首帧弹门（保留 FIX-R3-10 首帧即出口径）；已有登录态时
+  // 静默校验，校验失败（401 token 失效）才弹门。
+  const a0 = getAuth();
   let shellShown = false;
-  try { ensureGateShell(); shellShown = true; } catch (_) {}
+  if (!a0) { try { ensureGateShell(); shellShown = true; } catch (_) {} }
   let users = null;
   try {
     const r = await _origFetch('/api/users', { signal: AbortSignal.timeout(3000) });

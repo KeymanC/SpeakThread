@@ -1,0 +1,1003 @@
+# phrasal_verbs_r9.txt — R9 WP4 离线词典短语动词保留表（≥600 条）
+# 来源：扫描 ECDICT（MIT License © skywind3000）基础动词+介词/副词组合，人工种子补齐常用三词短语
+# 消费方：tools/build_offline_dict.py（命中即保留，不受词频裁剪影响）；backend/dict_store.py 查短语动词
+break apart
+break away
+break away from
+break down
+break down into
+break in
+break into
+break loose
+break off
+break out
+break out into
+break over
+break through
+break up
+break up into
+bring about
+bring along
+bring around
+bring back
+bring down
+bring in
+bring off
+bring on
+bring out
+bring over
+bring through
+bring together
+bring up
+bump into
+burn out
+call about
+call away
+call back
+call by
+call down
+call in
+call off
+call on
+call out
+call over
+call together
+call up
+calm down
+carry along
+carry away
+carry back
+carry down
+carry off
+carry on
+carry on with
+carry out
+carry over
+carry through
+catch on
+catch on to
+catch out
+catch up
+catch up with
+check in
+check off
+check on
+check out
+check out of
+check over
+check through
+check up
+check up with
+chew on
+clear away
+clear in
+clear off
+clear out
+clear up
+close about
+close by
+close down
+close in
+close off
+close on
+close out
+close over
+close together
+close up
+come about
+come across
+come along
+come along with
+come apart
+come around
+come around to
+come away
+come back
+come by
+come down
+come down to
+come down with
+come in
+come in for
+come in with
+come off
+come on
+come out
+come out of
+come out with
+come over
+come through
+come together
+come true
+come up
+come up to
+come up with
+cool down
+cool off
+cool out
+count by
+count down
+count in
+count off
+count on
+count out
+count up
+count up to
+cover in
+cover over
+cover up
+cover up for
+cross off
+cross out
+cross over
+cross up
+cut about
+cut across
+cut away
+cut back
+cut down
+cut in
+cut off
+cut on
+cut out
+cut out for
+cut over
+cut through
+cut up
+deal in
+deal out
+dig down
+dig in
+dig out
+dig up
+do away with
+do by
+do down
+do in
+do out
+do over
+do up
+do with
+draw ahead
+draw apart
+draw away
+draw back
+draw down
+draw in
+draw off
+draw on
+draw out
+draw together
+draw up
+dress down
+dress in
+dress out
+dress up
+drink down
+drink in
+drink up
+drive around
+drive away
+drive back
+drive by
+drive down
+drive in
+drive off
+drive on
+drive out
+drive out of
+drive up
+drop across
+drop around
+drop away
+drop back
+drop back into
+drop by
+drop down
+drop in
+drop off
+drop on
+drop out
+drop out of
+drop over
+drop through
+end up
+enter on
+enter up
+face about
+face away
+face down
+face off
+face on
+face out
+face up
+face up to
+fall about
+fall across
+fall apart
+fall asleep
+fall away
+fall back
+fall back to
+fall behind
+fall down
+fall for
+fall in
+fall in for
+fall in with
+fall off
+fall on
+fall out
+fall out of
+fall out with
+fall over
+fall through
+feed back
+feed in
+feed off
+feed on
+feed up
+feel about
+feel out
+feel up
+feel up to
+fetch away
+fetch down
+fetch in
+fetch off
+fetch out
+fetch through
+fetch up
+fetch up with
+fight back
+fight down
+fight off
+fight on
+fight out
+figure down
+figure in
+figure on
+figure out
+figure up
+fill away
+fill down
+fill in
+fill in for
+fill out
+fill up
+find out
+finish off
+finish out
+finish up
+finish up with
+fit in
+fit in with
+fit on
+fit out
+fit together
+fit up
+follow about
+follow by
+follow on
+follow out
+follow through
+follow up
+get about
+get across
+get ahead
+get ahead of
+get along
+get along with
+get around
+get around to
+get away
+get away from
+get away with
+get back
+get back to
+get by
+get down
+get down to
+get in
+get married
+get off
+get on
+get on for
+get on with
+get out
+get out of
+get over
+get rid of
+get started
+get through
+get through to
+get through with
+get together
+get up
+get up to
+give away
+give back
+give in
+give off
+give on
+give out
+give over
+give up
+give up to
+go about
+go across
+go after
+go against
+go ahead
+go ahead with
+go along
+go along with
+go around
+go away
+go away with
+go back
+go back from
+go back to
+go by
+go crazy
+go down
+go down to
+go down with
+go in
+go in for
+go in with
+go off
+go off into
+go off with
+go on
+go on for
+go on to
+go on with
+go out
+go out for
+go out of
+go over
+go through
+go through with
+go together
+go up
+go up to
+go wild
+grow away from
+grow back
+grow on
+grow out
+grow out of
+grow over
+grow up
+hand back
+hand down
+hand in
+hand off
+hand on
+hand out
+hand over
+hand up
+hang about
+hang around
+hang back
+hang in
+hang off
+hang on
+hang on to
+hang out
+hang over
+hang together
+hang up
+head for
+hear about
+hear out
+help in
+help on
+help out
+hit back
+hit off
+hit on
+hit out
+hit up
+hold back
+hold by
+hold down
+hold in
+hold off
+hold on
+hold on to
+hold out
+hold over
+hold together
+hold up
+join in
+join on
+join up
+# 种子补词（评审 R9-P1-2 的 30 词）：ECDICT 里 frq=0 会被词频裁剪掉，但它是评审必测词
+jet lag
+keep apart
+keep away
+keep away from
+keep back
+keep down
+keep in
+keep in with
+keep off
+keep on
+keep out
+keep out of
+keep up
+keep up with
+land on
+land up
+laugh away
+laugh down
+laugh off
+laugh over
+lay about
+lay away
+lay back
+lay by
+lay down
+lay in
+lay off
+lay on
+lay out
+lay over
+lay up
+lead away
+lead back
+lead in
+lead off
+lead on
+lead out
+lead to
+lead up
+lead up to
+learn about
+learn off
+leave about
+leave off
+leave out
+leave over
+let down
+let in
+let in for
+let off
+let on
+let out
+let up
+lift off
+lift out
+lift up
+light on
+light out
+light up
+listen in
+listen up
+live by
+live down
+live in
+live off
+live on
+live out
+live over
+live through
+live together
+live up to
+look about
+look across
+look after
+look ahead
+look ahead to
+look around
+look around for
+look away
+look back
+look down
+look down on
+look forward to
+look in
+look into
+look on
+look on to
+look out
+look out for
+look out of
+look over
+look through
+look up
+look up to
+lose out
+make away
+make away with
+make down
+make in
+make off
+make off with
+make out
+make out of
+make over
+make through
+make through with
+make up
+make up for
+make up of
+make up to
+make up with
+match up
+match up to
+meet up
+meet up with
+mind out
+miss out
+mix in
+mix in with
+mix up
+move about
+move along
+move around
+move away
+move away from
+move back
+move down
+move in
+move in to
+move off
+move on
+move on to
+move out
+move out of
+move over
+move through
+move up
+note down
+open on
+open out
+open up
+own up
+own up to
+pack away
+pack in
+pack off
+pack on
+pack out
+pack together
+pack up
+pass across
+pass along
+pass around
+pass away
+pass by
+pass down
+pass off
+pass on
+pass out
+pass over
+pass through
+pass up
+pay back
+pay down
+pay in
+pay off
+pay out
+pay up
+pick apart
+pick off
+pick on
+pick out
+pick over
+pick up
+pick up with
+point off
+point out
+point up
+pour down
+pour in
+pour off
+pour out
+press about
+press ahead
+press down
+press on
+press on with
+press out
+print off
+print out
+print over
+print through
+pull about
+pull ahead
+pull along
+pull apart
+pull away
+pull away from
+pull back
+pull down
+pull in
+pull off
+pull on
+pull out
+pull over
+pull through
+pull together
+pull up
+pull up to
+push about
+push ahead
+push ahead with
+push along
+push around
+push away
+push back
+push down
+push in
+push off
+push on
+push out
+push over
+push through
+push up
+put about
+put across
+put apart
+put away
+put back
+put by
+put down
+put down to
+put forward
+put in
+put in for
+put off
+put on
+put out
+put over
+put through
+put together
+put up
+put up with
+reach down
+reach out
+reach out for
+reach up
+read about
+read back
+read in
+read off
+read on
+read out
+read over
+read through
+read up
+refer back
+refer back to
+report back
+report on
+report out
+ride away
+ride down
+ride off
+ride on
+ride out
+ride over
+ride up
+ring about
+ring around
+ring back
+ring in
+ring off
+ring out
+ring up
+rise up
+roll about
+roll across
+roll around
+roll away with
+roll back
+roll by
+roll down
+roll in
+roll off
+roll out
+roll over
+roll up
+rub along
+rub away
+rub down
+rub in
+rub off
+rub on
+rub out
+rub through
+rub up
+rule in
+rule off
+rule out
+rule over
+run about
+run across
+run along
+run around
+run around with
+run away
+run away from
+run away with
+run back
+run by
+run down
+run in
+run into
+run off
+run on
+run out
+run out of
+run over
+run over with
+run through
+run up
+run up to
+say about
+say over
+see about
+see off
+see out
+see over
+see through
+sell off
+sell on
+sell out
+sell up
+send along
+send around
+send away
+send away for
+send back
+send down
+send in
+send off
+send off for
+send on
+send out
+send over
+send through
+send up
+set about
+set ahead
+set apart
+set apart from
+set back
+set by
+set down
+set in
+set off
+set off for
+set on
+set out
+set over
+set up
+set up for
+set up with
+settle down
+show around
+show in
+show off
+show out
+show through
+show up
+shut away
+shut down
+shut in
+shut off
+shut out
+shut up
+sit about
+sit around
+sit back
+sit by
+sit down
+sit down to
+sit in
+sit on
+sit out
+sit over
+sit through
+sit up
+sleep around
+sleep away
+sleep in
+sleep off
+sleep on
+sleep out
+sleep over
+sleep through
+sleep together
+sort by
+sort out
+speak about
+speak on
+speak out
+speak up
+speed up
+stand about
+stand back
+stand by
+stand down
+stand in
+stand in for
+stand in with
+stand off
+stand on
+stand out
+stand over
+stand up
+stand up for
+stand up to
+stand up with
+start back
+start in
+start off
+start on
+start out
+start over
+start up
+stay ahead of
+stay away
+stay away from
+stay down
+stay in
+stay off
+stay on
+stay out
+stay over
+stay together
+stay up
+step along
+step away
+step back
+step down
+step in
+step off
+step on
+step out
+step over
+step through
+step up
+stop away from
+stop by
+stop down
+stop in
+stop off
+stop out
+stop over
+stop up
+sum up
+switch in
+switch off
+switch on
+switch over
+take along
+take apart
+take away
+take back
+take by
+take care of
+take down
+take in
+take off
+take on
+take out
+take over
+take up
+take up with
+talk about
+talk into
+tear apart
+tear around
+tear away
+tear down
+tear off
+tear up
+tell apart
+tell off
+tell on
+think about
+think back
+think on
+think out
+think over
+think through
+think up
+throw about
+throw away
+throw back
+throw by
+throw down
+throw in
+throw off
+throw on
+throw out
+throw over
+throw together
+throw up
+time out
+touch down
+touch off
+touch on
+touch up
+try back
+try off
+try on
+try out
+try out for
+try up
+turn about
+turn around
+turn away
+turn away from
+turn back
+turn back to
+turn down
+turn in
+turn off
+turn on
+turn out
+turn out of
+turn over
+turn up
+wait about
+wait around
+wait in
+wait on
+wait out
+wait up
+wait up for
+walk about
+walk around
+walk away
+walk away from
+walk away with
+walk down
+walk in
+walk off
+walk off with
+walk on
+walk out
+walk out of
+walk out with
+walk over
+walk through
+walk up
+walk up to
+want in
+want off
+want out
+want out of
+watch out
+wear away
+wear down
+wear off
+wear on
+wear out
+wear through
+win back
+win on
+win out
+win over
+win through
+win up
+wish away
+wish on
+work away
+work in
+work in with
+work off
+work on
+work out
+work over
+work through
+work together
+work up
+work up to
+worry about

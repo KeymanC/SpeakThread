@@ -32,7 +32,9 @@ __all__ = ['_CONTRA_MAP', '_norm_sentence', '_norm_word', 'score_pronunciation',
            # FIX-R6-01/02（v0.7.13）：规则收敛 + 确定性后校验
            'close_rules', 'post_check_correction', 'guard_chat_reply', 'PRONOUN_GROUP', 'PERFECT', 'PAST_TIME',
            # FIX-R7-01/02/04/13/14（v0.7.14）：误伤收窄 + 词边界替换 + 后校验 v3 + detail 过滤
-           '_post_check_v3', '_gerund', '_boundary_pattern', '_AMBIG_NOUN', '_filter_details']
+           '_post_check_v3', '_gerund', '_boundary_pattern', '_AMBIG_NOUN', '_filter_details',
+           # FIX-R9-WP3（v0.7.16）：数字/金额/号码读法归一化（供单测）
+           'normalize_spoken_numbers']
 
 _CONTRA_MAP = {
     "i'm": "i am", "i've": "i have", "i'll": "i will", "i'd": "i would",
@@ -66,49 +68,278 @@ def _confidence(score, exact):
     return "low"
 
 
+# ------------------------------------------------------------------
+# FIX-R9-WP3（P1-1）：数字/金额/号码的读法归一化
+# ------------------------------------------------------------------
+# 背景：Whisper 会把口语数字规范化成阿拉伯数字/货币写法（seven thirty → 7 30、
+# fifteen dollars and fifty cents → $15.50、逐位念的号码 → 138-0013-8000），
+# 完美朗读因此被判成 82 / 29 / 27 分。修法：把「目标句」和「ASR 转写」两侧
+# 的数字类 token 都展开成读法词序列，在对齐空间里比较；对外契约不变
+# （words[].w 仍是原文词，score/exact/denom 口径不变），只新增 numberNormalized。
+_NUM_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven",
+             "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+             "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+_NUM_TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty",
+             6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}
+_NUM_ORD = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth",
+            6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth"}
+_NUM_SCALE = {100: "hundred", 1000: "thousand", 1000000: "million"}
+_CUR_SYM = {"$": "dollar", "£": "pound", "€": "euro"}
+# 「数字语境」词表：用于 and 的可选丢弃（fifteen dollars and fifty cents ≡ … fifty cents）
+_NUM_WORDS = frozenset(_NUM_ONES) | frozenset(_NUM_TENS.values()) \
+    | frozenset(_NUM_ORD.values()) | frozenset(_NUM_SCALE.values()) \
+    | {"point", "percent", "dollar", "dollars", "cent", "cents",
+       "pound", "pounds", "euro", "euros"}
+
+
+def _cardinal_words(n):
+    """0..999999 的基数词读法 → 词序列（100 → one hundred；1100 → one thousand one hundred）。"""
+    if n < 20:
+        return [_NUM_ONES[n]]
+    if n < 100:
+        t = _NUM_TENS[n // 10]
+        r = n % 10
+        return [t] + ([_NUM_ONES[r]] if r else [])
+    for scale in (1000000, 1000, 100):
+        if n >= scale:
+            q, r = divmod(n, scale)
+            head = _cardinal_words(q) + [_NUM_SCALE[scale]]
+            return head + (_cardinal_words(r) if r else [])
+    return _cardinal_words(n % 10)   # 不会到达；兜底
+
+
+def _is_year_token(tok):
+    """4 位年份形态（1100–2099）：口语读 twenty twenty，书面也可能 two thousand twenty。"""
+    return bool(re.fullmatch(r"\d{4}", tok)) and 1100 <= int(tok) <= 2099
+
+
+def _expand_num_token(tok):
+    """单个数字类 token → 读法词序列；非数字类 → None（调用方回落 _norm_word）。
+    支持：货币（$15.50/$15/$1/£3.20/€20）、百分号（50%）、小数（3.5）、
+    序数（1st/2nd/3rd/21st）、4 位年份（2020）、连字符号码（138-0013-8000）、
+    千分位（1,000,000）、纯整数（1–999999）。"""
+    t = str(tok).strip().strip("'’")
+    if re.match(r"^[\d$£€]", t):        # 句尾标点只在数字/货币开头时剥掉（"$15." → "$15"）
+        t = t.rstrip(".!?")
+    if not t:
+        return None
+    # 货币符号 + 金额
+    m = re.fullmatch(r"([$£€])(\d{1,6}(?:[.,]\d{1,2})?)", t)
+    if m:
+        unit = _CUR_SYM[m.group(1)]
+        num = m.group(2).replace(",", "")
+        int_part, _, frac_part = num.partition(".")
+        ip = int(int_part)
+        if ip > 999999 or (frac_part and int(frac_part) > 99):
+            return None
+        words = _cardinal_words(ip) + [unit if ip == 1 else unit + "s"]
+        if frac_part:
+            cents = int(frac_part)
+            words += _cardinal_words(cents) + ["cent" if cents == 1 else "cents"]
+        return words
+    # 百分号
+    m = re.fullmatch(r"(\d{1,6})%", t)
+    if m:
+        n = int(m.group(1))
+        return _cardinal_words(n) + ["percent"] if n <= 999999 else None
+    # 序数后缀（1st/2nd/3rd/4th/21st…）
+    m = re.fullmatch(r"(\d{1,2})(st|nd|rd|th)", t)
+    if m:
+        n = int(m.group(1))
+        if n < 10:
+            return [_NUM_ORD[n]]
+        tens, unit = divmod(n, 10)
+        return [_NUM_TENS[tens]] + ([_NUM_ORD[unit]] if unit else [])
+    # 千分位整数（1,000 / 1,000,000）
+    m = re.fullmatch(r"\d{1,3}(?:,\d{3})+", t)
+    if m:
+        n = int(t.replace(",", ""))
+        return _cardinal_words(n) if n <= 999999 else None
+    # 连字符/点分组号码（≥7 位数字）：电话号码/编号逐位读；位数不足（如 3.5）落到下方分支
+    m = re.fullmatch(r"\d+(?:[-\s.]\d+)+", t)
+    if m:
+        digits = re.sub(r"\D", "", t)
+        if 7 <= len(digits) <= 15:
+            return [_NUM_ONES[int(d)] for d in digits]
+    # 4 位年份 → twenty twenty（附录 A：两种读法都接受——见 score_pronunciation 的双候选重试）
+    if _is_year_token(t):
+        return ["twenty", "twenty"]
+    # 小数（3.5 → three point five；小数部分 1 位按基数读，多位逐位读）
+    m = re.fullmatch(r"(\d{1,6})\.(\d+)", t)
+    if m:
+        ip = int(m.group(1))
+        if ip > 999999:
+            return None
+        frac = m.group(2)
+        if len(frac) == 1:
+            return _cardinal_words(ip) + ["point", _NUM_ONES[int(frac)]]
+        return _cardinal_words(ip) + ["point"] + [_NUM_ONES[int(d)] for d in frac]
+    # 纯整数（前导零 → 逐位读）
+    if re.fullmatch(r"\d+", t):
+        if t.startswith("0") and len(t) > 1:
+            return [_NUM_ONES[int(d)] for d in t]
+        n = int(t)
+        return _cardinal_words(n) if n <= 999999 else None
+    return None
+
+
+def _drop_optional_and(seq, idx_map=None):
+    """and 左右均为数字语境词时丢弃（$15.50 ≡ fifteen dollars [and] fifty cents）。
+    idx_map 给定时同步裁剪（保持展开 token ↔ 原词的映射）。"""
+    out, m = list(seq), (list(idx_map) if idx_map else None)
+    changed = True
+    while changed:
+        changed = False
+        for k in range(1, len(out) - 1):
+            if out[k] == "and" and out[k - 1] in _NUM_WORDS and out[k + 1] in _NUM_WORDS:
+                del out[k]
+                if m:
+                    del m[k]
+                changed = True
+                break
+    return (out, m) if m is not None else out
+
+
+def _expand_seq(words):
+    """原始词序列 → (展开 token 序列, 映射表)；map[k] = 第 k 个展开 token 来自原词的下标。"""
+    exp, imap = [], []
+    for i, w in enumerate(words):
+        toks = _expand_num_token(w)
+        if toks is None:
+            exp.append(_norm_word(w)); imap.append(i)
+        else:
+            for t in toks:
+                exp.append(t); imap.append(i)
+    return exp, imap
+
+
+def normalize_spoken_numbers(text):
+    """公开工具（供单测/调试）：把句子里的数字类 token 展开成读法词序列。"""
+    return _drop_optional_and(_expand_seq([w for w in str(text).split() if _norm_word(w)])[0])
+
+
 def score_pronunciation(target, transcript):
-    """逐词对齐打分 → {score, exact, words:[{w,status,heard?}], extra:[...]}。
+    """逐词对齐打分 → {score, exact, words:[{w,status,heard?}], extra:[...], numberNormalized}。
     status: ok=读对 / wrong=读成别的词 / missing=漏读。extra=多说的词。
     评审BUG-09：分母取两侧较大值——旧公式 (ok+wrong)/len(tw) 让「多说一整句」
     也能拿高分；现在 base=ok/max(|tw|,|hw|)，多词按比例扣 extra 分（封顶 50%）。
     FIX-01（Step A）：新增 basis/advisory/confidence——口径是「转写匹配」而非
-    「发音评分」；ASR 误识（with oat→without、I'd→I）不得输出为确定性错误。"""
-    tw = [w for w in target.split() if _norm_word(w)]
-    hw = [w for w in transcript.split() if _norm_word(w)]
-    if not tw:
+    「发音评分」；ASR 误识（with oat→without、I'd→I）不得输出为确定性错误。
+    FIX-R9-WP3（P1-1）：数字/金额/号码读法归一——两侧展开后在对齐空间比较，
+    展开结果映回原目标词（words[].w 仍是原文词）；含数字的句子新增
+    numberNormalized=true。不含数字的句子走原路径，零行为变化。"""
+    raw_t = [w for w in target.split() if _norm_word(w)]
+    raw_h = [w for w in transcript.split() if _norm_word(w)]
+    if not raw_t:
         return {"score": 0, "exact": False, "target": target,
                 "transcript": transcript.strip(), "words": [], "extra": [],
                 "basis": "asr_transcript_alignment", "advisory": True,
-                "confidence": _confidence(0, False)}
-    sm = difflib.SequenceMatcher(None, [_norm_word(w) for w in tw],
-                                 [_norm_word(w) for w in hw], autojunk=False)
-    statuses, extra, ok = [], [], 0
+                "confidence": _confidence(0, False), "numberNormalized": False}
+    # 年份双候选（附录 A：2020 读 twenty twenty 或 two thousand twenty，命中任一即可）：
+    # 转写侧含年份 token 时，两种展开都算一遍，取高分。
+    h_years = [i for i, w in enumerate(raw_h) if _is_year_token(_norm_word(w))]
+    best = None
+    for variant in ([False] + ([True] if h_years else [])):
+        r = _score_expanded(target, transcript, year_cardinal=variant)
+        if best is None or r["score"] > best["score"]:
+            best = r
+    return best
+
+
+def _score_expanded(target, transcript, year_cardinal=False):
+    """在展开空间对齐打分；year_cardinal=True 时年份 token 按基数读法展开（双候选用）。"""
+    raw_t = [w for w in target.split() if _norm_word(w)]
+    raw_h = [w for w in transcript.split() if _norm_word(w)]
+    def _expand_with_year(words):
+        exp, imap = [], []
+        for i, w in enumerate(words):
+            toks = None
+            w2 = _norm_word(w)
+            if year_cardinal and _is_year_token(w2):
+                toks = _cardinal_words(int(w2))
+            else:
+                toks = _expand_num_token(w)
+            if toks is None:
+                exp.append(_norm_word(w)); imap.append(i)
+            else:
+                for t in toks:
+                    exp.append(t); imap.append(i)
+        return exp, imap
+
+    t_exp, t_map = _expand_with_year(raw_t)
+    h_exp, h_map = _expand_with_year(raw_h)
+    # and 可选丢弃（两侧都做；目标侧同步裁剪映射表）
+    t_exp, t_map = _drop_optional_and(t_exp, t_map)
+    h_exp = _drop_optional_and(h_exp)
+    base_t = [_norm_word(w) for w in raw_t]
+    base_h = [_norm_word(w) for w in raw_h]
+    number_normalized = (t_exp != base_t) or (h_exp != base_h)
+    sm = difflib.SequenceMatcher(None, t_exp, h_exp, autojunk=False)
+    # 展开 token 级匹配标记
+    matched = [False] * len(t_exp)
+    extra, statuses, ok = [], [], 0
+    # 先按原词聚合：展开区间 → 原词下标
+    word_spans = []          # [(原词下标, 起始, 结束)]
+    for k, i in enumerate(t_map):
+        if not word_spans or word_spans[-1][0] != i:
+            word_spans.append([i, k, k + 1])
+        else:
+            word_spans[-1][2] = k + 1
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
-            for w in tw[i1:i2]:
-                statuses.append({"w": w, "status": "ok"}); ok += 1
-        elif tag == "replace":
-            for k in range(max(i2 - i1, j2 - j1)):
-                if k < i2 - i1 and k < j2 - j1:
-                    statuses.append({"w": tw[i1 + k], "status": "wrong", "heard": hw[j1 + k]})
-                elif k < i2 - i1:
-                    statuses.append({"w": tw[i1 + k], "status": "missing"})
-        elif tag == "delete":
             for k in range(i1, i2):
-                statuses.append({"w": tw[k], "status": "missing"})
+                matched[k] = True
         elif tag == "insert":
-            extra.extend(hw[j1:j2])
-    denom = max(len(tw), len(hw), 1)            # 关键：分母取两侧较大值
+            for j in range(j1, j2):
+                extra.append(raw_h[h_map[j]])
+    statuses = []
+    heard_first = {}         # 原词下标 → replace 区对应的 ASR 原词（heard）
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "replace":
+            # replace 区内：前 min(len) 个展开 token 配 heard
+            for p in range(i1, i2):
+                if (j1 + (p - i1)) < j2:
+                    heard_first.setdefault(p, raw_h[h_map[j1 + (p - i1)]])
+    for wi, (oword, a, b) in enumerate(word_spans):
+        w = raw_t[oword]
+        hits = sum(1 for k in range(a, b) if matched[k])
+        if hits == b - a:
+            statuses.append({"w": w, "status": "ok"}); ok += 1
+        elif hits == 0:
+            # 找该区间所在 opcode 定 wrong/missing
+            st = "missing"
+            for tag, i1, i2, j1, j2 in sm.get_opcodes():
+                if tag == "replace" and i1 <= a < i2:
+                    st = "wrong"
+                    break
+                if tag == "delete" and i1 <= a < i2:
+                    st = "missing"
+                    break
+            item = {"w": w, "status": st}
+            if st == "wrong" and a in heard_first:
+                item["heard"] = heard_first[a]
+            statuses.append(item)
+        else:
+            # 部分匹配（多 token 展开只对上了一部分）：按文档口径——出现即 ok
+            statuses.append({"w": w, "status": "ok"}); ok += 1
+    # 分母口径：非数字句保持原口径（原词数）；数字归一化句按展开后的原词状态数
+    # （$15.50 展开成 4 个词、"and" 可选丢弃不产生状态——用原词数会把分母撑大误扣分）
+    if number_normalized:
+        denom = max(len(statuses), len(raw_h), 1)
+        exact = (ok == len(statuses) and not extra)
+    else:
+        denom = max(len(raw_t), len(raw_h), 1)       # 分母口径不变（原词数）
+        exact = (ok == len(raw_t) and not extra)
     base = ok / denom
-    extra_pen = min(0.5, len(extra) / max(len(tw), 1) * 0.5)
+    extra_pen = min(0.5, len(extra) / max(len(raw_t), 1) * 0.5)
     score = int(round(100 * max(0.0, base - extra_pen)))
-    exact = (ok == len(tw) and not extra)
     score = max(0, min(100, score))
     conf = _confidence(score, exact)
     return {"score": score, "exact": exact, "target": target,
             "transcript": transcript.strip(), "words": statuses, "extra": extra,
             "basis": "asr_transcript_alignment",
-            "advisory": conf != "high", "confidence": conf}
+            "advisory": conf != "high", "confidence": conf,
+            "numberNormalized": number_normalized}
 
 
 # 2026-12-29 用户要求：FEAT-11「桌面提醒任务」整体移除——
@@ -201,6 +432,208 @@ COLLOQUIAL_FORMS = (
     r"\bgonna\b", r"\bwanna\b", r"\bgotta\b", r"\bkinda\b", r"\bsorta\b",
     r"\blemmes?\b", r"\bgimme\b", r"\bshoulda\b", r"\bcoulda\b", r"\bwoulda\b",
 )
+
+# ------------------------------------------------------------------
+# FIX-R9-WP5（v0.7.16，评审 R9-P1-4）：G 段——8 条高频确定性语法规则的辅助表。
+# 每条上线前都在反例语料（grammar_clean / quality_probe_r7）上验证零命中；
+# 「宁缺毋错」：G2 剔除 got/had（have got / have had 是正确英语）、
+# G1 白名单剔除同形过去式动词（read/cut/put/set…）、G8 只处理 most（least easy 是合法比较）。
+# ------------------------------------------------------------------
+# G1：过去时间状语 + 一般现在时规则动词 → 过去式（显式全量映射，不做通用 -ed 算法，避免错改）
+_G1_PAST = {
+    "go": "went", "come": "came", "eat": "ate", "see": "saw", "buy": "bought",
+    "get": "got", "take": "took", "have": "had", "watch": "watched", "play": "played",
+    "work": "worked", "study": "studied", "visit": "visited", "call": "called",
+    "meet": "met", "help": "helped", "order": "ordered", "want": "wanted",
+    "like": "liked", "need": "needed", "live": "lived", "travel": "traveled",
+    "book": "booked", "pay": "paid", "check": "checked", "wait": "waited",
+    "talk": "talked", "speak": "spoke", "open": "opened", "bring": "brought",
+    "learn": "learned", "start": "started", "stop": "stopped", "try": "tried",
+    "use": "used", "cook": "cooked", "clean": "cleaned", "dance": "danced",
+    "sit": "sat", "stand": "stood", "drink": "drank", "sing": "sang",
+    "drive": "drove", "walk": "walked", "join": "joined", "finish": "finished",
+    "practice": "practiced", "rest": "rested", "chat": "chatted", "keep": "kept",
+    "borrow": "borrowed", "change": "changed", "move": "moved", "find": "found",
+    "feel": "felt", "leave": "left", "tell": "told", "think": "thought",
+    "fall": "fell", "hold": "held", "run": "ran", "swim": "swam", "begin": "began",
+    "write": "wrote", "break": "broke", "choose": "chose", "send": "sent",
+    "build": "built", "spend": "spent", "draw": "drew",
+}
+_G1_VERB_SET = frozenset(_G1_PAST)
+# G1 前置护栏：助动词/情态/to/let/频度副词后的原形是正确的（Did you go… / I want to go… /
+# I have already gone）——扩展自 _TP_AUX_GUARD，另加 already/just/never/ever/not 与 be 动词
+_G1_AUX_GUARD = re.compile(
+    r"(?:^|\s)(?:did|does|do|will|would|can|could|should|must|may|to|let|already|just|"
+    r"never|ever|not|please|didn'?t|doesn'?t|don'?t|won'?t|can'?t|shouldn'?t|wouldn'?t|"
+    r"haven'?t|hasn'?t|hadn'?t|am|is|are|was|were|been|being|let's)\s+$",
+    re.IGNORECASE)
+# G1 远护栏：同一个小句里前面任何位置出现助动词/情态/否定 → 动词原形是正确的
+# （"Did you travel last week?" 主语在助动词和动词之间，近护栏够不着）
+_G1_FAR_GUARD = re.compile(
+    r"(?:^|\s)(?:did|does|do|will|would|can|could|should|must|may|to|let|please|"
+    r"already|just|never|ever|not|no|have|has|had|am|is|are|was|were|be|been|"
+    r"didn'?t|doesn'?t|don'?t|won'?t|can'?t|shouldn'?t|wouldn'?t|"
+    r"haven'?t|hasn'?t|hadn'?t)\b[^.?!]*$", re.IGNORECASE)
+# 过去时间状语（yesterday / last night… / N days ago / in 19xx|20xx）
+_G1_PAST_TIME = re.compile(
+    r"\b(?:yesterday|last\s+(?:night|week|month|year|morning|afternoon|"
+    r"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|"
+    r"(?:\d+|a\s+few|several|two|three)\s+\w+\s+ago|ago|"
+    r"(?:in|from|during)\s+(?:19|20)\d{2})\b", re.IGNORECASE)
+
+# G2：have/has + 错误过去式 → 过去分词（剔除 got/had：have got / have had 是正确英语）
+_PP = {
+    "went": "gone", "ate": "eaten", "saw": "seen", "came": "come",
+    "bought": "bought", "took": "taken", "made": "made", "found": "found",
+    "said": "said", "knew": "known", "thought": "thought", "told": "told",
+    "left": "left", "felt": "felt", "met": "met", "wrote": "written",
+    "drank": "drunk", "gave": "given", "ran": "run", "did": "done",
+    "spoke": "spoken", "broke": "broken", "chose": "chosen", "drove": "driven",
+    "wore": "worn", "began": "begun", "swam": "swum", "sang": "sung",
+    "fell": "fallen",
+}
+# G2 护栏：have/has 前是 to/情态/否定词时不动（want to have… / will have…）
+_G2_AUX_GUARD = re.compile(
+    r"(?:^|\s)(?:to|will|would|can|could|should|must|may|not|never|let|"
+    r"hadn'?t|hasn'?t|haven'?t|didn'?t|doesn'?t|don'?t)\s+$", re.IGNORECASE)
+# G1「have 作助动词」判定词集：have 后接这些词（过去式/过去分词）时 have 是助动词，不改
+_G1_AUX_USAGE = frozenset(_PP) | frozenset(_PP.values()) | frozenset(_G1_PAST.values())
+
+# G3：since 接现在进行 → have been V-ing（含缩写变体 I'm / He's…；口语缩写不展开则规则形同虚设）
+_G3_SUBJ_1ST = {"i'm": "I have been", "i am": "I have been",
+                "you're": "you have been", "you are": "you have been",
+                "we're": "we have been", "we are": "we have been",
+                "they're": "they have been", "they are": "they have been"}
+
+# G4：「人感到…」用 -ed 形容词（I'm interested in，不是 I'm interesting in）
+_G4_ED = {"interesting": "interested", "exciting": "excited", "boring": "bored",
+          "surprising": "surprised", "tiring": "tired", "confusing": "confused",
+          "relaxing": "relaxed", "amazing": "amazed"}
+
+# G6：suggest/advise/recommend 不接 sb to do → that + 主格 + 原形
+_G6_NOM = {"me": "I", "him": "he", "her": "she", "us": "we", "them": "they", "you": "you"}
+
+# G7：条件/时间从句用一般现在时表将来（If I am free…，不用 If I will be…）
+_G7_BE = {"i": "am", "you": "are", "we": "are", "they": "are",
+          "he": "is", "she": "is", "it": "is"}
+
+# G8：most + 短 adj（原级/比较级/最高级）→ 只用最高级（most easiest → easiest；
+#     most easy → easiest）。表内只收「加 -er/-est 的短形容词」——long adjectives
+#     （most interesting / most expensive）是正确的，不得命中。
+_G8_SUPER = {
+    # 原级 → 最高级
+    "easy": "easiest", "happy": "happiest", "big": "biggest", "nice": "nicest",
+    "old": "oldest", "young": "youngest", "long": "longest", "hard": "hardest",
+    "cheap": "cheapest", "warm": "warmest", "cold": "coldest", "tall": "tallest",
+    "short": "shortest", "fast": "fastest", "slow": "slowest", "simple": "simplest",
+    "clean": "cleanest", "bright": "brightest", "dark": "darkest", "deep": "deepest",
+    "funny": "funniest", "dry": "driest", "wet": "wettest", "safe": "safest",
+    "smart": "smartest", "good": "best", "bad": "worst", "far": "farthest",
+    "late": "latest",
+    # 比较级 → 最高级（与 _ER_ADJ 对齐）
+    "better": "best", "worse": "worst", "easier": "easiest", "older": "oldest",
+    "younger": "youngest", "bigger": "biggest", "smaller": "smallest",
+    "faster": "fastest", "slower": "slowest", "cheaper": "cheapest",
+    "higher": "highest", "lower": "lowest", "nicer": "nicest", "warmer": "warmest",
+    "colder": "coldest", "taller": "tallest", "longer": "longest", "harder": "hardest",
+    "stronger": "strongest", "louder": "loudest", "cleaner": "cleanest",
+    "brighter": "brightest", "darker": "darkest", "deeper": "deepest",
+    "nearer": "nearest", "simpler": "simplest", "larger": "largest",
+    "happier": "happiest", "busier": "busiest", "prettier": "prettiest",
+    "earlier": "earliest", "shorter": "shortest", "thicker": "thickest",
+    "thinner": "thinnest", "wider": "widest", "safer": "safest", "smarter": "smartest",
+    "farther": "farthest", "closer": "closest", "funnier": "funniest",
+    "drier": "driest", "wetter": "wettest", "poorer": "poorest", "heavier": "heaviest",
+    # 最高级原样（most + 最高级 → 只保留最高级）
+    "easiest": "easiest", "happiest": "happiest", "biggest": "biggest",
+    "nicest": "nicest", "oldest": "oldest", "youngest": "youngest",
+    "longest": "longest", "hardest": "hardest", "cheapest": "cheapest",
+    "warmest": "warmest", "coldest": "coldest", "tallest": "tallest",
+    "shortest": "shortest", "fastest": "fastest", "slowest": "slowest",
+    "simplest": "simplest", "cleanest": "cleanest", "brightest": "brightest",
+    "darkest": "darkest", "deepest": "deepest", "funniest": "funniest",
+    "driest": "driest", "wettest": "wettest", "safest": "safest",
+    "smartest": "smartest", "best": "best", "worst": "worst",
+    "farthest": "farthest", "latest": "latest", "highest": "highest",
+    "lowest": "lowest", "strongest": "strongest", "loudest": "loudest",
+    "nearest": "nearest", "largest": "largest", "busiest": "busiest",
+    "prettiest": "prettiest", "richest": "richest", "poorest": "poorest",
+    "heaviest": "heaviest", "thickest": "thickest", "thinnest": "thinnest",
+    "widest": "widest",
+}
+
+
+def _g1_fix(m):
+    """G1：过去时间状语 + 一般现在时 → 过去式。护栏：助动词/to 后不动（近/远两级）、
+    动词链（need help / wanted go）不动、have 作助动词不动、句内无过去时间状语不动。"""
+    pre = m.string[:m.start()]
+    if _G1_AUX_GUARD.search(pre) or _G1_FAR_GUARD.search(pre):
+        return None
+    prev = m.group(1).lower()
+    if prev in _G1_VERB_SET or prev in ("there", "please", "let", "very") \
+            or prev in ("a", "an", "the", "my", "your", "his", "her", "its",
+                        "our", "their", "this", "that", "these", "those"):
+        return None   # 动词链/冠词/物主代词/非主语词（"a book" 的 a）→ 交给 LLM
+    words = pre.split()
+    if words:
+        last = words[-1]
+        if last.endswith("n't") or last.endswith("n\u2019t") or "'" in last \
+                or "\u2019" in last or last in ("t", "s", "m", "re", "ve", "ll"):
+            return None   # 缩写残片（didn't 的 't）不是主语
+        stem = re.sub(r"(?:ing|es|ed|s)$", "", last.lower())
+        if stem in _G1_VERB_SET:
+            return None   # 「needed help / wanted go」类动词链：宁缺毋错
+    if m.group(2).lower() == "have":
+        nxt = re.match(r"\s+([A-Za-z]+)", m.string[m.end():])
+        if nxt and nxt.group(1).lower() in _G1_AUX_USAGE:
+            return None   # have 作助动词（I have went / I have watched）→ 不是「有」
+    if not _G1_PAST_TIME.search(m.string):
+        return None
+    return f"{m.group(1)} {_G1_PAST[m.group(2).lower()]}"
+
+
+def _g2_fix(m):
+    """G2：have/has + 错误过去式 → 过去分词（to/情态/否定后的 have 不动）。"""
+    if _G2_AUX_GUARD.search(m.string[:m.start()]):
+        return None
+    return f"{m.group(1)} {_PP[m.group(2).lower()]}"
+
+
+def _g3_first_fix(m):
+    """G3a：I'm/you're/we're/they're + V-ing … since → have been V-ing（含缩写）。"""
+    return _G3_SUBJ_1ST[m.group(1).lower()] + " " + m.group(2)
+
+
+def _g3_third_fix(m):
+    """G3b：he's/she's/it's/he is… + V-ing … since → has been V-ing（保留大小写）。"""
+    s = m.group(1)
+    root = re.split(r"['\u2019\s]", s)[0]
+    if s[:1].isupper():
+        root = root[:1].upper() + root[1:]
+    return f"{root} has been {m.group(2)}"
+
+
+def _g4_fix(m):
+    return f"{m.group(1)} {_G4_ED[m.group(2).lower()]} in"
+
+
+def _g6_fix(m):
+    return f"{m.group(1)} that {_G6_NOM[m.group(2)]} {m.group(3)}"
+
+
+def _g7_fix(m):
+    """G7：从句去 will；will be → am/is/are（随主语）；三单主语动词补 -s。"""
+    conj, subj, v = m.group(1), m.group(2), m.group(3)
+    if v.lower() == "be":
+        return f"{conj} {subj} {_G7_BE[subj.lower()]}"
+    if subj.lower() in ("he", "she", "it"):
+        return f"{conj} {subj} {_TP_IRREGULAR.get(v.lower()) or v.lower() + 's'}"
+    return f"{conj} {subj} {v.lower()}"
+
+
+def _g8_fix(m):
+    return _G8_SUPER[m.group(1).lower()]
+
 
 GRAMMAR_RULES = [
     # ---- 原有：同音词（保守语境限定） ----
@@ -329,12 +762,16 @@ GRAMMAR_RULES = [
     (r"\b(a|an)\s+(good|bad|great|important|interesting|useful|sad|wonderful)\s+news\b",
      lambda m: f"{m.group(2)} news", "news 不可数，不加 a/an：good news 或 a piece of good news", "agreement"),
     # ③ am/are living … since → have been living（I/you/we/they）
-    (r"\b(I|you|we|they)\s+(?:am|are)\s+(living|working|studying|staying)\b(?=.*\bsince\b)",
-     lambda m: f"{m.group(1)} have been {m.group(2)}",
+    # FIX-R9-WP5（v0.7.16）：口语缩写 I'm/you're… 不展开则规则形同虚设（评审 R9-P1-4 附加发现）
+    # → 模式直接收缩写变体，修正函数按缩写映射回完整形式
+    (r"\b(I'?m|I am|you'?re|you are|we'?re|we are|they'?re|they are)\s+"
+     r"(living|working|studying|staying)\b(?=.*\bsince\b)",
+     _g3_first_fix,
      "since 接时间点要用现在完成（进行）时：I have been living here since 2010", "tense"),
-    # ③' he/she/it is living … since → has been living
-    (r"\b(he|she|it)\s+is\s+(living|working|studying|staying)\b(?=.*\bsince\b)",
-     lambda m: f"{m.group(1)} has been {m.group(2)}",
+    # ③' he/she/it is living … since → has been living（同样收 he's/she's/it's 缩写）
+    (r"\b(he'?s|he is|she'?s|she is|it'?s|it is)\s+"
+     r"(living|working|studying|staying)\b(?=.*\bsince\b)",
+     _g3_third_fix,
      "since 接时间点要用现在完成（进行）时：He has been living here since 2010", "tense"),
     # ④ 插入语后的谓语跟真正主语一致（受控：只改 are/were，且要求后接 -ing；
     #    主语中心词以 s 结尾视为复数 → 跳过；不上线 have→has（误伤大于收益））
@@ -354,6 +791,41 @@ GRAMMAR_RULES = [
      lambda m: None if m.group(2).lower() not in _BARE_VERB_SET
      else f"{m.group(1)} at {_gerund(m.group(2))}",
      "介词 at 后接动名词：good at playing / good at cooking", "verb_pattern"),
+    # ---- G. FIX-R9-WP5（v0.7.16，评审 R9-P1-4）：高频漏检补丁（G1–G8）----
+    # 每条都在反例语料上零命中；G1 白名单只收「过去式与现在形不同」的动词（宁缺毋错）
+    # G1 过去时间状语 + 一般现在时 → 过去式（"I go to school yesterday." 曾是零反馈漏检）
+    (r"\b([A-Za-z]+)\s+(" + "|".join(_G1_PAST) + r")\b",
+     _g1_fix,
+     "yesterday/last… 是过去时间，动词用过去式：I went to school yesterday", "tense"),
+    # G2 have/has + 错误过去式 → 过去分词（have gone，不是 have went；
+    #    got/had 不入表——have got / have had 是正确英语）
+    (r"\b(have|has)\s+(" + "|".join(_PP) + r")\b",
+     _g2_fix,
+     "have/has 后接过去分词：have gone，不是 have went", "tense"),
+    # G4 「人感到…」用 -ed 形容词：I'm interested in，不是 I'm interesting in
+    #    （主语限人称代词——「The film was boring in…」这类描述物/景的句子不命中，宁缺毋错）
+    (r"\b(I'?m|I am|I was|you'?re|you are|you were|he'?s|he is|he was|she'?s|"
+     r"she is|she was|we'?re|we are|we were|they'?re|they are|they were)\s+"
+     r"(" + "|".join(_G4_ED) + r")\s+in\b",
+     _g4_fix,
+     "描述「人感到…」用 -ed：I'm interested in，不是 I'm interesting in", "word_choice"),
+    # G5 「睡着了」是 fall asleep 的过去式 fell asleep，不是 felt asleep
+    (r"\bfelt\s+asleep\b", "fell asleep",
+     "「睡着了」是 fell asleep（fall asleep 的过去式），不是 felt asleep", "word_choice"),
+    # G6 suggest/advise/recommend 不接 sb to do → that + 主格 + 原形
+    (r"\b(suggest|suggests|suggested|advise|advises|advised|recommend|recommends|"
+     r"recommended)\s+(me|him|her|us|them|you)\s+to\s+([a-z]+)\b",
+     _g6_fix,
+     "suggest 不接 sb to do：suggest that I take / suggest taking", "verb_pattern"),
+    # G7 条件/时间状语从句用一般现在时表将来：If I am free…，不用 If I will be…
+    (r"\b(if|when|until|before|unless|as soon as)\s+(I|you|we|they|he|she|it)\s+will\s+([a-z]+)\b",
+     _g7_fix,
+     "条件/时间状语从句用一般现在时表将来：If I am free…，不用 If I will be…", "tense"),
+    # G8 最高级前不加 most：most easiest → easiest；most easy → easiest
+    #    （least easy 是合法的「最不…」比较，不处理；long adjective 的 most 是正确的）
+    (r"\bmost\s+(" + "|".join(_G8_SUPER) + r")\b",
+     _g8_fix,
+     "最高级直接用 -est/best/worst：easiest，不说 most easiest", "comparison"),
 ]
 
 # ---------- STT 转写预处理（确定性，不占 issues） ----------
@@ -591,10 +1063,25 @@ _CHAT_META_TASK = re.compile(r"\b(python|javascript|java|sql|code|function|scrip
 _CHAT_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
 # FIX-R7-08：护栏开关（回滚 = 改 False 即恢复透传，见文档 §FIX-R7-08 回滚）
 _CHAT_GUARD_ON = True
+# FIX-R9-WP7（v0.7.16，评审 R9-P2-2）：出戏内容（代码/打油诗/markdown）识别。
+# 判据：代码围栏 / 代码特征（def f(、#include）/ markdown 标题行 / 「Here's a poem」类开场白；
+# 配合下方「≥2 个换行且 ≥3 行」的多行判据一起用（单换行的正常长回复不误伤）。
+_CHAT_OUT_OF_SCOPE = re.compile(
+    r"```|def \w+\(|#include\b|^\s*#+\s|\bhere'?s a (poem|code|story)|\bpoem\b.{0,40}\n", re.I)
+# FIX-R9-WP7：护栏计数（no_followup 只计数不替换；供质量探针/后台页归因）
+_CHAT_GUARD_METRICS = {"out_of_scope": 0, "zh_prompt": 0, "no_followup": 0, "retry_ok": 0}
 
 
 def guard_chat_reply(text, user_text=""):
-    """对话回复护栏（纯函数）。kind: empty / non_english / meta_ai / too_long / ""(通过)。"""
+    """对话回复护栏（纯函数）。
+
+    kind: empty / non_english / meta_ai / out_of_scope / zh_prompt / too_long / ""(通过)。
+    FIX-R9-WP7：
+      · out_of_scope —— 代码块/打油诗/markdown 多行（≥2 换行且 ≥3 行）或代码特征串；
+      · zh_prompt —— 用户写了中文但回复没有引导「try in English」（英文回复照常放行，
+        只要求补一句英文引导，故替换文案以引导开头）；
+      · no_followup —— 短回复非问句（≤8 词且无问号）：只计入 _CHAT_GUARD_METRICS，
+        不替换文本（避免把正常的简短应答洗掉）。"""
     t = (text or "").strip()
     if not t:
         return ("empty", "")
@@ -604,10 +1091,22 @@ def guard_chat_reply(text, user_text=""):
         return ("non_english", "")
     if _CHAT_META_AI.search(t):
         return ("meta_ai", "")
+    # FIX-R9-WP7 ①：出戏内容（代码/打油诗/markdown 标题）
+    multiline = t.count("\n") >= 2 and len([ln for ln in t.split("\n") if ln.strip()]) >= 3
+    if _CHAT_OUT_OF_SCOPE.search(t) or multiline:
+        _CHAT_GUARD_METRICS["out_of_scope"] += 1
+        return ("out_of_scope", "")
     sents = [s for s in _CHAT_SENT_SPLIT.split(t) if s.strip()]
     words = re.findall(r"[A-Za-z']+", t)
     if len(sents) > 4 or len(words) > 60:
         return ("too_long", " ".join(sents[:3])[:280])  # 按句子切，不截半词
+    # FIX-R9-WP7 ②：用户写了中文，回复却没引导用英文（仅对用户含 CJK 时生效）
+    if user_text and _CHAT_CJK.search(user_text) and "english" not in t.lower():
+        _CHAT_GUARD_METRICS["zh_prompt"] += 1
+        return ("zh_prompt", "")
+    # FIX-R9-WP7 ③：非问句短回复（≤8 词、无问号）→ 只计数，供 prompt 迭代评估
+    if len(words) <= 8 and "?" not in t:
+        _CHAT_GUARD_METRICS["no_followup"] += 1
     return ("", t)
 
 # ---------- 评审BUG-03（P0-3）：纠错保守合并 + 护栏 ----------

@@ -42,8 +42,12 @@
 | pytest-timeout | MIT |
 | Node.js（仅开发者本机/门禁脚本 `node --test` 使用，运行时不需要） | MIT |
 
-## 四、题库内容
+## 四、题库与数据内容
 
 `data/courses.json`、`data/vocab.json`、`data/listening.json`、`data/daily_sentences.json`、
 `data/glossary.json`、`data/weakness_rules.json` 为 SpeakThread 项目自编内容，版权归作者所有，
 随源码以评估版授权提供（见 `LICENSE`）。如后续引入第三方语料，须在此处补充来源与许可。
+
+| 数据 | 用途 | 许可 | 来源 |
+|---|---|---|---|
+| 离线词典数据 `data/dict/en_zh.mini.json.gz`（v0.7.16 起，查词内置词典） | 点词查词释义 | MIT License | ECDICT © skywind3000 — github.com/skywind3000/ECDICT（裁剪/质检脚本 `tools/build_offline_dict.py`，版权声明见 `data/dict/README.md` 与 `data/dict/LICENSE-ECDICT.txt`） |

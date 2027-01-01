@@ -115,8 +115,10 @@ class DefineContractR4Test(unittest.TestCase):
         def fake(*a, **k):
             calls.append(1)
             return json.dumps({"phonetic": "/x/", "meaning": "a thing that is resilient", "example": "x"})
+        # FIX-R9-WP4（v0.7.16）：测试词改用离线词典未收录的词（各文件用不同词，避免进程内缓存串扰）
+        # ——serendipity 现已命中内置词典，不再走 LLM 路径（离线层优先）
         with patch("api.routes_post.llm_chat", fake):
-            d, c = self._define({"word": "serendipity", "endpoint": "http://127.0.0.1:8080"})
+            d, c = self._define({"word": "glork", "endpoint": "http://127.0.0.1:8080"})
         self.assertEqual(c, 200)
         self.assertIs(d.get("found"), False)
         self.assertEqual(d.get("reason"), "unverified")
@@ -125,17 +127,23 @@ class DefineContractR4Test(unittest.TestCase):
 
     def test_04_non_english_or_too_many_words_400(self):
         with patch("api.routes_post.llm_chat", self._boom):
-            for bad in ("谢谢", "a@b", "one two three four", "123"):
+            for bad in ("谢谢", "a@b", "123"):
                 d, c = self._define({"word": bad, "endpoint": "http://127.0.0.1:8080"})
                 self.assertEqual(c, 400, f"{bad!r} 应 400，实际 {c} {d}")
                 self.assertEqual(d.get("code"), "INVALID_FIELD")
                 self.assertEqual(d.get("field"), "word")
+        # FIX-R7-06（v0.7.14）：词数上限 3→6，「one two three four」（4 词）不再 400，
+        # 而是走 LLM；上游异常时按既有契约回 502（不是 400）。
+        with patch("api.routes_post.llm_chat", self._boom):
+            d, c = self._define({"word": "one two three four", "endpoint": "http://127.0.0.1:8080"})
+            self.assertEqual(c, 502, f"4 词短语应走 LLM → 上游异常 502，实际 {c} {d}")
 
     def test_05_llm_exception_is_502_upstream(self):
         def boom(*a, **k):
             raise RuntimeError("connection refused")
+        # FIX-R9-WP4（v0.7.16）：flurb 未收录于离线词典 → 必走 LLM（上游异常契约）
         with patch("api.routes_post.llm_chat", boom):
-            d, c = self._define({"word": "serendipity", "endpoint": "http://127.0.0.1:8080"})
+            d, c = self._define({"word": "flurb", "endpoint": "http://127.0.0.1:8080"})
         self.assertEqual(c, 502)
         self.assertEqual(d.get("code"), "UPSTREAM_ERROR")
 

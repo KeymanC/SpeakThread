@@ -69,6 +69,7 @@ PRIVATE_API_PREFIXES = ("/api/progress", "/api/reviews", "/api/chats",
                         "/api/weakness",  # FEAT-02 弱点画像按用户隔离（派生数据，可重建）
                         "/api/grammar/feedback",  # FEAT-R3-04 纠错反馈按用户落盘
                         "/api/llm/define/feedback",  # R8 WP6：查词反馈按用户落盘，不再匿名可写
+                        "/api/quiz/attempts",   # FIX-R9-WP2（P0-2）：小测成绩按用户落盘，须登录（原漏网 → 匿名读写 u_default）
                         "/api/backend",   # R8 WP6：后台日志/运行状态按最小暴露原则要求登录
                         # 注：/api/models/download/* 的 GET（列表/状态/已废弃 410 端点）保持公开；
                         # 下载/取消/激活等写操作由下方 _CONTROL_PLANE_WRITE_RE 要求登录

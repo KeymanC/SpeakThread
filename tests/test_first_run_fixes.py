@@ -197,10 +197,15 @@ class OnboardingThreeStatesTest(unittest.TestCase):
         for p in self.patches:
             p.start()
         self.rg.WARM["stt"] = {"state": "ready", "detail": ""}
+        # 2027-01-02：体检聚合改用 _guard_running_alias 后，下面各 test 直接赋值会
+        # 污染模块属性（守卫守卫的缓存函数）——tearDown 必须还原，否则后续
+        # grammar/guard 测试会被假「运行中」别名拦成 409。
+        self._orig_guard = mr._guard_running_alias
 
     def tearDown(self):
         for p in self.patches:
             p.stop()
+        self.mr._guard_running_alias = self._orig_guard
         self.rg.WARM["stt"] = {"state": "idle", "detail": "", "ms": 0}
 
     def _call(self):
@@ -209,13 +214,14 @@ class OnboardingThreeStatesTest(unittest.TestCase):
         return {it["id"]: it for it in s.last["items"]}
 
     def test_running(self):
-        self.mr.running_alias = lambda: "qwen2.5-7b"
+        # 2027-01-02：体检聚合改用带缓存的快速探活 _guard_running_alias（原 running_alias 裸探 3s）
+        self.mr._guard_running_alias = lambda: "qwen2.5-7b"
         items = self._call()
         self.assertEqual(items["llm"]["state"], "ok")
         self.assertIn("qwen2.5-7b", items["llm"]["detail"])
 
     def test_installed_not_running(self):
-        self.mr.running_alias = lambda: None
+        self.mr._guard_running_alias = lambda: None
         with mock.patch.object(self.rg, "model_installed", side_effect=lambda mid: mid == "qwen2.5-7b-gguf"), \
              mock.patch.object(self.models, "recommend_llm_id", return_value="qwen2.5-7b-gguf"):
             items = self._call()
@@ -226,7 +232,7 @@ class OnboardingThreeStatesTest(unittest.TestCase):
         self.assertIn("还没加载", llm["detail"])
 
     def test_none_installed(self):
-        self.mr.running_alias = lambda: None
+        self.mr._guard_running_alias = lambda: None
         with mock.patch.object(self.rg, "model_installed", return_value=False), \
              mock.patch.object(self.models, "recommend_llm_id", return_value="qwen2.5-7b-gguf"):
             items = self._call()

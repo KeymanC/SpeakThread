@@ -11,6 +11,7 @@ export const TIMEOUT = {
   progress: 6000,    // 首页/导出 /api/progress GET
   report: 8000,      // /api/progress POST 上报
   modelsStatus: 6000, // /api/models/status
+  onboarding: 10000,  // /api/onboarding/check（聚合体检：探活+模型自检，慢机器上别 4s 就判死）
   modelDelete: 15000, // DELETE /api/models/{id}
   stt: 20000,        // STT ping / 转写
   sttCold: 120000,   // FIX-04：STT 冷启动转写（引擎未预热，首次加载可达 45s+）

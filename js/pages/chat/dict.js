@@ -110,7 +110,8 @@ export function closeDictPop() { if (dictPopEl) { dictPopEl.remove(); dictPopEl 
 // ① 来源中文标签（glossary = 场景短语）；② 10s 超时 + 「取消」；③ 内存负缓存（5 分钟，unverified 不缓存，允许立即重试）
 export function dictSourceLabel(s) {
   const k = String(s || '').toLowerCase();
-  return ({ llm: 'AI', rule: '本地词典', vocab: '词库', glossary: '场景短语', daily: '每日一句' })[k] || s || '词库';
+  // FIX-R9-WP4：offline_dict → 离线词典（内置 ECDICT 裁剪词典，来源可信度高于 LLM 兜底）
+  return ({ llm: 'AI', rule: '本地词典', vocab: '词库', glossary: '场景短语', daily: '每日一句', offline_dict: '离线词典' })[k] || s || '词库';
 }
 const DICT_NEG = new Map();           // word -> expireTs
 export const DICT_NEG_TTL_MS = 5 * 60 * 1000;
@@ -186,7 +187,9 @@ export async function showDictPopover(word, sentence, rect) {
         if (d.reason !== 'unverified') dictNegSet(lower);   // unverified 可立即重试，不进负缓存
         const why = d.reason === 'not_word'
           ? `没查到「${clean || word}」：它不是常用单词/短语，或本地小词典不认识它`
-          : (d.reason === 'unverified' ? '本地模型给出的释义没通过校验（可能模型未加载或输出不可靠）' : (d.error || '词库未收录'));
+          // FIX-R9-WP4（v0.7.16）：离线词典上线后，unverified 多为「词库未收录且 AI 兜底失败」
+          // → 文案改为可行动的引导（保留「再试一次/先收藏」按钮，showDictMiss 自带）
+          : (d.reason === 'unverified' ? `词库暂未收录「${d.word || clean || lower}」——可点「再试一次」让 AI 试着解释，或先收藏到生词本。` : (d.error || '词库未收录'));
         if (d.reason !== 'not_word') showDictMiss(d.word || clean || lower, sentence, why, rect);
         else showDictMiss(d.word || clean || lower, sentence, '', rect, why);
         return;
@@ -226,7 +229,7 @@ export async function showDictPopover(word, sentence, rect) {
     `<div class="dict-actions">
       <button class="btn btn-ghost btn-sm" data-d-copy title="复制这个词的释义到剪贴板">📋 复制释义</button>
       <button class="btn btn-ghost btn-sm" data-d-speak>🔊 朗读</button>
-      <button class="btn btn-ghost btn-sm" data-d-add ${inWb ? 'disabled' : ''}>${inWb ? '✓ 已在生词本' : entry.source === 'AI' ? '＋ 加入生词本（AI 释义）' : '＋ 加入生词本'}</button>${entry.source === 'AI' ? '\n      <button class="btn btn-ghost btn-sm" data-d-bad title="本地记住：这个释义不对，下次不再用它">👎 释义不对</button>' : ''}
+      <button class="btn btn-ghost btn-sm" data-d-add ${inWb ? 'disabled' : ''} title="${entry.source === 'AI' ? 'AI 释义，加入后可在生词本核对' : ''}">${inWb ? '✓ 已在生词本' : '＋ 加入生词本'}</button>${entry.source === 'AI' ? '\n      <button class="btn btn-ghost btn-sm" data-d-bad title="本地记住：这个释义不对，下次不再用它">👎 释义不对</button>' : ''}
     </div>`;
   document.body.appendChild(pop);
   // FE-14 ①：复制释义（clipboard API，失败退回 execCommand 兜底）

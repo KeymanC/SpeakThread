@@ -394,6 +394,8 @@
             placeholder="先听音频（可慢速），把这句英文写出来…" aria-label="听写答案">
           <button class="btn btn-primary btn-sm" id="btn-listen-dict-submit" title="提交听写答案并逐词判分">✅ 提交判分</button>
         </div>
+        <!-- FIX-R9-WP9#9（v0.7.16）：句子未揭示前的占位提示（原首屏大面积空白） -->
+        <div class="listen-placeholder" id="listen-placeholder" hidden>🎧 点击「🔊 播放音频」听这一句…听后可「👀 揭示句子」对照文本</div>
         <div class="listen-sentence" id="listen-sentence" hidden></div>
         <div class="listen-zh" id="listen-zh" hidden></div>
         <div class="listen-tip" id="listen-tip" hidden></div>
@@ -789,7 +791,7 @@
       <div class="settings-card">
         <div class="settings-head">
           <h3>📦 备份与恢复</h3>
-          <div class="settings-head-sub">导出完整备份 v2（学习进度 + 复习记录 + 会话归档 + 生词本/收藏/设置）为 JSON；导入恢复到本机，恢复前会自动备份当前数据。</div>
+          <div class="settings-head-sub">导出完整备份（学习进度 / 复习记录 / 会话归档 / 生词本 / 收藏 / 设置）为 JSON；导入恢复到本机，恢复前会自动备份当前数据。</div>
         </div>
         <div class="set-row">
           <div><div class="set-name">导出备份</div><div class="set-sub">下载 lingoleap-backup JSON 文件</div></div>
@@ -841,7 +843,7 @@
         </div>
         <div class="set-row">
           <div><div class="set-name">版本</div><div class="set-sub">本地单机版 · 免注册 · 数据只保存在本机</div></div>
-          <span class="chip" id="about-version">v0.7.15</span>
+          <span class="chip" id="about-version">v0.7.16</span>
         </div>
         <div class="set-row">
           <div><div class="set-name">核心功能</div><div class="set-sub">AI 语音对话 · 情景课程 · 听读练习 · 生词本 / SRS 复习 · 语法纠错 · 学习周报</div></div>
@@ -874,7 +876,7 @@
       <div class="settings-card">
         <div class="settings-head">
           <h3>📂 数据在哪里</h3>
-          <div class="settings-head-sub">学习记录：本机 <code>data/users/&lt;你的用户名&gt;/</code>；词库 / 课程 / 听力题库：本机 <code>data/</code>；模型文件：本机 <code>models/</code>。备份与导入导出都在「设置 → 数据」页完成，清空数据前请先导出备份。</div>
+          <div class="settings-head-sub">学习记录：本机 <code id="about-data-loc">data/users/&lt;你的用户名&gt;/</code>；词库 / 课程 / 听力题库：本机 <code>data/</code>；模型文件：本机 <code>models/</code>。备份与导入导出都在「设置 → 数据」页完成，清空数据前请先导出备份。</div>
         </div>
       </div>
       <div class="settings-card">

@@ -1,6 +1,6 @@
 {
   "id": "r6-33-perfect-participle",
-  "note": "FIX-R6-02（v0.7.13）：「I have went」→「I have gone」（过去分词改对）——后校验通过 + 二段核验 ok:true → 采纳，source=llm、verified=true、confidence=medium",
+  "note": "FIX-R6-02（v0.7.13）：「I have went」→「I have gone」经 LLM+二段核验采纳。FIX-R9-WP5（v0.7.16）：确定性规则 G2 接管（have/has + 过去分词）→ source=rule、confidence=high、无需二段核验（llm_calls=1）",
   "endpoint": "/api/llm/grammar",
   "request": {
     "text": "I have went to Beijing before.",
@@ -13,10 +13,10 @@
   "expect": {
     "status": 200,
     "verdict": "issue",
-    "source": "llm",
+    "source": "rule",
     "corrected_contains": ["have gone to Beijing"],
     "verified": true,
-    "confidence": "medium",
-    "llm_calls": 2
+    "confidence": "high",
+    "llm_calls": 1
   }
 }

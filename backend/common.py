@@ -31,7 +31,10 @@ __all__ = ['ROOT', 'MODELS_DIR', 'LOG_DIR', 'clean_logs', 'DATA_DIR', 'SRS_INTER
 # 路径
 # ------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent.parent          # lingoleap/
-MODELS_DIR = ROOT / "models"                           # 下载的模型存放处
+# FIX-R9-WP1（P0-1）：SPEAKTHREAD_MODELS_DIR 可把模型目录指到别处（测试隔离、同机多开），
+# 与 DATA_DIR（SPEAKTHREAD_DATA_DIR）完全同构；没设 → 默认 ROOT/models，旧行为不变。
+# models.py 的 stt_dir/tts_dir/model_local_path 全部基于本常量（import 时求值），改这一处全链路生效。
+MODELS_DIR = Path(os.environ.get("SPEAKTHREAD_MODELS_DIR") or (ROOT / "models"))   # 下载的模型存放处
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 # ------------------------------------------------------------------

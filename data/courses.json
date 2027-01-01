@@ -34,22 +34,24 @@
           "script": "Barista: Hi there! What can I get for you today?\nCustomer: Could I have a latte with oat milk, please?\nBarista: Sure thing. For here or to go?\nCustomer: Actually, I'd like a cappuccino to go.\nBarista: Got it. Regular or decaf?\nCustomer: Regular is fine, thanks.\nBarista: Perfect, that comes to five fifty.\nCustomer: Great, I'll pay at the register.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 基础点单」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Could I try the medium roast today?”。这时你想表达「我想要一杯外带的卡布奇诺」，最自然的说法是？",
               "options": [
-                "Could I get the check, please?",
-                "Make it a double espresso.",
-                "Could I have a latte with oat milk, please?"
+                "What can I get for you today?",
+                "I'd like a cappuccino to go.",
+                "Could I try the medium roast today?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「我想要一杯外带的卡布奇诺」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在咖啡馆里，你想达成「学会用礼貌句式点一杯咖啡」。下面哪句英语最合适？",
+              "q": "在咖啡馆里，你想说「请给我一杯大杯滴滤咖啡」，下面哪种说法最自然？",
               "options": [
-                "Where is the restroom here?",
-                "I'd like a cappuccino to go.",
-                "Give me coffee, quick now."
+                "I'll take a large drip coffee, please.",
+                "Could I try the medium roast today?",
+                "What can I get for you today?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「请给我一杯大杯滴滤咖啡」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想礼貌地点一杯燕麦奶拿铁，下面哪种说法最地道？",
@@ -110,22 +112,24 @@
           "script": "Barista: Hi! What can I get to drink today?\nCustomer: I'd like an americano, extra-hot please.\nBarista: One shot or a double?\nCustomer: Make it a double espresso.\nBarista: How about the milk?\nCustomer: Light on the milk, please.\nCustomer: And could you go easy on the sugar?\nBarista: You got it. I'll have it ready in a couple minutes.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 口味定制」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Could you go easy on the sugar?”，你想回答「给我一份双份浓缩」，下面哪种说法最自然？",
               "options": [
-                "Is the Wi-Fi free here?",
-                "Make it a double espresso.",
-                "Could I grab a box of pastries too?"
+                "I'd like an extra-hot americano.",
+                "Could you go easy on the sugar?",
+                "Make it a double espresso."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「给我一份双份浓缩」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在咖啡馆里，你想达成「描述咖啡口味偏好（浓/淡/奶/糖）」。下面哪句英语最合适？",
+              "q": "在咖啡馆里，你想说「奶少一点，谢谢」，下面哪种说法最自然？",
               "options": [
                 "Light on the milk, please.",
-                "Could I get the check, please?",
-                "I'd like a cappuccino to go."
+                "Could you go easy on the sugar?",
+                "I'd like an extra-hot americano."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「奶少一点，谢谢」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "你想让奶少一点、糖少一点，下面哪种说法最自然？",
@@ -186,22 +190,24 @@
           "script": "Customer: Hi, could I get the check, please?\nBarista: Of course. That comes to twelve fifty.\nCustomer: Can I pay by card or cash?\nBarista: Card works fine right here.\nCustomer: Great. Could I get a receipt with that?\nBarista: Sure, here you go.\nCustomer: Thanks! By the way, is the Wi-Fi free here?\nBarista: Yes, the password is on the sign up there.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 结账与小费」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Here's my card — could you run it?”。这时你想表达「请结账好吗？」，最自然的说法是？",
               "options": [
-                "Make it a double espresso.",
-                "Could I get the check, please?",
-                "I'd like a cappuccino to go."
+                "Here's my card — could you run it?",
+                "Could I get a receipt with that?",
+                "Could I get the check, please?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「请结账好吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在咖啡馆里，你想达成「买单、问 Wi-Fi、要收据」。下面哪句英语最合适？",
+              "q": "想表达「可以用卡还是现金付款？」，下面哪种说法最地道？",
               "options": [
-                "Is the Wi-Fi free here?",
-                "Could I grab a box of pastries too?",
-                "Could you make it with oat milk and no sugar?"
+                "Could I get a receipt with that?",
+                "Here's my card — could you run it?",
+                "Can I pay by card or cash?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「可以用卡还是现金付款」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "付完钱想顺便要一张收据，下面哪种说法最地道？",
@@ -262,22 +268,24 @@
           "script": "Barista: Hi! What can I get started for you?\nCustomer: Could I get one iced latte to go, please?\nBarista: Sure. Any milk preference?\nCustomer: Could you make it with oat milk and no sugar?\nBarista: You bet. What's the name on the order?\nCustomer: The order's under Sam's name.\nBarista: Great. I'll put a lid on it for you.\nCustomer: Perfect — I'm picking it up in about ten minutes.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 外带与定制」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「能用燕麦奶做、不加糖吗？」，下面哪种说法最自然？",
               "options": [
-                "Light on the milk, please.",
-                "Could I get that to go, please?",
-                "Could I get the check, please?"
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在☕ 咖啡馆里，你想达成「熟练外带点单并定制奶与糖」。下面哪句英语最合适？",
-              "options": [
-                "Do you have a loyalty card?",
-                "Could I get the check, please?",
+                "Could you put a lid on that, please?",
+                "I'm picking it up in ten minutes.",
                 "Could you make it with oat milk and no sugar?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「能用燕麦奶做、不加糖吗」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "你想用英语表达「订单上写的是 Sam 的名字」，哪种说法最符合英语习惯？",
+              "options": [
+                "Could you put a lid on that, please?",
+                "The order's under Sam's name.",
+                "I'm picking it up in ten minutes."
+              ],
+              "answer": 1,
+              "why": "「订单上写的是 Sam 的…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "店员问「For here or to go?」，你想确认打包带走，最自然的回答是？",
@@ -338,22 +346,24 @@
           "script": "Customer: I ordered a cappuccino — can I wait here for it?\nBarista: Of course, it should be right out.\nCustomer: How's it going? Long line today?\nBarista: Not too bad! We're just brewing a fresh batch.\nCustomer: Nice. What blend is this?\nBarista: A light roast with notes of cocoa.\nCustomer: That sounds lovely — I love a smooth morning brew.\nBarista: Glad you like it! Your drink's almost up.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 等咖啡闲聊」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「这是哪种拼配豆？」，下面哪种说法最自然？",
               "options": [
-                "Can I wait here for my drink?",
-                "Stay away from windows until it's safe.",
-                "Could I get that to go, please?"
+                "It smells great — must be fresh.",
+                "What blend is this?",
+                "How's it going? Long line today?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「这是哪种拼配豆」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在☕ 咖啡馆里，你想达成「在店里等咖啡并轻松闲聊」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我可以在这里等我的饮品吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "Could I get that to go, please?",
-                "What blend is this?",
-                "Light on the milk, please."
+                "How's it going? Long line today?",
+                "Can I wait here for my drink?",
+                "It smells great — must be fresh."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「我可以在这里等我的饮品吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想随口问店员今天店里在冲什么咖啡，下面哪种说法最地道？",
@@ -414,22 +424,24 @@
           "script": "Customer: Hi! Do you have a loyalty card here?\nBarista: You bet — ten percent off with it.\nCustomer: Nice. What's the deal for members?\nBarista: Free refills and a birthday drink.\nCustomer: I'll sign up for the card, please.\nBarista: Happy to! Anything else today?\nCustomer: Could I grab a box of pastries too?\nBarista: Sure, they're fresh this morning.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 会员优惠点心」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Could I grab a box of pastries too?”。这时你想表达「请帮我办一张卡」，最自然的说法是？",
               "options": [
-                "Do you have a loyalty card?",
-                "Light on the milk, please.",
-                "I'm open to discussing this if the total package is strong."
+                "Are those pastries fresh this morning?",
+                "I'll sign up for the card, please.",
+                "Could I grab a box of pastries too?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「请帮我办一张卡」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在☕ 咖啡馆里，你想达成「问会员优惠并顺手买点心」。下面哪句英语最合适？",
+              "q": "想表达「你们有会员积分卡吗？」，下面哪种说法最地道？",
               "options": [
-                "Could I get that to go, please?",
+                "Are those pastries fresh this morning?",
                 "Could I grab a box of pastries too?",
-                "Can I wait here for my drink?"
+                "Do you have a loyalty card?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「你们有会员积分卡吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问会员有什么优惠，下面哪种说法最地道？",
@@ -504,22 +516,24 @@
           "script": "Agent: Good afternoon. May I see your passport?\nPassenger: Sure — I'm checking in for flight 123.\nAgent: Thank you. Where are you flying to today?\nPassenger: To Singapore.\nAgent: Do you have any checked bags?\nPassenger: I have one suitcase and two carry-ons.\nAgent: Is the suitcase under fifty pounds?\nPassenger: Yes, it's about forty. And I'll need a window seat, please.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 值机与行李」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Where are you flying to today?”，你想回答「我有一件托运箱和两件随身行李」，下面哪种说法最自然？",
               "options": [
-                "Which gate is flight 123 boarding from?",
+                "I'll need a window seat, please.",
                 "I'm checking in for flight 123.",
-                "My suitcase didn't come out."
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在✈️ 机场里，你想达成「办理值机、描述行李重量」。下面哪句英语最合适？",
-              "options": [
-                "I'm here for a 5-day business trip.",
-                "Is there a layover in Dubai?",
                 "I have one suitcase and two carry-ons."
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「我有一件托运箱和两件随身…」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "在机场里，你想说「这件行李箱在重量限制以内吗？」，下面哪种说法最自然？",
+              "options": [
+                "I'll need a window seat, please.",
+                "I'm checking in for flight 123.",
+                "Is the suitcase under the weight limit?"
+              ],
+              "answer": 2,
+              "why": "「这件行李箱在重量限制以内…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "值机时想说明自己有一件要托运的箱子，下面哪种说法最地道？",
@@ -580,22 +594,24 @@
           "script": "Passenger: Excuse me, is there a layover in Dubai?\nAgent: Yes, about a two-hour layover.\nPassenger: Do I need to change gates there?\nAgent: You'll stay in the same terminal.\nPassenger: Great. Which gate is flight 123 boarding from?\nAgent: Gate 22, boarding in thirty minutes.\nPassenger: And will boarding start on time?\nAgent: Yes, we're on schedule. Have a smooth flight!",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 中转与登机」这一课里，哪一句是本课的目标句型？",
+              "q": "在机场里，对方说“Is there a layover in Dubai?”。你想表达「登机会按时开始吗？」，哪种说法最地道？",
               "options": [
-                "I have one suitcase and two carry-ons.",
-                "Is there a layover in Dubai?",
-                "I'm checking in for flight 123."
+                "Do I need to change gates?",
+                "Will boarding start on time?",
+                "Is there a layover in Dubai?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「登机会按时开始吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在✈️ 机场里，你想达成「问中转时间、找登机口」。下面哪句英语最合适？",
+              "q": "在机场里，你想说「中转时间有多长？」，下面哪种说法最自然？",
               "options": [
-                "Which gate is flight 123 boarding from?",
-                "Where do I file a lost baggage claim?",
-                "Do I need to take out my laptop?"
+                "Is there a layover in Dubai?",
+                "How long is the layover?",
+                "Do I need to change gates?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「中转时间有多长」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认转机时是否需要换登机口，下面哪种说法最地道？",
@@ -656,22 +672,24 @@
           "script": "Officer: Good morning. What's the purpose of your visit?\nTraveler: I'm here for a 5-day business trip.\nOfficer: How long will you be staying?\nTraveler: Five days, until next Monday.\nOfficer: Where will you be staying?\nTraveler: I'll be staying at the Hotel Center downtown.\nOfficer: Do you have your return ticket?\nTraveler: Yes, right here. Here's my hotel booking confirmation too.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 入境问询」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“What's the purpose of your visit?”。这时你想表达「我来这里进行为期五天的商务出差」，最自然的说法是？",
               "options": [
-                "Which gate is flight 123 boarding from?",
                 "I'm here for a 5-day business trip.",
-                "Do I need to take out my laptop?"
+                "I'm just visiting family for a week.",
+                "I'll be staying at the Hotel Center."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「我来这里进行为期五天的商…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在入境检查时，被问到「你住在哪里」，下面哪句英语最合适？",
+              "q": "你想用英语表达「这是我的酒店预订确认单」，哪种说法最符合英语习惯？",
               "options": [
+                "Here's my hotel booking confirmation.",
                 "I'll be staying at the Hotel Center.",
-                "Is this flight delayed?",
-                "I have one suitcase and two carry-ons."
+                "I'm just visiting family for a week."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「这是我的酒店预订确认单」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "入境时官员问你要待多久，哪种回答最自然？",
@@ -732,22 +750,24 @@
           "script": "Officer: Please put your bags on the belt.\nPassenger: Do I need to take out my laptop?\nOfficer: Yes, and all your liquids too.\nPassenger: Are liquids limited to 100 ml?\nOfficer: That's right. Anything bigger is prohibited.\nPassenger: Got it. Is my phone allowed in my pocket?\nOfficer: Yes, that's fine. Shoes stay on today.\nPassenger: Thanks — am I all set now?",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 安检配合」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「违禁物品要放在哪里？」，下面哪种说法最自然？",
               "options": [
-                "Is this flight delayed?",
+                "Where do I put the prohibited items?",
                 "Do I need to take out my laptop?",
-                "I'm checking in for flight 123."
+                "Should I put my bags on the belt?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「违禁物品要放在哪里」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在✈️ 机场里，你想达成「配合安检并确认随身限制」。下面哪句英语最合适？",
+              "q": "在机场里，你想说「我的手机可以放在口袋里吗？」，下面哪种说法最自然？",
               "options": [
-                "Is this apartment furnished or unfurnished?",
-                "Is there a layover in Dubai?",
-                "Are liquids limited to 100 ml?"
+                "Should I put my bags on the belt?",
+                "Is my phone allowed in my pocket?",
+                "Do I need to take out my laptop?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「我的手机可以放在口袋里吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认充电宝能不能随身带上飞机，下面哪种说法最地道？",
@@ -808,22 +828,24 @@
           "script": "Passenger: Excuse me, is this flight delayed?\nAgent: Yes, it's delayed by two hours.\nPassenger: What's causing the delay?\nAgent: Bad weather along the coast.\nPassenger: Will I still make my connection?\nAgent: Let me check the schedule one moment.\nPassenger: Could I be rebooked on an earlier flight?\nAgent: Yes, there's a seat on the 4 pm flight.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 延误与改签」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「今天这班航班延误了吗？」，下面哪种说法最自然？",
               "options": [
-                "Is there a layover in Dubai?",
-                "Is this flight delayed today?",
-                "I'm checking in for flight 123."
+                "Will I still make my connection?",
+                "Is there any chance of a refund?",
+                "Is this flight delayed today?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「今天这班航班延误了吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在✈️ 机场里，你想达成「询问延误原因并申请改签」。下面哪句英语最合适？",
+              "q": "在机场里，你想说「我能改签到更早的航班吗？」，下面哪种说法最自然？",
               "options": [
                 "Could I be rebooked on an earlier flight?",
-                "My suitcase didn't come out.",
-                "Where do I file a lost baggage claim?"
+                "Is there any chance of a refund?",
+                "Will I still make my connection?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「我能改签到更早的航班吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "担心延误后赶不上后续航班，哪种问法最地道？",
@@ -884,22 +906,24 @@
           "script": "Passenger: Excuse me, my suitcase didn't come out.\nAgent: I'm sorry — was it lost or damaged?\nPassenger: It's missing. The tag said Singapore.\nAgent: Okay, let me get this filed.\nPassenger: Where do I file a lost baggage claim?\nAgent: Right here at the baggage office.\nPassenger: Great. How soon will my bag arrive?\nAgent: Usually within 24 hours. We'll call you.\nPassenger: Thank you for your help.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 行李问题」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Where do I file a lost baggage claim?”，你想回答「接下来我该怎么办？」，下面哪种说法最自然？",
               "options": [
-                "Is there a layover in Dubai?",
+                "What should I do next?",
                 "My suitcase didn't come out.",
-                "Is this flight delayed?"
+                "How soon will my bag arrive?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「接下来我该怎么办」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在✈️ 机场里，你想达成「报告行李问题并找负责人」。下面哪句英语最合适？",
+              "q": "在机场里，你想说「在哪里办理行李丢失申报？」，下面哪种说法最自然？",
               "options": [
-                "Where do I file a lost baggage claim?",
-                "Do I need to take out my laptop?",
-                "I'm checking in for flight 123."
+                "My suitcase didn't come out.",
+                "How soon will my bag arrive?",
+                "Where do I file a lost baggage claim?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「在哪里办理行李丢失申报」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问丢失的行李多久能送到，下面哪种说法最地道？",
@@ -975,22 +999,24 @@
           "script": "Interviewer: Good morning. Could you start by telling me about yourself?\nCandidate: Sure — I'm a product designer with five years of experience.\nInterviewer: What are your main strengths?\nCandidate: My strengths are communication and problem-solving.\nInterviewer: And where does that experience come from?\nCandidate: I led a small team at my previous company.\nInterviewer: Great. Why do you think you're a good fit?\nCandidate: I'd describe myself as organized and dependable.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 自我介绍」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我在上一家公司带领过一个小团队」，下面哪种说法最自然？",
               "options": [
-                "What does a typical day look like here?",
-                "I have five years of experience in product design.",
-                "Could you share the salary band for this role?"
+                "My strengths are communication and problem-solving.",
+                "I'd describe myself as organized and dependable.",
+                "I led a small team at my previous company."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「我在上一家公司带领过一个…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在面试里，你想达成「用 3 句话讲清背景与优势」。下面哪句英语最合适？",
+              "q": "想表达「我在产品设计方面有五年的经验」，下面哪种说法最地道？",
               "options": [
-                "My expectation is in the mid-twenties, but I'm flexible.",
-                "I am me and I working here five year.",
-                "I'd describe myself as organized and dependable."
+                "I have five years of experience in product design.",
+                "I'd describe myself as organized and dependable.",
+                "My strengths are communication and problem-solving."
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "「我在产品设计方面有五年的…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "面试官说「Tell me about yourself」时，哪种开场回答最自然？",
@@ -1052,22 +1078,24 @@
           "script": "Interviewer: Tell me about a time you showed leadership.\nCandidate: In my last role, I led a team of three.\nInterviewer: What did you actually do?\nCandidate: I took initiative and streamlined our reporting process.\nInterviewer: And what was the result?\nCandidate: The outcome exceeded our quarterly target by ten percent.\nInterviewer: That's impressive. How did the team feel?\nCandidate: The result was a 20% efficiency boost, and morale improved.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 回答技巧」这一课里，哪一句是本课的目标句型？",
+              "q": "在面试里，你想表达「最终成果超出季度目标百分之十」，最自然的说法是？",
               "options": [
-                "Can I take a message for her?",
-                "One weakness I'm working on is public speaking.",
-                "In my last role, I led a team of three."
+                "The outcome exceeded our quarterly target by ten percent.",
+                "In my last role, I led a team of three.",
+                "I took initiative and streamlined our reporting process."
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「最终成果超出季度目标百分…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在面试里，你想达成「用 STAR 结构回答行为问题」。下面哪句英语最合适？",
+              "q": "想表达「我很自豪团队齐心协力完成了任务」，下面哪种说法最地道？",
               "options": [
+                "In my last role, I led a team of three.",
                 "I took initiative and streamlined our reporting process.",
-                "I've been practicing presenting to improve my confidence.",
-                "The total looks a little high, can you check?"
+                "I'm proud of how the team rallied together."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「我很自豪团队齐心协力完成…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "使用 STAR 法则回答行为问题时，其中的「R」指的是什么？",
@@ -1129,22 +1157,24 @@
           "script": "Interviewer: So, do you have any questions for me?\nCandidate: Yes — what does a typical day look like here?\nInterviewer: Most days mix project work with team meetings.\nCandidate: How does the team measure success?\nInterviewer: Mostly delivery speed and customer satisfaction.\nCandidate: What opportunities for mentorship exist in this role?\nInterviewer: Every junior designer is paired with a senior one.\nCandidate: That sounds great. Thank you.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 提问环节」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「团队如何衡量成功？」，下面哪种说法最自然？",
               "options": [
-                "What does a typical day look like here?",
-                "I've been pretty busy with work.",
-                "What are the next steps in the process?"
+                "What metrics matter most in the first quarter?",
+                "How does the team measure success?",
+                "How quickly can someone grow in this position?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「团队如何衡量成功」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在面试里，你想达成「向面试官提有深度的问题」。下面哪句英语最合适？",
+              "q": "想表达「在这里平常的一天是怎样的？」，下面哪种说法最地道？",
               "options": [
-                "Could you repeat that, please?",
-                "What opportunities for mentorship exist in this role?",
-                "Sorry I missed your last message."
+                "How quickly can someone grow in this position?",
+                "What metrics matter most in the first quarter?",
+                "What does a typical day look like here?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「在这里平常的一天是怎样的」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "面试尾声提问时，哪种问题最能体现你对岗位成长路径的思考？",
@@ -1206,22 +1236,24 @@
           "script": "Interviewer: What are your salary expectations?\nCandidate: Could you share the salary band for this role first?\nInterviewer: We're between twenty and twenty-eight thousand.\nCandidate: That's helpful. My expectation is in the mid-twenties, but I'm flexible.\nCandidate: Fair enough. Does the compensation package include benefits?\nInterviewer: Yes — health insurance and paid leave are included.\nInterviewer: Good. Anything else you'd like to know?\nCandidate: No, that covers it. Thank you.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 薪资谈判」这一课里，哪一句是本课的目标句型？",
+              "q": "在面试里，对方说“Does the package include benefits like health insurance?”。你想表达「能告诉我这个岗位的薪资区间吗？」，哪种说法最地道？",
               "options": [
-                "I'd describe myself as organized and dependable.",
-                "What opportunities for mentorship exist in this role?",
-                "Could you share the salary band for this role?"
+                "Could you share the salary band for this role?",
+                "I'd like to understand the full compensation package.",
+                "Does the package include benefits like health insurance?"
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「能告诉我这个岗位的薪资区…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在💼 面试里，你想达成「谈论期望薪资并留余地」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我的期望在两万五左右，但可以灵活」，哪种说法最符合英语习惯？",
               "options": [
-                "I want money, give me more than others.",
                 "My expectation is in the mid-twenties, but I'm flexible.",
-                "The room was great except for the noise."
+                "I'd like to understand the full compensation package.",
+                "Does the package include benefits like health insurance?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「我的期望在两万五左右，但…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "先礼貌地请面试官透露薪资范围，哪种问法最专业自然？",
@@ -1283,22 +1315,24 @@
           "script": "Interviewer: How do you handle tight deadlines?\nCandidate: I break big tasks into smaller pieces and prioritize.\nInterviewer: And when stress builds up?\nCandidate: I stay calm by focusing on one thing at a time.\nInterviewer: Tell me about a weakness.\nCandidate: One weakness I'm working on is public speaking.\nInterviewer: How are you improving it?\nCandidate: I've been practicing presenting to improve my confidence.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 压力与弱点」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "How quickly can someone grow in this position?",
-                "One weakness I'm working on is public speaking.",
-                "It was a pleasure meeting you today."
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在💼 面试里，你想达成「从容回答压力与弱点问题」。下面哪句英语最合适？",
+              "q": "在面试里，对方说“How do you handle tight deadlines?”。你想表达「我通过一次专注一件事来保持冷静」，哪种说法最地道？",
               "options": [
                 "I break big tasks into smaller pieces and prioritize.",
-                "I have no weaknesses at all, I perfect person.",
-                "My strengths are communication and problem-solving."
+                "One weakness I'm working on is public speaking.",
+                "I stay calm by focusing on one thing at a time."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「我通过一次专注一件事来保…」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "在面试里，你想说「你如何应对紧迫的截止日期？」，下面哪种说法最自然？",
+              "options": [
+                "One weakness I'm working on is public speaking.",
+                "How do you handle tight deadlines?",
+                "I break big tasks into smaller pieces and prioritize."
+              ],
+              "answer": 1,
+              "why": "「你如何应对紧迫的截止日期」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "回答「你最大的缺点是什么」时，哪种做法最得体？",
@@ -1359,22 +1393,24 @@
           "script": "Candidate: That's all I have. What are the next steps in the process?\nInterviewer: We'll shortlist candidates and decide within a week.\nCandidate: When should I expect to hear back?\nInterviewer: You'll get an email by Friday at the latest.\nCandidate: Could you share a rough timeline for decisions?\nInterviewer: Sure — usually about a week.\nCandidate: Great. It was a pleasure meeting you today.\nInterviewer: Likewise. Thank you for your time.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 面后流程」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“When should I expect to hear back?”。这时你想表达「流程的下一步是什么？」，最自然的说法是？",
               "options": [
                 "What are the next steps in the process?",
-                "My bag is damaged — the handle is broken.",
-                "Could you share the salary band for this role?"
+                "When should I expect to hear back?",
+                "It was a pleasure meeting you today."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「流程的下一步是什么」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在💼 面试里，你想达成「问下一步流程并礼貌收尾」。下面哪句英语最合适？",
+              "q": "想表达「能告诉我大致的决策时间表吗？」，下面哪种说法最地道？",
               "options": [
-                "I'm looking for something in the mid-twenties.",
-                "Give me the result right now please.",
-                "Thank you for your time — I look forward to hearing from you."
+                "It was a pleasure meeting you today.",
+                "When should I expect to hear back?",
+                "Could you share a rough timeline for decisions?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "「能告诉我大致的决策时间表…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "面试结束时想知道结果什么时候出来，哪种问法最礼貌？",
@@ -1449,22 +1485,24 @@
           "script": "Doctor: Good morning. What brings you in today?\nPatient: I've had a persistent headache for three days.\nDoctor: I see. Any other symptoms?\nPatient: I feel dizzy when I stand up.\nDoctor: How long does the dizziness last?\nPatient: Just a few seconds each time.\nDoctor: Have you had any fever?\nPatient: I've also had a mild fever since Monday.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 描述症状」这一课里，哪一句是本课的目标句型？",
+              "q": "在医院里，你想表达「从周一开始我还有一点低烧」，最自然的说法是？",
               "options": [
-                "Do I need a follow-up appointment next week?",
-                "Can I get a refill on this one?",
-                "I've also had a mild fever since Monday."
+                "I've had a persistent headache for three days.",
+                "I've also had a mild fever since Monday.",
+                "I feel nauseous after eating breakfast."
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「从周一开始我还有一点低烧」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在医院里，你想达成「用准确词汇描述身体不适」。下面哪句英语最合适？",
+              "q": "在医院里，你想说「我站起来的时候感到头晕」，下面哪种说法最自然？",
               "options": [
+                "I've had a persistent headache for three days.",
                 "I feel nauseous after eating breakfast.",
-                "I have a reservation under the name Smith.",
-                "I'm here to pick up a prescription."
+                "I feel dizzy when I stand up."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「我站起来的时候感到头晕」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想表达「头痛已经持续三天了」，哪种说法最地道？",
@@ -1525,22 +1563,24 @@
           "script": "Receptionist: Good afternoon, how can I help?\nPatient: I'd like to book an appointment for Tuesday.\nReceptionist: Sure. Tuesday at ten is available.\nPatient: Great. Do you accept my insurance plan?\nReceptionist: Yes, we're in your network.\nPatient: Is there a copay for this kind of visit?\nReceptionist: It's twenty dollars.\nPatient: Perfect, see you Tuesday.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 预约与保险」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Is there a copay for this kind of visit?”。这时你想表达「我需要改期——临时有点事」，最自然的说法是？",
               "options": [
-                "Could I check out late at 2 pm?",
-                "I'd like to book an appointment for Tuesday.",
-                "The pain gets worse at night."
+                "I need to reschedule — something came up.",
+                "Is there a copay for this kind of visit?",
+                "I'd like to book an appointment for Tuesday."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「我需要改期——临时有点事」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在医院里，你想达成「打电话预约、问保险覆盖」。下面哪句英语最合适？",
+              "q": "你想用英语表达「你们最早什么时候有空档？」，哪种说法最符合英语习惯？",
               "options": [
-                "I've had a persistent headache for three days.",
-                "Should I finish the whole course of antibiotics?",
-                "Do you accept my insurance plan?"
+                "What's the earliest appointment you have available?",
+                "I'd like to book an appointment for Tuesday.",
+                "Is there a copay for this kind of visit?"
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "「你们最早什么时候有空档」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问「这种就诊要不要自付额（copay）」，哪种说法最自然？",
@@ -1601,22 +1641,24 @@
           "script": "Doctor: I'm prescribing antibiotics. Take one pill twice a day.\nPatient: So I should take the pill twice a day?\nDoctor: That's right, morning and evening.\nPatient: Should I finish the whole course of antibiotics?\nDoctor: Yes, please don't stop early.\nPatient: Is there any food I should avoid?\nDoctor: No, but take them with food to avoid stomach upset.\nPatient: Got it. Do I need a follow-up appointment next week?",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 理解医嘱」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Is there any food I should avoid?”。这时你想表达「下周我需要复诊吗？」，最自然的说法是？",
               "options": [
                 "So I should take the pill twice a day?",
-                "I'd like to book an appointment for Tuesday.",
-                "Can you explain what the scan showed?"
+                "Am I allowed to drive after this?",
+                "Do I need a follow-up appointment next week?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「下周我需要复诊吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在医院里，你想达成「听懂医生 instructions 并确认」。下面哪句英语最合适？",
+              "q": "在医院里，你想说「我应该把整个疗程的抗生素吃完吗？」，下面哪种说法最自然？",
               "options": [
-                "I feel nauseous after eating breakfast.",
-                "Am I allowed to drive after this?",
-                "Could you share the salary band for this role?"
+                "So I should take the pill twice a day?",
+                "Should I finish the whole course of antibiotics?",
+                "Am I allowed to drive after this?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「我应该把整个疗程的抗生素…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "向医生确认服药剂量时，哪种问法最自然？",
@@ -1677,22 +1719,24 @@
           "script": "Pharmacist: Hi, how can I help you today?\nPatient: I'm here to pick up a prescription.\nPharmacist: Do you have the prescription number?\nPatient: Yes, here it is.\nPharmacist: Take one pill three times a day with food.\nPatient: What should I do if I miss a dose?\nPharmacist: Just take it when you remember, not double.\nPatient: Can I get a refill on this one?\nPharmacist: Sure, I'll call your doctor about that.\nPatient: Thank you for your help.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 药房取药」这一课里，哪一句是本课的目标句型？",
+              "q": "在医院里，对方说“Can I get a refill on this one?”。你想表达「这种药我应该多久吃一次？」，哪种说法最地道？",
               "options": [
-                "Do I need a follow-up appointment next week?",
-                "Thanks for joining. Here's a quick look at our agenda.",
-                "I'm here to pick up a prescription."
+                "What should I do if I miss a dose?",
+                "Is this an over-the-counter medicine?",
+                "How often should I take this medication?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「这种药我应该多久吃一次」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🩺 医院里，你想达成「药房取药并确认用法用量」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我来取处方药」，哪种说法最符合英语习惯？",
               "options": [
-                "I'd like to book an appointment for Tuesday.",
-                "How often should I take this medication?",
-                "The room was great except for the noise."
+                "Is this an over-the-counter medicine?",
+                "What should I do if I miss a dose?",
+                "I'm here to pick up a prescription."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「我来取处方药」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想请药剂师「续配药（refill）」，哪种说法最地道？",
@@ -1755,22 +1799,24 @@
           "script": "Doctor: Hi, I have your test results.\nPatient: My test results came back yesterday — anything concerning?\nDoctor: The scan looks clear, so the results are normal.\nPatient: That's a relief. Do I need a follow-up visit?\nDoctor: Not for now.\nPatient: Should I come back if the fever returns?\nDoctor: Yes, book a follow-up if it lasts more than three days.\nPatient: Will do. Thanks, doctor.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 结果与复诊」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Do I need a follow-up visit?”。这时你想表达「我的检查结果昨天出来了」，最自然的说法是？",
               "options": [
-                "Is this apartment furnished or unfurnished?",
-                "Do I need a follow-up visit?",
-                "How much of the deductible have I paid?"
+                "Should I come back if the fever returns?",
+                "Can you explain what the scan showed?",
+                "My test results came back yesterday."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「我的检查结果昨天出来了」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🩺 医院里，你想达成「问检查结果并确认是否复诊」。下面哪句英语最合适？",
+              "q": "你想用英语表达「检查结果完全正常吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "My test results came back yesterday.",
-                "I feel dizzy when I stand up.",
-                "Can I get a refill on this one?"
+                "Can you explain what the scan showed?",
+                "Should I come back if the fever returns?",
+                "Were the test results completely normal?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「检查结果完全正常吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "问医生「我是否需要再来看一次（复诊）」，哪种说法最专业？",
@@ -1831,22 +1877,24 @@
           "script": "Clerk: Here's your bill for today's visit.\nPatient: What will this visit cost after insurance?\nClerk: After your deductible, you owe forty dollars.\nPatient: Is this bill itemized in detail?\nClerk: Yes, every charge is listed here.\nPatient: Could you explain the charges on this bill?\nClerk: Of course — the lab tests are the biggest part.\nPatient: I think there's an error in the total.\nClerk: Let me double-check that for you.\nPatient: Thank you.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 账单与保险」这一课里，哪一句是本课的目标句型？",
+              "q": "在医院里，对方说“Could you explain the charges on this bill?”。你想表达「保险结算后这次就诊要花多少钱？」，哪种说法最地道？",
               "options": [
+                "Could you explain the charges on this bill?",
                 "What will this visit cost after insurance?",
-                "Can you explain what the scan showed?",
-                "Should I finish the whole course of antibiotics?"
+                "How much of the deductible have I paid?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「保险结算后这次就诊要花多…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🩺 医院里，你想达成「看懂账单并问保险结算」。下面哪句英语最合适？",
+              "q": "想表达「这张账单有逐项明细吗？」，下面哪种说法最地道？",
               "options": [
-                "I'm here to pick up a prescription.",
-                "Tell me the bill money, how much?",
-                "Is this bill itemized in detail?"
+                "Could you explain the charges on this bill?",
+                "Is this bill itemized in detail?",
+                "How much of the deductible have I paid?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「这张账单有逐项明细吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问「保险抵扣后我还欠多少钱」，哪种说法最自然？",
@@ -1923,22 +1971,24 @@
           "script": "Receptionist: Good morning, Carter office — how may I help you?\nCaller: Hi, this is Alex from Acme.\nReceptionist: Thanks for calling. May I ask what you need?\nCaller: I have a question about the invoice.\nReceptionist: Let me pull that up. One moment.\nCaller: Sure, I'll hold.\nReceptionist: Found it. What would you like to know?\nCaller: The total looks a little high. Can you check?",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 来电应答」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "Can I take a message for her?",
-                "I'm calling about tomorrow's delivery.",
-                "Good morning, Carter office — how may I help you?"
-              ],
-              "answer": 2
-            },
-            {
-              "q": "在📞 电话里，你想达成「专业地接电话并确认来意」。下面哪句英语最合适？",
+              "q": "你想表达「您联系到 Acme 团队了。有什么可以帮您？」，下面哪种说法最自然？",
               "options": [
                 "You've reached the Acme team. How can I help?",
-                "Please call back before five, thanks.",
-                "Hello, who are you?"
+                "Good morning, Carter office — how may I help you?",
+                "One moment — let me pull up that file for you."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「您联系到 Acme 团队…」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "在电话里，你想说「感谢来电。今天有什么可以帮您？」，下面哪种说法最自然？",
+              "options": [
+                "Thanks for calling. How can I help you today?",
+                "One moment — let me pull up that file for you.",
+                "Good morning, Carter office — how may I help you?"
+              ],
+              "answer": 0,
+              "why": "「感谢来电。今天有什么可以…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "正式地接听工作电话时，哪种开场白最专业？",
@@ -1999,22 +2049,24 @@
           "script": "Caller: Hi, is Ms. Carter available?\nReceptionist: She's in a meeting — would you like to leave a message?\nCaller: Could you pass on a message instead? The report needs review.\nReceptionist: Certainly. Anything else I should add?\nCaller: Please ask her to call back by Friday.\nReceptionist: I'll note it down right away.\nCaller: Actually, could someone in sales help me instead?\nReceptionist: Of course. Could you hold while I transfer you?",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 留言与转接」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Could you hold while I transfer you?”，你想回答「我帮您接到销售部」，下面哪种说法最自然？",
               "options": [
-                "Let me catch you up on what happened.",
-                "He's in a meeting — would you like to leave a message?",
-                "Are you free for a call at 3 pm?"
+                "I'll connect you to the sales department.",
+                "She's not available right now. How else can I help?",
+                "He's in a meeting — would you like to leave a message?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「我帮您接到销售部」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在📞 电话里，你想达成「把电话转给同事或留留言」。下面哪句英语最合适？",
+              "q": "想表达「我转接的时候请您稍等好吗？」，下面哪种说法最地道？",
               "options": [
-                "I'm returning your call from yesterday.",
-                "Could you spell your last name for me?",
-                "Could you hold while I transfer you?"
+                "She's not available right now. How else can I help?",
+                "Could you hold while I transfer you?",
+                "He's in a meeting — would you like to leave a message?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「我转接的时候请您稍等好吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想帮对方「留个口信」，哪种说法最地道？",
@@ -2075,22 +2127,24 @@
           "script": "Receiver: Hi Alex, I'm returning your call from yesterday.\nCaller: Thanks! Sorry I missed your last message.\nReceiver: No problem at all.\nCaller: I got your voicemail — that's why I'm following up.\nReceiver: Good. Let me catch you up on what happened.\nCaller: Please, go ahead.\nReceiver: The invoice has been corrected and reissued.\nCaller: Perfect. Thanks for your patience and for calling back.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 回电话」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我收到您的语音留言了，现在就来跟进」，下面哪种说法最自然？",
               "options": [
-                "I'm returning your call from yesterday.",
-                "Could you call me back before 5?",
-                "Is this bill itemized in detail?"
+                "I got your voicemail and I'm following up now.",
+                "Let me catch you up on what happened.",
+                "Thanks for your patience while I looked into it."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「我收到您的语音留言了，现…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在📞 电话里，你想达成「回电话时交代上下文」。下面哪句英语最合适？",
+              "q": "想表达「我回复您昨天的来电」，下面哪种说法最地道？",
               "options": [
-                "What amenities does the hotel offer?",
-                "I got your voicemail and I'm following up now.",
-                "Do you accept my insurance plan?"
+                "Thanks for your patience while I looked into it.",
+                "Let me catch you up on what happened.",
+                "I'm returning your call from yesterday."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「我回复您昨天的来电」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "为之前没接到电话而致歉，哪种说法最自然？",
@@ -2151,22 +2205,24 @@
           "script": "A: Are you free for a call at 3 pm Tuesday?\nB: Let me check my schedule and get back to you.\nA: No rush. Does Thursday morning work better?\nB: Thursday morning is fine, actually.\nA: Great — I'll send an invite with a short agenda.\nB: Should we set an agenda beforehand so we stay focused?\nA: I'll include three talking points in the invite.\nB: Sounds good. Talk then.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 约时间议程」这一课里，哪一句是本课的目标句型？",
+              "q": "在电话里，对方说“Does Thursday morning work better for you?”。你想表达「我们要先定一个议程吗？」，哪种说法最地道？",
               "options": [
-                "I'd describe myself as organized and dependable.",
-                "What's the due date for this bill?",
-                "Are you free for a call at 3 pm?"
+                "Does Thursday morning work better for you?",
+                "Are you free for a call at 3 pm?",
+                "Should we set an agenda beforehand?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「我们要先定一个议程吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在📞 电话里，你想达成「协调通话时间并约定议程」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我会发一个带简短议程的邀请」，哪种说法最符合英语习惯？",
               "options": [
-                "The scan looks clear, so the results are normal.",
+                "Does Thursday morning work better for you?",
                 "I'll send an invite with a short agenda.",
-                "Give me a meeting time now."
+                "Are you free for a call at 3 pm?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「我会发一个带简短议程的邀…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想约对方下午三点通个话，哪种问法最自然？",
@@ -2227,22 +2283,24 @@
           "script": "Alex: Hi, this is Alex — I'm calling about tomorrow's delivery.\nAlex: My name is Alex, that's A-L-E-X.\nAlex: Could you call me back before 5? Thanks!\nAlex: You can reach me at five-five-five, oh-one-four-two.\nAlex: Sorry, I dialed the wrong number earlier — please ignore that.\nAlex: That's all. Have a good day!",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 语音留言」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Could you call me back before 5?”。这时你想表达「我打电话是想说明天的送货」，最自然的说法是？",
               "options": [
-                "What's the earliest appointment you have available?",
+                "My name is Alex — that's A-L-E-X.",
                 "I'm calling about tomorrow's delivery.",
-                "Just to confirm, the total is 420?"
+                "Could you call me back before 5?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「我打电话是想说明天的送货」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在📞 电话里，你想达成「留语音留言说清来意」。下面哪句英语最合适？",
+              "q": "你想用英语表达「抱歉，我拨错号码了」，哪种说法最符合英语习惯？",
               "options": [
-                "I'm calling about tomorrow's delivery.",
-                "How often should I take this medication?",
-                "Hello, I am Alex from call company."
+                "My name is Alex — that's A-L-E-X.",
+                "Sorry, I dialed the wrong number.",
+                "Could you call me back before 5?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「抱歉，我拨错号码了」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "留言时请对方「五点前回电给你」，哪种说法最自然？",
@@ -2301,22 +2359,24 @@
           "script": "A: The order comes to four hundred twenty dollars.\nB: Just to confirm, the total is 420?\nA: That's right, four-two-zero.\nB: Could you repeat that, please?\nA: Four-two-zero, including shipping.\nB: Let me recap the order to make sure: two lamps and one rug.\nA: Exactly, two lamps and one rug.\nB: Great. Could you spell your last name for the order form?",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 确认关键信息」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Just to confirm, the total is 420?”，你想回答「所以是四二零，对吧？」，下面哪种说法最自然？",
               "options": [
                 "Just to confirm, the total is 420?",
-                "I'm returning your call from yesterday.",
-                "Do you accept my insurance plan?"
+                "So that's four-two-zero, correct?",
+                "Could you repeat that, please?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「所以是四二零，对吧」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在📞 电话里，你想达成「电话里复述并确认关键信息」。下面哪句英语最合适？",
+              "q": "在电话里，你想说「我复述一下订单，确保没记错」，下面哪种说法最自然？",
               "options": [
-                "Let me catch you up on what happened.",
-                "My expectation is in the mid-twenties, but I'm flexible.",
-                "Let me recap the order to make sure."
+                "Could you repeat that, please?",
+                "Let me recap the order to make sure.",
+                "Just to confirm, the total is 420?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「我复述一下订单，确保没记…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "电话里没听清，想请对方再说一遍，哪种说法最礼貌？",
@@ -2391,22 +2451,24 @@
           "script": "Host: Good evening! How can I help you?\nGuest: Hi, I'd like a table for two at 7 pm.\nHost: Sure — do you need a name for the booking?\nGuest: It's under Brown.\nHost: Great. Any dietary restrictions I should note?\nGuest: We're gluten-free, if that's possible.\nHost: No problem, I'll note it down.\nGuest: Thanks! One more thing — I might run a few minutes late.\nHost: That's fine, we'll hold your table.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 订位」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Do you need my name for the booking?”。这时你想表达「我想订晚上七点两人桌」，最自然的说法是？",
               "options": [
-                "Could we split the bill?",
-                "I'm allergic to shellfish.",
+                "Could I request a booth, if available?",
+                "Do you need my name for the booking?",
                 "I'd like a table for two at 7 pm."
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「我想订晚上七点两人桌」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在餐厅里，你想问「有没有无麸质的选择」。下面哪句英语最合适？",
+              "q": "想表达「你们有无麸质的选择吗？」，下面哪种说法最地道？",
               "options": [
-                "How much does a single fare cost?",
                 "Do you have any gluten-free options?",
-                "What do you recommend?"
+                "Do you need my name for the booking?",
+                "Could I request a booth, if available?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「你们有无麸质的选择吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认订位是否需要留名字，下面哪种说法最地道？",
@@ -2468,22 +2530,24 @@
           "script": "Waiter: Hi there — are you ready to order?\nGuest: Almost. What do you recommend?\nWaiter: The salmon is a favorite tonight.\nGuest: Sounds good. I'm allergic to shellfish, though.\nWaiter: Noted — I'll flag it for the kitchen.\nGuest: Thanks. Does this dish contain nuts?\nWaiter: Let me check the ingredients one moment.\nGuest: Could I get it without cream, too?\nWaiter: Absolutely, we can adjust that.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 点菜与过敏」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Could I get it without cream?”，你想回答「今晚您有什么推荐？」，下面哪种说法最自然？",
               "options": [
-                "Could I box the leftovers?",
-                "I'd like a table for two at 7 pm.",
-                "What do you recommend tonight?"
+                "Could I get it without cream?",
+                "What do you recommend tonight?",
+                "Does this dish contain nuts?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「今晚您有什么推荐」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在餐厅里，你想达成「点菜、问食材、说明过敏」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我要三文鱼，谢谢」，哪种说法最符合英语习惯？",
               "options": [
-                "I'm allergic to shellfish, though.",
-                "Could we split the bill?",
-                "Do you have food for diet?"
+                "Could I get it without cream?",
+                "I'll have the salmon, please.",
+                "Does this dish contain nuts?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「我要三文鱼，谢谢」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认这道菜里有没有坚果，下面哪种说法最地道？",
@@ -2545,22 +2609,24 @@
           "script": "Guest: Excuse me, could we get the check, please?\nWaiter: Certainly. That comes to eighty dollars.\nGuest: Could we split the bill fifty-fifty?\nWaiter: Of course — or separate checks?\nGuest: Separate checks, please.\nWaiter: You got it. One moment.\nGuest: Great. Also, could I box the leftovers?\nWaiter: Sure, I'll find you a takeout box.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 结账与 AA」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Do you take card or cash?”。这时你想表达「我们可以分开结账吗？」，最自然的说法是？",
               "options": [
-                "I'd like a table for two at 7 pm.",
+                "I'm happy to cover the drinks.",
                 "Could we split the bill?",
-                "Do you have food for diet?"
+                "Do you take card or cash?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「我们可以分开结账吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在餐厅里，你想达成「买单、AA、要打包」。下面哪句英语最合适？",
+              "q": "想表达「能把剩菜打包吗？」，下面哪种说法最地道？",
               "options": [
                 "Could I box the leftovers?",
-                "I'm allergic to shellfish.",
-                "What do you recommend?"
+                "I'm happy to cover the drinks.",
+                "Do you take card or cash?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「能把剩菜打包吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想主动说自己请客饮料那部分，下面哪种说法最地道？",
@@ -2621,22 +2687,24 @@
           "script": "Guest: Hi, could you recommend a wine for this dish?\nSommelier: The grilled salmon pairs nicely with a chardonnay.\nGuest: I'll go with the chardonnay, thanks.\nSommelier: Wonderful — I'll bring the bottle right over.\nGuest: By the way, does this come with rice?\nWaiter: It comes with a light salad instead.\nGuest: Got it. And what's the dessert of the day?\nWaiter: We have a lemon tart tonight.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 酒水与配菜」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“What pairs well with the fish?”，你想回答「我要霞多丽，谢谢」，下面哪种说法最自然？",
               "options": [
-                "Could you recommend a wine for this dish?",
-                "I'd like a table for two at 7 pm.",
-                "What do you recommend?"
+                "What pairs well with the fish?",
+                "I'll go with the chardonnay, thanks.",
+                "What's the dessert of the day?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我要霞多丽，谢谢」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在餐厅里，你想确认「这道菜是否配米饭」。下面哪句英语最合适？",
+              "q": "你想用英语表达「这道菜配米饭吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "Could we split the bill?",
                 "Does this come with rice?",
-                "What do you recommend?"
+                "What pairs well with the fish?",
+                "What's the dessert of the day?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「这道菜配米饭吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问今天店里有什么甜点，下面哪种说法最地道？",
@@ -2697,22 +2765,24 @@
           "script": "Guest: Excuse me, could I get a fork?\nWaiter: Certainly — and some cutlery for your friend?\nGuest: Yes, please. Could I get some more napkins?\nWaiter: Of course, right away.\nGuest: Thanks. Is the tap water free here?\nWaiter: Yes, help yourselves.\nGuest: Great. Could you top up our water, please?\nWaiter: Consider it done.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 餐具与续水」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「能再给我一些纸巾吗？」，下面哪种说法最自然？",
               "options": [
-                "I'd like a table for two at 7 pm.",
+                "Excuse me, could I get a fork?",
                 "Could I get some more napkins?",
-                "What do you recommend?"
+                "Is the tap water free here?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「能再给我一些纸巾吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🍽️ 餐厅里，你想达成「要餐具、纸巾与续水」。下面哪句英语最合适？",
+              "q": "在餐厅里，你想说「我们好像少了一把勺子」，下面哪种说法最自然？",
               "options": [
-                "Could someone come by to fix it today?",
-                "If I buy two, do I get a discount?",
-                "Could you top up our water, please?"
+                "We seem to be missing a spoon.",
+                "Excuse me, could I get a fork?",
+                "Is the tap water free here?"
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "「我们好像少了一把勺子」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认店里的自来水是不是免费，下面哪种说法最地道？",
@@ -2773,22 +2843,24 @@
           "script": "Host: Good evening, how can I help you?\nGuest: We booked Saturday — I'd like to move my reservation to Friday.\nHost: Let me check... Friday at 7 is open.\nGuest: Perfect. We're celebrating an anniversary.\nHost: How lovely! Any special requests?\nGuest: Could we get a nice table for the occasion?\nHost: We'll seat you by the window.\nGuest: Thank you so much — see you Friday!",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 改订位场合」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「能给我们要一个适合这个场合的好位置吗？」，下面哪种说法最自然？",
               "options": [
-                "I'd like a table for two at 7 pm.",
-                "What do you recommend?",
-                "I'd like to move my reservation to Friday."
+                "I'd like to move my reservation to Friday.",
+                "Does that change the booking at all?",
+                "Could we get a nice table for the occasion?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「能给我们要一个适合这个场…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🍽️ 餐厅里，你想达成「改订位时间并说明场合」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我们今晚庆祝结婚纪念日」，哪种说法最符合英语习惯？",
               "options": [
-                "We're celebrating an anniversary tonight.",
-                "I'm allergic to shellfish.",
-                "I'd like a table for two at 7 pm."
+                "Does that change the booking at all?",
+                "I'd like to move my reservation to Friday.",
+                "We're celebrating an anniversary tonight."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「我们今晚庆祝结婚纪念日」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问周六还有没有位置，下面哪种说法最地道？",
@@ -2865,22 +2937,24 @@
           "script": "Customer: Excuse me, do you have this jacket in a medium size?\nSales Assistant: Yes, it's right here, and it's on sale today.\nCustomer: How much is it with the discount?\nSales Assistant: The tag says sixty, but today it's forty-nine.\nCustomer: Great value. Do you have it in black too?\nSales Assistant: Black is sold out, but navy looks nice on you.\nCustomer: I'll try both on, then. Thank you for your help.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 进店询问」这一课里，哪一句是本课的目标句型？",
+              "q": "在商场里，对方说“Do you carry this brand at other stores?”。你想表达「能给我看看其他颜色吗？」，哪种说法最地道？",
               "options": [
-                "Could I try this on in the fitting room?",
-                "How much is this one, and is it on sale?",
-                "I'd like to return this item and get a refund."
+                "Could you show me the other colors as well?",
+                "Do you carry this brand at other stores?",
+                "How much is this one, and is it on sale?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「能给我看看其他颜色吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在商场里，你想达成「向店员询问商品与价格」。下面哪句英语最合适？",
+              "q": "在商场里，你想说「这件夹克有中号吗？」，下面哪种说法最自然？",
               "options": [
                 "Do you have this jacket in a medium size?",
-                "If I buy two, do I get a discount?",
-                "Can I get store credit instead of cash?"
+                "Do you carry this brand at other stores?",
+                "How much is this one, and is it on sale?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「这件夹克有中号吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "店员说 \"Sorry, black is sold out.\"，这是什么意思？",
@@ -2942,22 +3016,24 @@
           "script": "Customer: Excuse me, could I try on a medium?\nSales Assistant: Of course. The fitting room is around the corner.\nCustomer: This fits well, but the sleeves feel a bit snug.\nSales Assistant: Would you like me to grab a size up for you?\nCustomer: Yes, please, and could I also see the blue one?\nSales Assistant: Here you go. How does it look on you?\nCustomer: Honestly, the blue one looks better on me.\nSales Assistant: Great choice. I'll ring up the blue in medium.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 试衣与比价」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“I'm not sure — could I try a smaller size?”。这时你想表达「这两件中哪件更适合我？」，最自然的说法是？",
               "options": [
-                "Which of these two looks better on me?",
-                "How much is this one, and is it on sale?",
-                "I'd like to exchange euros for dollars, please."
+                "I'm not sure — could I try a smaller size?",
+                "This one is more comfortable than that one.",
+                "Which of these two looks better on me?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「这两件中哪件更适合我」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在商场里，你想达成「试衣间用语、比较不同选项」。下面哪句英语最合适？",
+              "q": "想表达「我可以在试衣间试穿这件吗？」，下面哪种说法最地道？",
               "options": [
-                "Is this jacket on sale right now?",
                 "Could I try this on in the fitting room?",
-                "How many minutes does it take to walk there?"
+                "This one is more comfortable than that one.",
+                "I'm not sure — could I try a smaller size?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「我可以在试衣间试穿这件吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "衣服有点紧，想换大一号，地道的说法是？",
@@ -3020,22 +3096,24 @@
           "script": "Customer: Hi, I'd like to return this jacket, please.\nSales Assistant: Sure. Do you have the receipt with you?\nCustomer: Yes, here it is. The zipper was broken.\nSales Assistant: I'm sorry about that. Would you like a refund?\nCustomer: Actually, could I exchange it for a new one?\nSales Assistant: Of course. Let me check our return policy.\nCustomer: Perfect, a free replacement sounds best. Thank you.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 退货与退款」这一课里，哪一句是本课的目标句型？",
+              "q": "在商场里，对方说“Do I need the receipt to make a return?”。你想表达「能换成另一个尺码吗？」，哪种说法最地道？",
               "options": [
-                "My order shows delayed on the tracking page.",
-                "Could you take me to 52 Oxford Street?",
-                "I'd like to return this item and get a refund."
+                "Do I need the receipt to make a return?",
+                "Could I exchange it for a different size?",
+                "Can I get store credit instead of cash?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「能换成另一个尺码吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在商场里，你想达成「退货、换货、要收据」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我买的时候拉链就是坏的」，哪种说法最符合英语习惯？",
               "options": [
-                "Could I exchange it for a different size?",
-                "Is this covered under the warranty?",
-                "Which subway line goes to the city center?"
+                "Do I need the receipt to make a return?",
+                "The zipper was broken when I bought it.",
+                "Can I get store credit instead of cash?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「我买的时候拉链就是坏的」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "店员说 \"We can offer store credit instead.\"，store credit 的意思是？",
@@ -3097,22 +3175,24 @@
           "script": "Customer: Excuse me, is this jacket on sale right now?\nSales Assistant: Yes, it's twenty percent off today.\nCustomer: Nice. If I buy two, do I get a discount?\nSales Assistant: Buy two and you get an extra ten percent off.\nCustomer: Great. Can I use this coupon on sale items?\nSales Assistant: Sorry, coupons don't stack with sale prices.\nCustomer: No problem. I'll take both at the sale price.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 折扣凑单」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「这个优惠券能用在打折商品上吗？」，下面哪种说法最自然？",
               "options": [
-                "Is this jacket on sale right now?",
-                "How much interest does this account pay?",
-                "Could you turn on the meter, please?"
+                "Can I use this coupon on sale items?",
+                "What's the best deal you have today?",
+                "If I buy two, do I get a discount?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「这个优惠券能用在打折商品…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在商场里，你想达成「问折扣并凑单更划算」。下面哪句英语最合适？",
+              "q": "你想用英语表达「批量购买有折扣吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "What time does the museum close today?",
-                "If I buy two, do I get a discount?",
-                "Please freeze my account until I get a replacement."
+                "Do you offer a discount when I buy in bulk?",
+                "What's the best deal you have today?",
+                "If I buy two, do I get a discount?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「批量购买有折扣吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问「打折区在哪」，discount 区和 clearance 区的关系，哪种说法地道？",
@@ -3174,22 +3254,24 @@
           "script": "Customer: Hi, my online order hasn't arrived yet.\nStore Assistant: I'm sorry to hear that. May I have the order number?\nCustomer: Yes, here it is. Could you check when it will ship?\nStore Assistant: It shipped yesterday but seems stuck in transit.\nCustomer: That's odd. The tracking app says delivered.\nStore Assistant: Sometimes tracking lags. If it stays lost, we'll reship it.\nCustomer: Great, please send a replacement if it doesn't arrive.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 物流补发」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「物流应用显示已送达，但我没收到东西」，下面哪种说法最自然？",
               "options": [
+                "The tracking app says delivered, but nothing arrived.",
                 "If it's lost, could I get a replacement?",
-                "How much is the fee for a wire transfer?",
-                "Is this area walkable for a visitor?"
+                "How long does shipping usually take to my city?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「物流应用显示已送达，但我…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在商场里，你想达成「问物流状态并要补发」。下面哪句英语最合适？",
+              "q": "想表达「我的网上订单还没到」，下面哪种说法最地道？",
               "options": [
-                "Could I exchange it for a different size?",
-                "My online order hasn't arrived yet.",
-                "How often does the bus run in the evening?"
+                "If it's lost, could I get a replacement?",
+                "How long does shipping usually take to my city?",
+                "My online order hasn't arrived yet."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「我的网上订单还没到」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "客服说 \"Your order is in transit.\"，这句话的意思是？",
@@ -3251,22 +3333,24 @@
           "script": "Customer: Hi, my blender stopped working after two weeks.\nSales Assistant: I'm sorry. Is it still under the warranty period?\nCustomer: I think so. Is this covered under the warranty?\nSales Assistant: Yes, it is. Manufacturing defects are covered.\nCustomer: Great. Can I get a replacement right away?\nSales Assistant: With your receipt, yes. How long do you want to wait?\nCustomer: As soon as possible, please. How long can I return it?",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 保修退货」这一课里，哪一句是本课的目标句型？",
+              "q": "在商场里，对方说“Can I get a replacement if it's defective?”。你想表达「我有多久时间可以退货？」，哪种说法最地道？",
               "options": [
                 "Is this covered under the warranty?",
-                "Can I pay my bills online through the app?",
-                "Do you need ID to open an account here?"
+                "How long do I have to return it?",
+                "Can I get a replacement if it's defective?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我有多久时间可以退货」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在商场里，你想达成「问保修范围与退货时限」。下面哪句英语最合适？",
+              "q": "想表达「什么算制造缺陷？」，下面哪种说法最地道？",
               "options": [
-                "Do I need the receipt to make a return?",
+                "What counts as a manufacturing defect here?",
                 "Is this covered under the warranty?",
-                "Where do I pick up the rental car?"
+                "Can I get a replacement if it's defective?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「什么算制造缺陷」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "关于 warranty（保修），哪种说法是对的？",
@@ -3342,22 +3426,24 @@
           "script": "Guest: Good evening. I have a reservation under the name Smith.\nReceptionist: Welcome! May I see your ID, please?\nGuest: Here's my booking confirmation and ID.\nReceptionist: Yes, a double room for three nights.\nGuest: Is breakfast included with my room rate?\nReceptionist: Yes, it's included.\nGuest: Great. Could I see the room first?\nReceptionist: Of course — here's your key card.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 预订与入住」这一课里，哪一句是本课的目标句型？",
+              "q": "在酒店前台里，对方说“What time is check-in and check-out?”。你想表达「我能先看看房间吗？」，哪种说法最地道？",
               "options": [
-                "What does the rubric say about grading?",
-                "Could you arrange a taxi for tomorrow morning?",
-                "I have a reservation under the name Smith."
+                "Here's my booking confirmation and ID.",
+                "What time is check-in and check-out?",
+                "Could I see the room first?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「我能先看看房间吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在酒店前台里，你想确认「房价是否含早餐」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想说「我的房价包含早餐吗？」，下面哪种说法最自然？",
               "options": [
                 "Is breakfast included with my room rate?",
-                "The air conditioning isn't working.",
-                "Do I need a follow-up visit?"
+                "What time is check-in and check-out?",
+                "Here's my booking confirmation and ID."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「我的房价包含早餐吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在前台表明「我用 Smith 的名字订了房」，哪种说法最自然？",
@@ -3418,22 +3504,24 @@
           "script": "Guest: Hi, what amenities does the hotel offer?\nReceptionist: We have a pool, gym, and free Wi-Fi.\nGuest: Is the gym open 24 hours?\nReceptionist: It's open from six in the morning to midnight.\nGuest: Could you bring extra towels to my room?\nReceptionist: Certainly, I'll send them up now.\nGuest: Thanks. Is the Wi-Fi password on the card?\nReceptionist: Yes, it's printed right there.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 设施与需求」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「能帮我安排明天早上的出租车吗？」，下面哪种说法最自然？",
               "options": [
-                "Who's owning the follow-up on the API task?",
-                "Is the gym open 24 hours?",
-                "Could I check out late at 2 pm?"
+                "What amenities does the hotel offer?",
+                "Could you bring extra towels to my room?",
+                "Could you arrange a taxi for tomorrow morning?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「能帮我安排明天早上的出租…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在酒店前台里，你想达成「问 Wi-Fi、健身房、毛巾等」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想说「健身房是 24 小时开放的吗？」，下面哪种说法最自然？",
               "options": [
-                "How much does the shuttle cost per ride?",
-                "I've had a persistent headache for three days.",
-                "Could you bring extra towels to my room?"
+                "Is the gym open 24 hours?",
+                "Could you bring extra towels to my room?",
+                "What amenities does the hotel offer?"
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "「健身房是 24 小时开放…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想问「酒店有健身房吗」，哪种说法最自然？",
@@ -3494,22 +3582,24 @@
           "script": "Guest: Excuse me, the air conditioning isn't working.\nReceptionist: I'm sorry — I'll send maintenance right away.\nGuest: How long will that take?\nReceptionist: Someone should be there within twenty minutes.\nGuest: Thanks. Also, could I check out late at 2 pm?\nReceptionist: Let me check... yes, that's no problem.\nGuest: Is there a late check-out fee?\nReceptionist: No, it's complimentary for you.\nGuest: Great. Could I see the final bill before leaving?\nReceptionist: Here you are, all settled.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 问题与退房」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「很抱歉——我马上安排维修人员过来」，下面哪种说法最自然？",
               "options": [
+                "I'm sorry — I'll send maintenance right away.",
                 "The air conditioning isn't working.",
-                "Is breakfast complimentary for guests?",
-                "What time does room service end?"
+                "Could I see the final bill before leaving?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「很抱歉——我马上安排维修…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在酒店前台里，你想达成「反映问题、延迟退房、结账」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想说「我能延迟到下午两点退房吗？」，下面哪种说法最自然？",
               "options": [
-                "I have a reservation under the name Smith.",
-                "Could I check out late at 2 pm?",
-                "What amenities does the hotel offer?"
+                "Could I see the final bill before leaving?",
+                "The air conditioning isn't working.",
+                "Could I check out late at 2 pm?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「我能延迟到下午两点退房吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "向前台反映「空调坏了」，哪种说法最自然？",
@@ -3572,22 +3662,24 @@
           "script": "Guest: Hello, could I order breakfast for tomorrow?\nReceptionist: Of course. Room service runs from 6 to 10.\nGuest: What time does room service end?\nReceptionist: At ten in the evening.\nGuest: Could you send breakfast up at 8 am?\nReceptionist: Certainly. Would you like the continental menu?\nGuest: Does the menu have vegetarian options?\nReceptionist: Yes, there's a veggie plate.\nGuest: Is breakfast complimentary for guests?\nReceptionist: Yes, in-room breakfast is complimentary.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 早餐送餐」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「送餐服务几点结束？」，下面哪种说法最自然？",
               "options": [
-                "How quickly can someone grow in this position?",
-                "Could you take me to 52 Oxford Street?",
-                "Could I get breakfast in my room?"
+                "Is breakfast complimentary for guests?",
+                "What time does room service end?",
+                "Could you send breakfast up at 8 am?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「送餐服务几点结束」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🏨 酒店前台里，你想达成「要早餐送餐并问服务时间」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想说「能在我房间里提供早餐吗？」，下面哪种说法最自然？",
               "options": [
-                "What amenities does the hotel offer?",
-                "What time does room service end?",
-                "I'm here to pick up a prescription."
+                "Could I get breakfast in my room?",
+                "Is breakfast complimentary for guests?",
+                "Could you send breakfast up at 8 am?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「能在我房间里提供早餐吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认「早餐是免费赠送给客人的吗」，哪种说法最地道？",
@@ -3650,22 +3742,24 @@
           "script": "Guest: Hi, could you arrange a shuttle to the airport?\nReceptionist: Sure — the shuttle runs hourly from seven am.\nGuest: How much does the shuttle cost per ride?\nReceptionist: It's free for hotel guests.\nGuest: Great. What time should I be ready?\nReceptionist: Be at the lobby by 8:30 for a 9 am pickup.\nGuest: And how far is this hotel from the subway station?\nReceptionist: About ten minutes on foot.\nGuest: Could you show me on the map?\nReceptionist: Here, the station is just down the road.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 接送距离」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“How far is this hotel from the subway station?”，你想回答「附近最近的餐厅在哪里？」，下面哪种说法最自然？",
               "options": [
-                "Is the rent negotiable, or is it fixed?",
-                "Could you arrange a shuttle to the airport?",
-                "Is an upgrade available tonight?"
+                "Where is the nearest restaurant nearby?",
+                "How far is this hotel from the subway station?",
+                "Could you arrange a shuttle to the airport?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「附近最近的餐厅在哪里」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🏨 酒店前台里，你想达成「安排接送并问距离」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想说「班车每趟多少钱？」，下面哪种说法最自然？",
               "options": [
+                "How far is this hotel from the subway station?",
                 "Could you arrange a shuttle to the airport?",
-                "I'd like to book an appointment for Tuesday.",
-                "How far can I drive in ten minutes?"
+                "How much does the shuttle cost per ride?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「班车每趟多少钱」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "问「酒店离地铁站有多远」，哪种说法最自然？",
@@ -3728,22 +3822,24 @@
           "script": "Guest: Hi, I have one small complaint about my room.\nReceptionist: I'd be glad to hear it.\nGuest: The room was great except for the noise.\nReceptionist: I'm sorry about that. Let me see what I can do.\nGuest: Is an upgrade available tonight?\nReceptionist: Yes — I'd be happy to move you to a suite.\nGuest: That would be wonderful, thank you.\nReceptionist: Here's your new key. I hope it helps.\nGuest: Thank you — I'll mention that in my review.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 反馈升级」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「房间很好，就是有点吵」，下面哪种说法最自然？",
               "options": [
+                "Thank you — I'll mention that in my review.",
                 "The room was great except for the noise.",
-                "Is the gym open 24 hours?",
-                "Could you send breakfast up at 8 am?"
+                "I'd be happy to move you to a suite."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「房间很好，就是有点吵」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在酒店前台里，你想达成「反馈小问题并争取升级」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想说「能查一下有没有更安静的房间空出来吗？」，下面哪种说法最自然？",
               "options": [
-                "Is this bill itemized in detail?",
-                "Just to confirm, the total is 420?",
-                "Is an upgrade available tonight?"
+                "I'd be happy to move you to a suite.",
+                "Thank you — I'll mention that in my review.",
+                "Could you check if a quieter room opens up?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "「能查一下有没有更安静的房…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想「先表扬再提问题」地反馈房间噪音，哪种说法最自然？",
@@ -3820,22 +3916,24 @@
           "script": "Waiter: Welcome! Can I start you with a drink?\nGuest: Water, please. And what do you recommend?\nWaiter: The lamb is our signature dish.\nGuest: What's in the signature dish?\nWaiter: Slow-roasted lamb with a cherry glaze.\nGuest: Is this one spicy?\nWaiter: Not really — quite mild.\nGuest: Perfect, mild is right up my alley.\nWaiter: I'll put your order in for you.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 解读菜单」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「能做成清淡口味的吗？」，下面哪种说法最自然？",
               "options": [
-                "Could we get another glass of wine?",
-                "My steak is overcooked.",
-                "What's in the signature dish?"
+                "What's in the signature dish?",
+                "Could I get it mild instead?",
+                "Does the sauce contain dairy?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「能做成清淡口味的吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🍴 西餐厅里，你想达成「问菜品成分与推荐」。下面哪句英语最合适？",
+              "q": "你想用英语表达「这道是辣的还是清淡的？」，哪种说法最符合英语习惯？",
               "options": [
-                "Is this area walkable for a visitor?",
-                "Is this one spicy or mild?",
-                "Could we get another glass of wine?"
+                "Does the sauce contain dairy?",
+                "What's in the signature dish?",
+                "Is this one spicy or mild?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「这道是辣的还是清淡的」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认酱汁里是否含乳制品，下面哪种说法最地道？",
@@ -3897,22 +3995,24 @@
           "script": "Guest: Excuse me, could we get another glass of wine?\nWaiter: Of course, I'll bring it right over.\nGuest: Thanks. Could we order one more starter?\nWaiter: Sure, I'll tell the kitchen.\nGuest: Appreciate it. How long will the main course take?\nWaiter: About fifteen minutes.\nGuest: Could you top up our water, too?\nWaiter: Consider it done.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 用餐中的请求」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "The package says delivered, but nothing arrived.",
-                "Could we get another glass of wine?",
-                "My steak is overcooked."
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在🍴 西餐厅里，你想达成「加菜、加水、催菜」。下面哪句英语最合适？",
+              "q": "对话里对方说“Could we order one more starter?”。这时你想表达「主菜要多久才能好？」，最自然的说法是？",
               "options": [
                 "How long will the main course take?",
-                "What's in the signature dish?",
-                "Is this one spicy?"
+                "Could you top up our water, please?",
+                "Could we order one more starter?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「主菜要多久才能好」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "在西餐厅里，你想说「能再给我们一杯葡萄酒吗？」，下面哪种说法最自然？",
+              "options": [
+                "Could we order one more starter?",
+                "Could you top up our water, please?",
+                "Could we get another glass of wine?"
+              ],
+              "answer": 2,
+              "why": "「能再给我们一杯葡萄酒吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想再加一份前菜，下面哪种说法最地道？",
@@ -3973,22 +4073,24 @@
           "script": "Waiter: How is everything tasting?\nGuest: Actually, my steak is overcooked.\nWaiter: I'm so sorry — may I replace it?\nGuest: That would be great, thank you.\nGuest: This soup tastes too salty, too.\nWaiter: I'll take that back and check with the kitchen.\nGuest: Thanks. May I speak to the manager?\nWaiter: Of course, I'll flag them down.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 菜品问题」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「这汤尝起来太咸了」，下面哪种说法最自然？",
               "options": [
-                "I'll be staying at the Hotel Center.",
-                "Is this one spicy?",
-                "I'm afraid my steak is overcooked."
+                "This soup tastes too salty.",
+                "May I speak to the manager?",
+                "This isn't quite what I ordered."
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「这汤尝起来太咸了」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🍴 西餐厅里，你想达成「反映菜品问题并请求处理」。下面哪句英语最合适？",
+              "q": "在西餐厅里，你想说「能帮我换一份吗？」，下面哪种说法最自然？",
               "options": [
+                "This isn't quite what I ordered.",
                 "Could you replace it, please?",
-                "What's in the signature dish?",
-                "I'll have the steak, medium-rare."
+                "May I speak to the manager?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「能帮我换一份吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想让经理来沟通菜品问题，下面哪种说法最地道？",
@@ -4049,22 +4151,24 @@
           "script": "Waiter: Hi, what can I get you tonight?\nGuest: I'll have the steak, medium-rare.\nWaiter: Great choice. Anything to drink with that?\nGuest: Just sparkling water, thanks.\nWaiter: And how about some sides?\nGuest: Could I get a side of potatoes?\nWaiter: Sure. The creamy gravy goes nicely, too.\nGuest: Sounds delicious — go ahead.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 牛排熟度」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Could I get a side of potatoes?”。这时你想表达「能给我的牛排配肉汁吗？」，最自然的说法是？",
               "options": [
-                "I'll have the steak, medium-rare.",
-                "What's in the signature dish?",
-                "Could we get another glass of wine?"
+                "I'd like mine well-done, please.",
+                "Could I get my steak with gravy?",
+                "I'll have the steak, medium-rare."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「能给我的牛排配肉汁吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🍴 西餐厅里，你想达成「点牛排选熟度与配菜」。下面哪句英语最合适？",
+              "q": "在西餐厅里，你想说「能配一份土豆吗？」，下面哪种说法最自然？",
               "options": [
-                "What's in the signature dish?",
+                "I'd like mine well-done, please.",
                 "Could I get a side of potatoes?",
-                "Could we get another glass of wine?"
+                "I'll have the steak, medium-rare."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「能配一份土豆吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想点一份几乎全生的（一分熟）牛排，下面哪种说法最地道？",
@@ -4125,22 +4229,24 @@
           "script": "Guest: Hi, do you have a set menu?\nWaiter: Yes — the dinner set is twenty-five dollars.\nGuest: I'm watching my budget tonight.\nWaiter: It's a great value — soup and dessert included.\nGuest: Is that good value for the price?\nWaiter: Absolutely, it's one of our best sellers.\nGuest: Could we keep it under thirty dollars?\nWaiter: With water instead of drinks, you'll be right there.\nGuest: Perfect, let's do the set.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 套餐预算」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "What's in the signature dish?",
-                "Do you have a set menu?",
-                "Could we get another glass of wine?"
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在🍴 西餐厅里，你想达成「问套餐价格并控制预算」。下面哪句英语最合适？",
+              "q": "对方问“Do you have a set menu?”，你想回答「这个价格划算吗？」，下面哪种说法最自然？",
               "options": [
                 "What's the most affordable option?",
-                "Is this one spicy?",
-                "What's in the signature dish?"
+                "Is that good value for the price?",
+                "I'm watching my budget tonight."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「这个价格划算吗」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "你想用英语表达「能控制在三十美元以内吗？」，哪种说法最符合英语习惯？",
+              "options": [
+                "Could we keep it under thirty dollars?",
+                "I'm watching my budget tonight.",
+                "What's the most affordable option?"
+              ],
+              "answer": 0,
+              "why": "「能控制在三十美元以内吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想说自己今晚想控制预算，下面哪种说法最地道？",
@@ -4202,22 +4308,24 @@
           "script": "Guest: Hi, it's my wife's birthday tonight.\nWaiter: How lovely!\nGuest: We'd like a birthday dessert — could you recommend a cake?\nWaiter: A wonderful choice, it's our favorite.\nGuest: Could you write 'Happy Birthday' on the cake?\nWaiter: Absolutely, we'll pipe it in icing.\nGuest: Could you add candles to the cake, too?\nWaiter: Of course — the candles are complimentary with dinner.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 生日蛋糕」这一课里，哪一句是本课的目标句型？",
+              "q": "在西餐厅里，对方说“Could you add candles to the cake?”。你想表达「你能推荐一款蛋糕吗？」，哪种说法最地道？",
               "options": [
-                "What's in the signature dish?",
-                "Could we get another glass of wine?",
-                "We'd like a birthday dessert."
+                "We'd like a birthday dessert.",
+                "It's my wife's birthday tonight.",
+                "Could you recommend a cake?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「你能推荐一款蛋糕吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🍴 西餐厅里，你想达成「为庆祝加甜点并留言」。下面哪句英语最合适？",
+              "q": "你想用英语表达「能在蛋糕上插上蜡烛吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "Which stop should I get off at?",
-                "Could you write 'Happy Birthday' on the cake?",
-                "How long will the main course take?"
+                "We'd like a birthday dessert.",
+                "It's my wife's birthday tonight.",
+                "Could you add candles to the cake?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「能在蛋糕上插上蜡烛吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想确认今晚是否有赠送的甜点，下面哪种说法最地道？",
@@ -4294,22 +4402,24 @@
           "script": "Presenter: Good morning, everyone. Thanks for joining today.\nAudience Member: Good morning. Glad to be here.\nPresenter: Here's a quick look at our agenda.\nAudience Member: Sounds good. How long will this take?\nPresenter: I'll keep this presentation to about twenty minutes.\nAudience Member: And will there be time for questions?\nPresenter: Yes, we'll cover three topics, then open Q&A at the end.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 开场与议程」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我会留出时间做问答环节」，下面哪种说法最自然？",
               "options": [
-                "Thanks for joining. Here's a quick look at our agenda.",
-                "Who owns each of these follow-up tasks?",
-                "That's a great question — let me address it."
+                "I'll save time for Q&A at the end.",
+                "Let me start with a quick overview of the project.",
+                "Thanks for joining. Here's a quick look at our agenda."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「我会留出时间做问答环节」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在会议室里，你想达成「开场致辞并说明议程」。下面哪句英语最合适？",
+              "q": "想表达「这次演讲我控制在二十分钟左右」，下面哪种说法最地道？",
               "options": [
-                "Can everyone see my screen and hear me clearly?",
-                "Today we'll cover three main topics and then take questions.",
-                "Let's park that question until the Q&A session."
+                "Thanks for joining. Here's a quick look at our agenda.",
+                "Let me start with a quick overview of the project.",
+                "I'll keep this presentation to about twenty minutes."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「这次演讲我控制在二十分钟…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "演示时想说「今天的重点内容」，agenda 指的是什么？",
@@ -4371,22 +4481,24 @@
           "script": "Presenter: As you can see, revenue grew thirty percent this quarter.\nAudience Member: That's impressive. What drove the growth?\nPresenter: Good question. Let me walk you through the breakdown by region.\nAudience Member: Please do — Asia looks strongest here.\nPresenter: Right. This chart shows a clear upward trend since March.\nAudience Member: And costs? Are they going up as well?\nPresenter: No. The key takeaway is that costs came down too.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 讲数据与要点」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「大家可以看到，本季度营收增长了百分之三十」，下面哪种说法最自然？",
               "options": [
-                "Can you see the first chart on this slide?",
                 "To summarize, we recommend two changes to the plan.",
-                "I'll circulate the minutes and the slides today."
+                "As you can see, revenue grew thirty percent this quarter.",
+                "The key takeaway is that our costs came down too."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「大家可以看到，本季度营收…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在会议室里，你想达成「讲解图表数据并总结」。下面哪句英语最合适？",
+              "q": "你想用英语表达「这张图表显示自三月以来有明显的上升趋势」，哪种说法最符合英语习惯？",
               "options": [
-                "As you can see, revenue grew thirty percent this quarter.",
-                "How much interest does savings accounts offer right now?",
-                "Excuse me, how do I get to the train station?"
+                "The key takeaway is that our costs came down too.",
+                "This chart shows a clear upward trend since March.",
+                "To summarize, we recommend two changes to the plan."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「这张图表显示自三月以来有…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "演讲者说 \"The key takeaway is...\"，这个短语的意思是？",
@@ -4448,22 +4560,24 @@
           "script": "Audience Member: Thanks. I have a tough question about costs.\nPresenter: That's a great question — let me address it.\nAudience Member: Will these changes raise our monthly spending?\nPresenter: Let me clarify: costs stay flat for six months.\nAudience Member: What about after that period?\nPresenter: We haven't measured that yet, but we will.\nPresenter: I'll get back to you with the details tomorrow.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 答疑与收尾」这一课里，哪一句是本课的目标句型？",
+              "q": "在会议室里，对方说“Any other questions before we wrap up?”。你想表达「这个我们还没测量，但之后会测」，哪种说法最地道？",
               "options": [
-                "Can I set up automatic payments for my utilities?",
-                "Let me share the slides and get started.",
-                "That's a great question — let me address it."
+                "We haven't measured that yet, but we will.",
+                "Good point. Let me clarify what we mean by costs.",
+                "I'll get back to you with the details tomorrow."
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「这个我们还没测量，但之后…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在会议室里，你想达成「回答质疑、处理尖锐问题」。下面哪句英语最合适？",
+              "q": "你想用英语表达「好问题——我来回应一下」，哪种说法最符合英语习惯？",
               "options": [
-                "Good point. Let me clarify what we mean by costs.",
-                "I'm running short on time, so bear with me.",
-                "Can I use this coupon on sale items?"
+                "I'll get back to you with the details tomorrow.",
+                "That's a great question — let me address it.",
+                "Good point. Let me clarify what we mean by costs."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「好问题——我来回应一下」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "遇到一时答不上的尖锐问题，哪种回应最得体？",
@@ -4525,22 +4639,24 @@
           "script": "Presenter: Hi everyone. Can everyone see my screen and hear me clearly?\nAudience Member: Yes, the screen is visible on our side.\nPresenter: Great. Bear with me while I set up the projector.\nAudience Member: Take your time. We're all settled.\nPresenter: Thanks. Let me share the slides and get started.\nAudience Member: The first chart is a little blurry.\nPresenter: Sorry about the lag. Can you see it better now?",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 设备开场」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「请稍等我一下，我在设置投影仪」，下面哪种说法最自然？",
               "options": [
-                "Can everyone see my screen and hear me clearly?",
-                "What counts as a manufacturing defect here?",
-                "Do I need to transfer between lines here?"
+                "Let me share the slides and get started.",
+                "I'll email the handout after the meeting.",
+                "Bear with me while I set up the projector."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「请稍等我一下，我在设置投…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在会议室里，你想达成「开场调试设备并共享屏幕」。下面哪句英语最合适？",
+              "q": "你想用英语表达「你们能看到这页幻灯片上的第一个图表吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "Let's agree on deadlines for every action item.",
-                "Bear with me while I set up the projector.",
-                "Is this jacket on sale right now?"
+                "Let me share the slides and get started.",
+                "Can you see the first chart on this slide?",
+                "I'll email the handout after the meeting."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「你们能看到这页幻灯片上的…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "会议中让大家稍等、耐心等待设备调试，地道的说法是？",
@@ -4602,22 +4718,24 @@
           "script": "Audience Member: Sorry to interrupt, but I have a quick question.\nPresenter: No problem. Let's park that question until the Q&A session.\nAudience Member: Sure, I'll note it down.\nPresenter: Thanks. I'm running short on time, so bear with me.\nAudience Member: Understood. How much time is left?\nPresenter: About ten minutes. I'll move on to my next point now.\nPresenter: And I'll leave five minutes for discussion at the end.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 打断控时」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我会留五分钟在最后讨论」，下面哪种说法最自然？",
               "options": [
-                "Do you have certificates of deposit with better rates?",
-                "Let's park that question until the Q&A session.",
-                "The zipper was broken when I bought it."
+                "Great question — I'll come back to it later.",
+                "I'll leave five minutes for discussion at the end.",
+                "I'm running short on time, so bear with me."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「我会留五分钟在最后讨论」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在会议室里，你想达成「处理打断并控制时间」。下面哪句英语最合适？",
+              "q": "想表达「这个问题我们先放到问答环节再谈」，下面哪种说法最地道？",
               "options": [
+                "Great question — I'll come back to it later.",
                 "I'm running short on time, so bear with me.",
-                "Who owns each of these follow-up tasks?",
-                "Is a savings account a low-risk option?"
+                "Let's park that question until the Q&A session."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「这个问题我们先放到问答环…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "「let's park that question」在会议语境里的意思是？",
@@ -4679,22 +4797,24 @@
           "script": "Presenter: Thanks everyone for your time today.\nAudience Member: Appreciate it. What are our next steps?\nPresenter: I'll send out the meeting minutes by end of day.\nAudience Member: Will the slides be included too?\nPresenter: Yes, I'll circulate the minutes and the slides today.\nAudience Member: Who owns each of these follow-up tasks?\nPresenter: Good question. Let's agree on deadlines for every action item.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 纪要行动项」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Can we schedule the next check-in for Friday?”，你想回答「我们来为每个行动项定好截止日期」，下面哪种说法最自然？",
               "options": [
-                "I'll send out the meeting minutes by end of day.",
-                "Which stop should I get off at?",
-                "Could you check when my order will ship?"
+                "Let's agree on deadlines for every action item.",
+                "Can we schedule the next check-in for Friday?",
+                "I'll circulate the minutes and the slides today."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「我们来为每个行动项定好截…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在会议室里，你想达成「会后发纪要并定行动项」。下面哪句英语最合适？",
+              "q": "在会议室里，你想说「我会在今晚之前发出会议纪要」，下面哪种说法最自然？",
               "options": [
-                "Let me start with a quick overview of the project.",
-                "Who owns each of these follow-up tasks?",
-                "I'll email the handout after the meeting."
+                "I'll circulate the minutes and the slides today.",
+                "I'll send out the meeting minutes by end of day.",
+                "Can we schedule the next check-in for Friday?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「我会在今晚之前发出会议纪…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "会议里说的 minutes（会议纪要）和 minutes（分钟）如何区分语境？",
@@ -4771,22 +4891,24 @@
           "script": "Customer: Good afternoon. I'd like to open a savings account, please.\nTeller: Happy to help. What documents do you have with you?\nCustomer: Do I need ID to open an account here?\nTeller: Yes, a photo ID and your social security number.\nCustomer: Here you go. What's the minimum balance I need to keep?\nTeller: Just fifty dollars. How much would you like to deposit?\nCustomer: I'll start with two hundred. Is interest paid monthly?",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 开户」这一课里，哪一句是本课的目标句型？",
+              "q": "在银行里，对方说“Do I need ID to open an account here?”。你想表达「我需要保持的最低余额是多少？」，哪种说法最地道？",
               "options": [
-                "I'd like to withdraw five hundred dollars today.",
-                "I spotted a suspicious charge I didn't make.",
-                "I'd like to open a savings account, please."
+                "How much interest does this account pay?",
+                "What's the minimum balance I need to keep?",
+                "How soon can I access the account online?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「我需要保持的最低余额是多…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在银行里，你想达成「办理开户并确认条件」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我想开一个储蓄账户」，哪种说法最符合英语习惯？",
               "options": [
-                "What's the minimum balance I need to keep?",
-                "Can I pay my bills online through the app?",
-                "Where is platform two for the express train?"
+                "How soon can I access the account online?",
+                "I'd like to open a savings account, please.",
+                "How much interest does this account pay?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「我想开一个储蓄账户」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "储蓄账户 savings account 和活期账户 checking account 的区别，哪种说法正确？",
@@ -4848,22 +4970,24 @@
           "script": "Customer: Good morning. I'd like to withdraw five hundred dollars today.\nTeller: Sure. Any other transactions today?\nCustomer: How much is the fee for a wire transfer?\nTeller: It's fifteen dollars for domestic wires.\nCustomer: I'll do that after. Could you deposit this check too?\nTeller: Of course. I'll process it right away.\nCustomer: Thanks. Is there a limit on daily withdrawals?\nTeller: You can withdraw up to two thousand dollars a day.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 转账与取现」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Could you deposit this check into my account?”。这时你想表达「我想把钱转到我的储蓄账户」，最自然的说法是？",
               "options": [
-                "How much is the fee for a wire transfer?",
-                "I'd like to exchange euros for dollars, please.",
-                "What happens if I pay my bill late?"
+                "I'd like to withdraw five hundred dollars today.",
+                "I'd like to transfer money to my savings account.",
+                "Could you deposit this check into my account?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我想把钱转到我的储蓄账户」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在银行里，你想达成「汇款、取现、问手续费」。下面哪句英语最合适？",
+              "q": "你想用英语表达「电汇的手续费是多少？」，哪种说法最符合英语习惯？",
               "options": [
-                "I'd like to open a savings account, please.",
-                "I'd like to transfer money to my savings account.",
-                "I lost my card and I need to report it."
+                "Could you deposit this check into my account?",
+                "I'd like to withdraw five hundred dollars today.",
+                "How much is the fee for a wire transfer?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「电汇的手续费是多少」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "柜员问 \"Would you like a receipt with that withdrawal?\"，receipt 指的是？",
@@ -4926,22 +5050,24 @@
           "script": "Customer: Hello. Do you exchange foreign currency at this counter?\nTeller: Yes, we do. What currency do you have?\nCustomer: I have euros. What's today's exchange rate for euros?\nTeller: One euro is about one dollar and ten cents today.\nCustomer: I'd like to exchange euros for dollars, please.\nTeller: Certainly.\nCustomer: Is there a fee for currency exchange?\nTeller: There's a small fee, but it's waived over five hundred.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 换汇」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“How much cash can I withdraw from this machine?”，你想回答「今天欧元的汇率是多少？」，下面哪种说法最自然？",
               "options": [
+                "How much cash can I withdraw from this machine?",
                 "I'd like to exchange euros for dollars, please.",
-                "Can I get a replacement if it's defective?",
-                "Does this bus stop at the museum?"
+                "What's today's exchange rate for euros?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「今天欧元的汇率是多少」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在银行里，你想达成「问汇率、兑换货币」。下面哪句英语最合适？",
+              "q": "你想用英语表达「货币兑换有手续费吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "How much interest does this account pay?",
-                "What's today's exchange rate for euros?",
-                "Who owns each of these follow-up tasks?"
+                "Is there a fee for currency exchange?",
+                "I'd like to exchange euros for dollars, please.",
+                "How much cash can I withdraw from this machine?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「货币兑换有手续费吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "想把欧元换成美元，用 convert 怎么说最自然？",
@@ -5004,22 +5130,24 @@
           "script": "Customer: Hi, I got my utility bill today.\nCustomer: What's the due date for this bill?\nTeller: It's due on the fifteenth. You can pay online through the app.\nCustomer: Great. How much do I owe for this month?\nTeller: It comes to eighty-five dollars.\nCustomer: What happens if I pay late? Is there a late fee?\nTeller: There's a small late fee, but you can also set up automatic payments.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 账单还款」这一课里，哪一句是本课的目标句型？",
+              "q": "在银行里，对方说“What happens if I pay my bill late?”。你想表达「能给我的水电费设自动缴费吗？」，哪种说法最地道？",
               "options": [
-                "What's the minimum balance I need to keep?",
-                "What's the due date for this bill?",
-                "Can you see the first chart on this slide?"
+                "What happens if I pay my bill late?",
+                "Can I set up automatic payments for my utilities?",
+                "What's the due date for this bill?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「能给我的水电费设自动缴费…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在银行里，你想达成「问账单金额与还款日」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我能在应用上在线缴费吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "How much do I owe for this month?",
-                "Is this covered under the warranty?",
-                "How far is the park on foot from here?"
+                "What happens if I pay my bill late?",
+                "What's the due date for this bill?",
+                "Can I pay my bills online through the app?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「我能在应用上在线缴费吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "账户余额变成负数而产生的费用 overdraft 指的是？",
@@ -5081,22 +5209,24 @@
           "script": "Customer: Good morning. I lost my card and I need to report it.\nTeller: I'm sorry. Let me freeze the account right away.\nCustomer: Thank you. Has anyone made unusual transactions on my account?\nTeller: Let me check... there was one unauthorized charge.\nCustomer: I spotted a suspicious charge I didn't make!\nTeller: We'll dispute it and refund you if it's fraud.\nCustomer: Thanks. How long to replace a lost card?",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 挂失银行卡」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "How quickly can someone grow in this position?",
-                "I'd like to withdraw five hundred dollars today.",
-                "I lost my card and I need to report it."
-              ],
-              "answer": 2
-            },
-            {
-              "q": "在银行里，你想达成「挂失银行卡并报告异常」。下面哪句英语最合适？",
+              "q": "对话里对方说“How long does it take to replace a lost card?”。这时你想表达「有人在我的账户上进行异常交易吗？」，最自然的说法是？",
               "options": [
                 "Please freeze my account until I get a replacement.",
-                "Can I set up automatic payments for my utilities?",
-                "I'll keep this presentation to about twenty minutes."
+                "How long does it take to replace a lost card?",
+                "Has anyone made unusual transactions on my account?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「有人在我的账户上进行异常…」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "在银行里，你想说「我的卡丢了，需要挂失」，下面哪种说法最自然？",
+              "options": [
+                "Please freeze my account until I get a replacement.",
+                "How long does it take to replace a lost card?",
+                "I lost my card and I need to report it."
+              ],
+              "answer": 2,
+              "why": "「我的卡丢了，需要挂失」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "柜员说 \"We'll dispute the charge.\"，dispute 在这里的意思是？",
@@ -5158,22 +5288,24 @@
           "script": "Customer: Good afternoon. I have some money to save safely. What interest rate do savings accounts offer right now?\nTeller: Ours is three percent a year, paid monthly.\nCustomer: That's solid. Is a savings account a low-risk option?\nTeller: Yes, deposits are federally insured up to two hundred fifty thousand.\nCustomer: Good to know. Can I withdraw without any penalty?\nTeller: Yes, though early CD withdrawals do carry a penalty.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 储蓄利率」这一课里，哪一句是本课的目标句型？",
+              "q": "在银行里，对方说“How is the interest paid — monthly or yearly?”。你想表达「从储蓄账户取款有罚金吗？」，哪种说法最地道？",
               "options": [
+                "Do you have certificates of deposit with better rates?",
                 "What interest rate do savings accounts offer right now?",
-                "What's the due date for this bill?",
-                "Do you carry this brand at other stores?"
+                "Can I withdraw from savings without any penalty?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「从储蓄账户取款有罚金吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在银行里，你想达成「问储蓄利率与风险」。下面哪句英语最合适？",
+              "q": "想表达「利息怎么付——按月还是按年？」，下面哪种说法最地道？",
               "options": [
-                "I'd like to open a savings account, please.",
-                "Is a savings account a low-risk option?",
-                "Is there a fee for currency exchange?"
+                "What interest rate do savings accounts offer right now?",
+                "How is the interest paid — monthly or yearly?",
+                "Do you have certificates of deposit with better rates?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「利息怎么付——按月还是按…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "关于利率 interest rate，哪种说法正确？",
@@ -5249,22 +5381,24 @@
           "script": "Visitor: Excuse me, how do I get to the train station?\nLocal: Sure. Walk two blocks and turn left at the corner.\nVisitor: So I walk two blocks and turn left?\nLocal: That's right. You'll pass a big pharmacy.\nVisitor: Which landmark should I look for along the way?\nLocal: The pharmacy is across from the station entrance.\nVisitor: Is it within walking distance from here?",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 问路」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「打扰一下，怎么去火车站？」，下面哪种说法最自然？",
               "options": [
                 "Excuse me, how do I get to the train station?",
-                "Could you deposit this check into my account?",
-                "Can I pay my bills online through the app?"
+                "Could you repeat that, please? I want to be sure.",
+                "Is it within walking distance from here?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「打扰一下，怎么去火车站」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在街头里，你想达成「礼貌问路并确认路线」。下面哪句英语最合适？",
+              "q": "在街头里，你想说「路上该留意什么地标？」，下面哪种说法最自然？",
               "options": [
-                "How much is the fee for a wire transfer?",
-                "So I walk two blocks and turn left?",
-                "Let me share the slides and get started."
+                "Which landmark should I look for along the way?",
+                "Is it within walking distance from here?",
+                "Could you repeat that, please? I want to be sure."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「路上该留意什么地标」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "问路开头用 \"Excuse me\" 主要是为了？",
@@ -5325,22 +5459,24 @@
           "script": "Visitor: Excuse me, which subway line goes to the city center?\nStation Staff: That's line four.\nVisitor: Great. Could I get one ticket to Central Station, please?\nStation Staff: That's three twenty-five, or you can tap a card.\nVisitor: Do I need to transfer between lines here?\nStation Staff: No, line four goes straight there.\nVisitor: Thanks. Where is platform two for the express train?",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 地铁与公交」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「哪条地铁线去市中心？」，下面哪种说法最自然？",
               "options": [
-                "Do I need to transfer between lines here?",
-                "Excuse me, how do I get to the train station?",
-                "Could you turn on the meter, please?"
+                "Which subway line goes to the city center?",
+                "One ticket to Central Station, please.",
+                "Where is platform two for the express train?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「哪条地铁线去市中心」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在街头里，你想达成「问线路、买票、确认站点」。下面哪句英语最合适？",
+              "q": "想表达「在这里需要换线吗？」，下面哪种说法最地道？",
               "options": [
-                "Can I withdraw from savings without any penalty?",
-                "Which subway line goes to the city center?",
-                "Is this jacket on sale right now?"
+                "Where is platform two for the express train?",
+                "One ticket to Central Station, please.",
+                "Do I need to transfer between lines here?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「在这里需要换线吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "换乘地铁时说 transfer，它的含义是？",
@@ -5401,22 +5537,24 @@
           "script": "Visitor: Hi, could you take me to 52 Oxford Street?\nDriver: Sure, hop in. Is that the one near the harbor?\nVisitor: Yes, that's right. About how much will the ride cost?\nDriver: Roughly eighteen dollars with this traffic.\nVisitor: Okay. Could you turn on the meter, please?\nDriver: Done. The drop-off point is right by the entrance?\nVisitor: Yes, right by the main entrance, thanks.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 打车」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「麻烦打开计价器好吗？」，下面哪种说法最自然？",
               "options": [
-                "Could I get that to go, please?",
                 "Could you take me to 52 Oxford Street?",
-                "Which subway line goes to the city center?"
+                "About how much will the ride cost?",
+                "Could you turn on the meter, please?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「麻烦打开计价器好吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在街头里，你想达成「打车描述目的地并谈价格」。下面哪句英语最合适？",
+              "q": "想表达「下车点就在入口旁边」，下面哪种说法最地道？",
               "options": [
-                "Could you take me to 52 Oxford Street?",
-                "Do you exchange foreign currency at this counter?",
-                "Let's agree on deadlines for every action item."
+                "About how much will the ride cost?",
+                "The drop-off point is right by the entrance.",
+                "Could you take me to 52 Oxford Street?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「下车点就在入口旁边」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "司机说 \"I'll drop you off at the entrance.\"，drop off 的意思是？",
@@ -5478,22 +5616,24 @@
           "script": "Visitor: Excuse me, does this bus stop at the museum?\nLocal: Yes, it does — just two stops from here.\nVisitor: Which stop should I get off at?\nLocal: The one right after the library. It's clearly named.\nVisitor: Thanks. How often does the bus run in the evening?\nLocal: Every ten minutes until nine.\nVisitor: Great. Does this route go all the way downtown?",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 站点线路」这一课里，哪一句是本课的目标句型？",
+              "q": "在街头里，对方说“Does this route go all the way downtown?”。你想表达「有可以在线查的时刻表吗？」，哪种说法最地道？",
               "options": [
-                "Does this bus stop at the museum?",
-                "Can I get store credit instead of cash?",
-                "What's today's exchange rate for euros?"
+                "Is there a schedule I can check online?",
+                "Which stop should I get off at?",
+                "Does this bus stop at the museum?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「有可以在线查的时刻表吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在街头里，你想达成「确认站点、线路与班次」。下面哪句英语最合适？",
+              "q": "你想用英语表达「这条线路一直开到市中心吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "I'd like to open a savings account, please.",
-                "How often does the bus run in the evening?",
-                "The key takeaway is that our costs came down too."
+                "Does this route go all the way downtown?",
+                "Does this bus stop at the museum?",
+                "Which stop should I get off at?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「这条线路一直开到市中心吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "乘客到站时说 get off the bus，意思是？",
@@ -5555,22 +5695,24 @@
           "script": "Agent: Welcome to Sunrise Rentals. How can I help you?\nVisitor: Hi, I'd like to rent a car for three days.\nAgent: Great choice. Do you have your driver's license with you?\nVisitor: Do I need an international driving license?\nAgent: Only if your license isn't in English.\nVisitor: Mine is. Where do I pick up the car?\nAgent: At our downtown office tomorrow at nine a.m.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 租车取车」这一课里，哪一句是本课的目标句型？",
+              "q": "在街头里，对方说“What does the rental fee include?”。你想表达「我想租一辆车租三天」，哪种说法最地道？",
               "options": [
-                "Could you call me back before 5?",
+                "Is there a deposit for the rental car?",
                 "I'd like to rent a car for three days.",
-                "How long does shipping usually take to my city?"
+                "Do I need an international driving license?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「我想租一辆车租三天」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在街头里，你想达成「租车并确认取车与证照」。下面哪句英语最合适？",
+              "q": "想表达「在哪里取车？」，下面哪种说法最地道？",
               "options": [
                 "Where do I pick up the car?",
-                "Can I pay my bills online through the app?",
-                "Any other questions before we wrap up?"
+                "Is there a deposit for the rental car?",
+                "Do I need an international driving license?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「在哪里取车」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "租车公司说的 deposit 通常指什么？",
@@ -5632,22 +5774,24 @@
           "script": "Visitor: Hi, how far is the park on foot from here?\nLocal: It's about ten minutes, just three blocks.\nVisitor: Nice. Is this area walkable for a visitor?\nLocal: Very. The sidewalks are flat and easy.\nVisitor: Thanks. What time does the museum close today?\nLocal: Five p.m., and it's closed on Mondays.\nVisitor: Good to know. Are they open on Sundays too?",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 步行与营业」这一课里，哪一句是本课的目标句型？",
+              "q": "在街头里，对方说“Is this area walkable for a visitor?”。你想表达「博物馆今天几点关门？」，哪种说法最地道？",
               "options": [
-                "How far is the park on foot from here?",
-                "Does this bus stop at the museum?",
-                "I spotted a suspicious charge I didn't make."
+                "How many minutes does it take to walk there?",
+                "What time does the museum close today?",
+                "Is this area walkable for a visitor?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「博物馆今天几点关门」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在街头里，你想达成「问步行距离与营业时间」。下面哪句英语最合适？",
+              "q": "在街头里，你想说「公园从这里步行多远？」，下面哪种说法最自然？",
               "options": [
-                "How much interest does this account pay?",
-                "What time does the museum close today?",
-                "Could you show me the other colors as well?"
+                "How far is the park on foot from here?",
+                "Is this area walkable for a visitor?",
+                "How many minutes does it take to walk there?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「公园从这里步行多远」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "问商店「几点关门」，opening hours 相关的说法哪种正确？",
@@ -5724,22 +5868,24 @@
           "script": "Tenant: Hi, is this two-bedroom unit still available?\nAgent: Yes, it is — come on in and take a look.\nTenant: Is the apartment furnished or unfurnished?\nAgent: It's unfurnished, but the closet space is great.\nTenant: Are utilities included in the rent?\nAgent: Water and gas are included; you pay electricity yourself.\nTenant: Is there natural light in the bedroom?\nAgent: Yes, both bedrooms face south with big windows.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 看房问询」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Is this two-bedroom unit still available?”。这时你想表达「这栋楼建了多久，最近翻修过吗？」，最自然的说法是？",
               "options": [
-                "Is the price negotiable?",
-                "Are utilities included in the rent here?",
-                "Who handles maintenance repairs?"
+                "Is this two-bedroom unit still available?",
+                "Is this apartment furnished or unfurnished?",
+                "How old is the building, and any recent renovations?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「这栋楼建了多久，最近翻修…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "看房时，你想先确认「这套房源是否还在」。下面哪句英语最合适？",
+              "q": "你想用英语表达「房租包含水、燃气和电吗？」，哪种说法最符合英语习惯？",
               "options": [
-                "How much is the security deposit?",
-                "The bathroom faucet is leaking badly.",
-                "Is this two-bedroom unit still available?"
+                "Is this two-bedroom unit still available?",
+                "Is this apartment furnished or unfurnished?",
+                "Does the rent include water, gas, and electricity?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "「房租包含水、燃气和电吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在美国租房语境中，'utilities included' 指的是什么？",
@@ -5802,22 +5948,24 @@
           "script": "Tenant: The rent looks high — is the price negotiable?\nLandlord: It's 1,800 a month, but we can discuss slightly.\nTenant: How much is the security deposit?\nLandlord: It's one month's rent, paid upfront with the lease.\nTenant: Can I sign a six-month lease instead of a year?\nLandlord: Yes, a shorter term is fine with us.\nTenant: Will I get the deposit back afterward?\nLandlord: Yes, as long as the unit passes inspection.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 谈租金与押金」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“What lease term works best — six months or a year?”，你想回答「押金是和第一个月房租一起预付吗？」，下面哪种说法最自然？",
               "options": [
-                "Is this unit still available?",
-                "How much is the security deposit?",
-                "What are the building rules about noise?"
+                "What lease term works best — six months or a year?",
+                "Will the deposit be returned at the end of the lease?",
+                "Do I pay the deposit upfront with the first month?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「押金是和第一个月房租一起…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在看房里，你想达成「谈价格、押金与租期」。下面哪句英语最合适？",
+              "q": "你想用英语表达「租金可以谈还是固定的？」，哪种说法最符合英语习惯？",
               "options": [
-                "Is this apartment furnished or unfurnished?",
-                "Can I see the full lease before signing?",
+                "What lease term works best — six months or a year?",
+                "Will the deposit be returned at the end of the lease?",
                 "Is the rent negotiable, or is it fixed?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "「租金可以谈还是固定的」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在英语国家租房，'security deposit' 通常用来……",
@@ -5880,22 +6028,24 @@
           "script": "Tenant: Before I sign, can I read the full lease?\nLandlord: Of course — here's the lease agreement.\nTenant: What does the lease cover exactly?\nLandlord: Rent, water and gas utilities, and major repairs.\nTenant: Who handles maintenance repairs, me or you?\nLandlord: I handle repairs; you handle small things like light bulbs.\nTenant: How much notice do I need before moving out?\nLandlord: Thirty days' written notice is required by the lease.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 签约条款」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Who handles maintenance repairs — landlord or tenant?”，你想回答「租约具体涵盖什么？」，下面哪种说法最自然？",
               "options": [
-                "Is this unit still available?",
-                "Will I get my security deposit back?",
-                "Who handles maintenance repairs — landlord or tenant?"
+                "How much notice do I need to give before moving out?",
+                "Are there any clauses about subletting the unit?",
+                "What does the lease cover exactly?"
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「租约具体涵盖什么」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在看房里，你想达成「确认合同条款与责任」。下面哪句英语最合适？",
+              "q": "想表达「签约前我能看一下完整租约吗？」，下面哪种说法最地道？",
               "options": [
-                "What does the lease cover exactly?",
-                "Is the price negotiable?",
-                "Are you free Saturday for dinner?"
+                "How much notice do I need to give before moving out?",
+                "Are there any clauses about subletting the unit?",
+                "Can I see the full lease before signing?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「签约前我能看一下完整租约…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "合同里说 'Thirty days' notice is required'，意思是……",
@@ -5958,22 +6108,24 @@
           "script": "Tenant: Hi, I'm calling about a problem in my unit.\nLandlord: What's going on with the apartment?\nTenant: The bathroom faucet is leaking badly.\nLandlord: Is the leak damaging anything right now?\nTenant: The cabinet under the sink is soaked.\nLandlord: I'll send maintenance over today.\nTenant: Thank you. How soon will someone arrive?\nLandlord: The plumber should be here within two hours.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 报修维修」这一课里，哪一句是本课的目标句型？",
+              "q": "在看房里，对方说“Could someone come by to fix it today?”。你想表达「报修应该联系谁？」，哪种说法最地道？",
               "options": [
-                "Do you need my name for the booking?",
+                "The heater stopped working — it's really cold.",
                 "The bathroom faucet has been leaking for weeks.",
-                "Can I see the full lease before signing?"
+                "Who should I contact to report maintenance repairs?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「报修应该联系谁」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🔑 看房里，你想达成「报告损坏并联系维修」。下面哪句英语最合适？",
+              "q": "想表达「今天能派人来修吗？」，下面哪种说法最地道？",
               "options": [
-                "Could someone come by to fix it today?",
-                "Fix the sink right now, please.",
-                "Your plumbing is broken — repair it immediately."
+                "The heater stopped working — it's really cold.",
+                "The bathroom faucet has been leaking for weeks.",
+                "Could someone come by to fix it today?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「今天能派人来修吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在美国给房东报修，想确认「维修是否由租约承担」，哪种说法更礼貌、更自然？",
@@ -6036,22 +6188,24 @@
           "script": "Tenant: I need to end my lease early, in June.\nLandlord: When does your lease actually expire?\nTenant: In December, so I'd leave six months early.\nLandlord: Then there's an early termination fee.\nTenant: How much is the penalty, one month's rent?\nLandlord: Half of the deposit, roughly five hundred dollars.\nTenant: Will I get the deposit back after inspection?\nLandlord: Yes, minus any repairs the inventory shows.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 提前退租」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "Is this unit still available?",
-                "Are utilities included in the rent?",
-                "I'd like to end my lease early this June."
-              ],
-              "answer": 2
-            },
-            {
-              "q": "在🔑 看房里，你想达成「提前退租并问押金退还」。下面哪句英语最合适？",
+              "q": "你想表达「有提前解约费吗？」，下面哪种说法最自然？",
               "options": [
                 "Will I get my security deposit back?",
-                "Is the rent negotiable?",
-                "What does the lease cover exactly?"
+                "How long does the inventory check take?",
+                "Is there an early termination fee?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「有提前解约费吗」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "你想用英语表达「我能找一位替补租客吗？」，哪种说法最符合英语习惯？",
+              "options": [
+                "Can I find a replacement tenant instead?",
+                "How long does the inventory check take?",
+                "Will I get my security deposit back?"
+              ],
+              "answer": 0,
+              "why": "「我能找一位替补租客吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'I'd like to terminate my lease' 的意思是……",
@@ -6114,22 +6268,24 @@
           "script": "Tenant: I'd like to complain about noise upstairs.\nLandlord: I'm sorry to hear that — what's happening?\nTenant: The neighbors are loud late at night, past eleven.\nLandlord: The building has quiet hours after ten pm.\nTenant: Really? Where can I read the rules?\nLandlord: They're posted on the community notice board.\nTenant: Could you send a polite reminder to everyone?\nLandlord: I'll email all tenants about noise policies tonight.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 噪音规定」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Is there a quiet-hours rule in this building?”，你想回答「楼上的邻居晚上非常吵」，下面哪种说法最自然？",
               "options": [
-                "Is Saturday still open for booking?",
+                "Noise after ten pm disturbs other residents.",
                 "Is there a quiet-hours rule in this building?",
-                "How much is the security deposit?"
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在🔑 看房里，你想达成「反映噪音并问社区规定」。下面哪句英语最合适？",
-              "options": [
-                "Is the price negotiable?",
-                "Is this apartment furnished?",
                 "The neighbors above me are very loud at night."
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "表达「楼上的邻居晚上非常吵」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "你想用英语表达「能向所有租客发个提醒吗？」，哪种说法最符合英语习惯？",
+              "options": [
+                "Could you send a reminder to all tenants?",
+                "Is there a quiet-hours rule in this building?",
+                "Noise after ten pm disturbs other residents."
+              ],
+              "answer": 0,
+              "why": "「能向所有租客发个提醒吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'quiet hours' 通常指的是什么？",
@@ -6207,22 +6363,24 @@
           "script": "Dispatcher: 911, what's your emergency?\nCaller: There's a fire in my building!\nDispatcher: Where exactly are you calling from?\nCaller: This is 12 Maple Street, apartment 4B.\nDispatcher: Can you describe what you see?\nCaller: There's smoke near the kitchen, third floor.\nDispatcher: Are there people inside the building?\nCaller: Yes, some residents are trapped upstairs.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 报警电话」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我打 911 是来报告火灾的」，下面哪种说法最自然？",
               "options": [
+                "People are trapped inside the building.",
                 "I'm calling 911 to report a fire.",
-                "The heater stopped working — it's really cold.",
-                "I'd like to end my lease early this June."
+                "The fire started near the kitchen."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我打 911 是来报告火…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在紧急情况里，你想达成「拨打紧急电话并说清位置」。下面哪句英语最合适？",
+              "q": "你想用英语表达「这里是枫树街 12 号，4B 公寓」，哪种说法最符合英语习惯？",
               "options": [
-                "Are you free for a call at 3 pm?",
-                "This is 12 Maple Street, apartment 4B.",
-                "Were the test results completely normal?"
+                "People are trapped inside the building.",
+                "The fire started near the kitchen.",
+                "This is 12 Maple Street, apartment 4B."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「这里是枫树街 12 号，…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在美国，遇到火灾等紧急危险应拨打哪个号码？",
@@ -6286,22 +6444,24 @@
           "script": "Caller: I just witnessed a terrible accident!\nDispatcher: What happened exactly?\nCaller: A car hit a pedestrian on Main Street.\nDispatcher: Is the person conscious right now?\nCaller: No, the driver appears unconscious.\nDispatcher: Are there any visible injuries?\nCaller: Yes, serious bleeding from his leg.\nDispatcher: Help is arriving — stay where you are.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 描述事故」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「司机看起来失去意识了」，下面哪种说法最自然？",
               "options": [
-                "There's smoke coming from the third floor.",
-                "A car hit a pedestrian on Main Street.",
-                "This is 12 Maple Street, apartment 4B."
+                "The driver appears to be unconscious.",
+                "There's serious bleeding from his leg.",
+                "A car hit a pedestrian on Main Street."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「司机看起来失去意识了」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在事故现场，你想描述「他的腿部流血很严重」。下面哪句英语最合适？",
+              "q": "你想用英语表达「急救人员正在尽快赶过来」，哪种说法最符合英语习惯？",
               "options": [
-                "Could you recommend a wine for this dish?",
-                "People are trapped inside the building.",
-                "There's serious bleeding from his leg."
+                "There's serious bleeding from his leg.",
+                "A car hit a pedestrian on Main Street.",
+                "Paramedics are on the way as fast as possible."
               ],
-              "answer": 2
+              "answer": 2,
+              "why": "「急救人员正在尽快赶过来」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'paramedic' 指的是什么？",
@@ -6365,22 +6525,24 @@
           "script": "Patient: Excuse me, this is an emergency!\nNurse: What's happening? Please tell me quickly.\nPatient: My father collapsed near the entrance.\nNurse: Is he conscious right now?\nPatient: He's confused and can't stand up.\nNurse: We'll take him to triage immediately.\nPatient: He has a heart condition, please check.\nNurse: Don't worry — the doctor will see him first.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 医院急诊」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "Someone was hit by a car outside.",
-                "The neighbors are very loud at night.",
-                "This is an emergency — my father collapsed."
-              ],
-              "answer": 2
-            },
-            {
-              "q": "在紧急情况里，你想达成「急诊挂号并描述紧急情况」。下面哪句英语最合适？",
+              "q": "对话里对方说“Is there a triage nurse I can talk to?”。这时你想表达「我父亲有心脏方面的疾病」，最自然的说法是？",
               "options": [
                 "We need to see a doctor right away.",
-                "Could you send a reminder to all tenants?",
-                "I'm calling 911 to report a fire."
+                "My father has a heart condition.",
+                "Is there a triage nurse I can talk to?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我父亲有心脏方面的疾病」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "你想用英语表达「他短暂地停止了呼吸」，哪种说法最符合英语习惯？",
+              "options": [
+                "He stopped breathing for a moment.",
+                "We need to see a doctor right away.",
+                "Is there a triage nurse I can talk to?"
+              ],
+              "answer": 0,
+              "why": "「他短暂地停止了呼吸」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'triage' 在医院急诊室的意思是……",
@@ -6443,22 +6605,24 @@
           "script": "Witness: Please call an ambulance, someone's hurt!\nBystander: What happened to him?\nWitness: He fell and is bleeding from his leg.\nBystander: Is he still breathing?\nWitness: Yes, but he looks very pale.\nBystander: I've had first aid training — let me help.\nBystander: Keep pressure on the wound, please.\nWitness: Thank you. How soon will the ambulance arrive?",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 呼救伤情」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Is anyone trained in first aid here?”，你想回答「请叫救护车救这位先生！」，下面哪种说法最自然？",
               "options": [
                 "Please call an ambulance for this man!",
-                "There's a fire on the third floor.",
-                "A car hit a pedestrian yesterday."
+                "He's breathing, but he looks pale.",
+                "He's bleeding badly from his leg."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「请叫救护车救这位先生」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在事故现场，你想问「附近有没有人受过急救培训」。下面哪句英语最合适？",
+              "q": "想表达「这里有人受过急救培训吗？」，下面哪种说法最地道？",
               "options": [
-                "The accident happened just five minutes ago.",
-                "Is anyone trained in first aid here?",
-                "People are trapped inside the building."
+                "He's bleeding badly from his leg.",
+                "He's breathing, but he looks pale.",
+                "Is anyone trained in first aid here?"
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「这里有人受过急救培训吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "急救时说 'keep pressure on the wound'，意思是……",
@@ -6521,22 +6685,24 @@
           "script": "Person: There's thick smoke in the hallway — which exit is closest to us right now?\nGuide: Stay calm — the nearest exit is behind you.\nPerson: Is the smoke getting thicker up ahead?\nGuide: If so, take the other staircase quickly.\nPerson: Should we use the elevator to go down?\nGuide: Never use elevators during a fire.\nPerson: Okay, we'll take the stairs then.\nGuide: Good — follow the exit signs and evacuate together.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 火场逃生」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我们应该走楼梯还是坐电梯？」，下面哪种说法最自然？",
               "options": [
-                "There's smoke coming from the third floor.",
-                "A car hit a pedestrian on Main Street.",
-                "Should we use the stairs or the elevator?"
+                "Should we use the stairs or the elevator?",
+                "There's thick smoke filling the hallway.",
+                "Follow the emergency signs to the exit."
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「我们应该走楼梯还是坐电梯」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🚨 紧急情况里，你想达成「火场中问出口与逃生路线」。下面哪句英语最合适？",
+              "q": "在紧急情况里，你想说「离我们现在最近的出口是哪个？」，下面哪种说法最自然？",
               "options": [
                 "Which exit is closest to us right now?",
-                "Is the repair covered under my lease?",
-                "Where is the ticket office?"
+                "There's thick smoke filling the hallway.",
+                "Follow the emergency signs to the exit."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「离我们现在最近的出口是哪…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "火场逃生时为什么不能乘电梯？",
@@ -6599,22 +6765,24 @@
           "script": "Student: The building is shaking — what should I do?\nTeacher: Drop, cover, and hold on right now!\nStudent: Should I run outside immediately?\nTeacher: No, wait until the shaking stops.\nStudent: Where is the assembly point?\nTeacher: Meet outside on the north lawn.\nStudent: Could there be another earthquake?\nTeacher: Yes, aftershocks happen — stay alert outside.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 地震避险」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「在安全之前远离窗户」，下面哪种说法最自然？",
               "options": [
-                "Any other questions before we wrap up?",
+                "Stay away from windows until it's safe.",
                 "What should I do during an earthquake?",
-                "The heater stopped working again."
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在🚨 紧急情况里，你想达成「地震时避险与集合」。下面哪句英语最合适？",
-              "options": [
-                "Stay away from windows all day.",
-                "Follow the emergency signs to the exit.",
                 "Where is the assembly point outside?"
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「在安全之前远离窗户」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "想表达「大楼现在晃得很厉害」，下面哪种说法最地道？",
+              "options": [
+                "Where is the assembly point outside?",
+                "The building is shaking badly right now.",
+                "What should I do during an earthquake?"
+              ],
+              "answer": 1,
+              "why": "「大楼现在晃得很厉害」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'Drop, cover, and hold on' 是地震避险口诀，意思是……",
@@ -6692,22 +6860,24 @@
           "script": "Guest A: Hi, I'm Alex — I don't think we've met.\nGuest B: I'm Jamie, nice to meet you too.\nGuest A: How do you know the host, Jamie?\nGuest B: I work with her — we're in sales together.\nGuest A: Nice. So, what brings you to this party?\nGuest B: The potluck, mostly — I brought brownies!\nGuest A: Brownies sound amazing. Can I get you a drink?\nGuest B: Sparkling water, please. Thanks, Alex!",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 开场寒暄」这一课里，哪一句是本课的目标句型？",
+              "q": "在聚会里，对方说“How do you know the host, Jamie?”。你想表达「那么，是什么让你来参加这个聚会的？」，哪种说法最地道？",
               "options": [
-                "I should probably get going soon.",
-                "Any plans for the weekend?",
-                "Hi, I'm Alex — I don't think we've met."
+                "Hi, I'm Alex — I don't think we've met.",
+                "So, what brings you to this party?",
+                "Nice to meet you — thanks for having us."
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「那么，是什么让你来参加这…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在聚会里，你想达成「初次见面自我介绍并破冰」。下面哪句英语最合适？",
+              "q": "想表达「我给你拿点什么喝的吗？」，下面哪种说法最地道？",
               "options": [
-                "How do you know the host, Jamie?",
-                "What's the Wi-Fi password here?",
-                "Let's take turns sharing our thoughts."
+                "Hi, I'm Alex — I don't think we've met.",
+                "Nice to meet you — thanks for having us.",
+                "Can I get you something to drink?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「我给你拿点什么喝的吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'potluck' 是什么聚会形式？",
@@ -6770,22 +6940,24 @@
           "script": "Guest A: Nice weather today, isn't it?\nGuest B: It has — much better than last week's rain.\nGuest A: Any plans for the weekend?\nGuest B: I'm thinking about hiking with friends.\nGuest A: I'm into hiking too — what about trails nearby?\nGuest B: There's a good one along the river.\nGuest A: Sounds great. I've been wanting to try it.\nGuest B: Let's exchange numbers and go sometime.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 聊话题」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Any plans for the weekend?”。这时你想表达「我喜欢徒步——你呢？」，最自然的说法是？",
               "options": [
-                "I should get going soon.",
-                "Any plans for the weekend?",
-                "What does the lease cover exactly?"
+                "I'm into hiking — what about you?",
+                "What kind of music do you like?",
+                "I've been traveling a lot lately."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「我喜欢徒步——你呢」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在聚会里，你想达成「聊天气、旅行、爱好等安全话题」。下面哪句英语最合适？",
+              "q": "在聚会里，你想说「周末有什么计划？」，下面哪种说法最自然？",
               "options": [
-                "Who handles maintenance repairs here?",
-                "Where is the assembly point?",
-                "I'm into hiking — what about you?"
+                "I've been traveling a lot lately.",
+                "Any plans for the weekend?",
+                "What kind of music do you like?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「周末有什么计划」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'I'm into hiking' 里的 'be into' 意思是……",
@@ -6848,22 +7020,24 @@
           "script": "Guest: It was great chatting — I should get going.\nHost: Already? It's still early, isn't it?\nGuest: I know, but I have work tomorrow morning.\nHost: Totally understand. Let's stay in touch.\nGuest: Yes! I'd love to grab coffee sometime.\nHost: Sounds good — I'll text you my number.\nGuest: Thanks for hosting such a lovely evening.\nHost: So glad you came. See you around!",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 得体告别」这一课里，哪一句是本课的目标句型？",
+              "q": "在聚会里，你想表达「谢谢你办了这么棒的聚会」，最自然的说法是？",
               "options": [
-                "Is the gym open 24 hours?",
-                "It was great chatting — let's stay in touch.",
-                "What's on the final exam?"
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在聚会里，你想达成「礼貌结束对话并留联系」。下面哪句英语最合适？",
-              "options": [
-                "Can I get you something to drink?",
-                "What brings you to this party?",
+                "Thanks for hosting such a lovely party.",
+                "I'd love to grab coffee sometime.",
                 "I should probably get going soon."
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「谢谢你办了这么棒的聚会」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "想表达「聊得很开心——保持联系」，下面哪种说法最地道？",
+              "options": [
+                "It was great chatting — let's stay in touch.",
+                "I'd love to grab coffee sometime.",
+                "I should probably get going soon."
+              ],
+              "answer": 0,
+              "why": "「聊得很开心——保持联系」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'wrap up the party' 的意思是……",
@@ -6926,22 +7100,24 @@
           "script": "Guest A: So, what do you do for a living?\nGuest B: I'm in marketing — how about you?\nGuest A: I'm an engineer, mostly software projects.\nGuest B: Oh, that sounds great — tell me more about it!\nGuest A: We build apps for small businesses.\nGuest B: Fascinating. Any hobbies besides work?\nGuest A: I cook a lot — one new recipe weekly.\nGuest B: Nice! Maybe you'll bring dishes to the next potluck.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 职业爱好」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“You must be really busy — working late again?”，你想回答「我做市场营销——你呢？」，下面哪种说法最自然？",
               "options": [
-                "What do you do for a living?",
-                "How do you know the host?",
-                "Any plans for the weekend?"
+                "That sounds great — tell me more about it!",
+                "I'm in marketing — how about you?",
+                "What do you enjoy doing outside work?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我做市场营销——你呢」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🎉 聚会里，你想达成「聊职业爱好并积极回应」。下面哪句英语最合适？",
+              "q": "想表达「你是做什么工作的？」，下面哪种说法最地道？",
               "options": [
-                "I should get going now.",
                 "That sounds great — tell me more about it!",
-                "Is this seat taken?"
+                "What do you do for a living?",
+                "What do you enjoy doing outside work?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「你是做什么工作的」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'side hustle' 指的是什么？",
@@ -7004,22 +7180,24 @@
           "script": "Guest A: I love your jacket — where did you get it?\nGuest B: Thanks! I bought it online last winter.\nGuest A: Seriously, it looks great on you.\nGuest B: That's very kind of you to say.\nGuest A: You look amazing tonight, by the way!\nGuest B: Oh stop it, you look great too!\nGuest A: Thanks — let's take a photo together.\nGuest B: Sure, say cheese! Here comes the shot.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 赞美回应」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「这主意太棒了——我可能照搬」，下面哪种说法最自然？",
               "options": [
-                "Any plans for the weekend?",
-                "What do you do for a living?",
-                "I love your jacket — where did you get it?"
+                "I love your jacket — where did you get it?",
+                "That's a great idea — I might steal it.",
+                "You look amazing tonight, seriously!"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「这主意太棒了——我可能照…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🎉 聚会里，你想达成「自然赞美并得体回应」。下面哪句英语最合适？",
+              "q": "你想用英语表达「谢谢，你真好」，哪种说法最符合英语习惯？",
               "options": [
-                "You look amazing tonight, seriously!",
-                "I should probably get going soon.",
-                "Can I get you something to drink?"
+                "Thanks, that's very kind of you.",
+                "I love your jacket — where did you get it?",
+                "You look amazing tonight, seriously!"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「谢谢，你真好」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在英语文化里，别人赞美你时比较得体的回应是……",
@@ -7082,22 +7260,24 @@
           "script": "Host: Hey, are you free Saturday for dinner?\nGuest: I'd love to, but I have plans that day — can I take a rain check?\nHost: Of course! How about next Saturday?\nGuest: Sure, that sounds fun! Count me in.\nHost: Perfect. I'll invite Jamie and Taylor too.\nGuest: Sounds like a great little get-together!",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 邀请婉拒」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Would you like to join our movie night?”。这时你想表达「当然，听着很有趣！算我一个」，最自然的说法是？",
               "options": [
-                "Any plans for the weekend?",
-                "Are you free Saturday for dinner?",
-                "It was great chatting with you."
+                "Maybe another time — thanks for asking!",
+                "Would you like to join our movie night?",
+                "Sure, that sounds fun! Count me in."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "表达「当然，听着很有趣！算我一…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🎉 聚会里，你想达成「发出邀请并接受或婉拒」。下面哪句英语最合适？",
+              "q": "想表达「你周六有空一起吃晚饭吗？」，下面哪种说法最地道？",
               "options": [
-                "I'd love to — but I have plans that day.",
-                "What do you do for a living?",
-                "How do you know the host?"
+                "Maybe another time — thanks for asking!",
+                "Are you free Saturday for dinner?",
+                "Would you like to join our movie night?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「你周六有空一起吃晚饭吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'rain check' 在英语里的意思是……",
@@ -7172,22 +7352,24 @@
           "script": "Student: Excuse me, could you explain that again?\nTeacher: Of course — which part was confusing?\nStudent: I'm not sure how to solve this one.\nTeacher: Good question. Let me walk through it step by step.\nStudent: That helps. Could you give another example?\nTeacher: Sure — here's one with different numbers.\nStudent: Great, I get it now. Thank you!\nTeacher: Any other questions before we move on?",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 课堂提问」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Could you give us another example?”，你想回答「这个概念会考吗？」，下面哪种说法最自然？",
               "options": [
-                "Could you explain that again, please?",
-                "What's the deadline for the essay?",
-                "Is this seat taken?"
+                "Does this concept show up on the test?",
+                "I'm not sure how to solve this one.",
+                "Could you explain that again, please?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「这个概念会考吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在教室里，你想达成「课堂上礼貌提问」。下面哪句英语最合适？",
+              "q": "想表达「能再给我们一个例子吗？」，下面哪种说法最地道？",
               "options": [
-                "Can I get you something to drink?",
-                "I'm not sure how to solve this one.",
-                "Will I get my deposit back?"
+                "Could you explain that again, please?",
+                "Could you give us another example?",
+                "I'm not sure how to solve this one."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「能再给我们一个例子吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'office hours' 指的是什么？",
@@ -7249,22 +7431,24 @@
           "script": "Student: Excuse me, what's the deadline for the essay?\nTeacher: It's due Friday at eleven fifty-nine.\nStudent: How many words should the essay be?\nTeacher: Around eight hundred, plus references.\nStudent: Can we work in pairs on the project?\nTeacher: Yes, pairs are fine for the project.\nStudent: Is there an extension if I need more time?\nTeacher: Ask me before the due date, not after.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 讨论作业」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "Could you explain that again, please?",
-                "What's the deadline for the essay?",
-                "What's on the final exam, exactly?"
-              ],
-              "answer": 1
-            },
-            {
-              "q": "在教室里，你想达成「问作业要求与截止日期」。下面哪句英语最合适？",
+              "q": "对方问“What does the rubric say about grading?”，你想回答「论文要求多少字？」，下面哪种说法最自然？",
               "options": [
                 "How many words should the essay be?",
-                "Are you free Saturday for dinner?",
-                "Is there a quiet-hours rule here?"
+                "What's the deadline for the essay?",
+                "What does the rubric say about grading?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「论文要求多少字」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "在教室里，你想说「这个项目可以两人一组做吗？」，下面哪种说法最自然？",
+              "options": [
+                "Can we work in pairs on this project?",
+                "What does the rubric say about grading?",
+                "What's the deadline for the essay?"
+              ],
+              "answer": 0,
+              "why": "「这个项目可以两人一组做吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "老师说 'The essay is due Friday'，意思是……",
@@ -7327,22 +7511,24 @@
           "script": "Student: Hi Professor, do you have office hours this week?\nTeacher: Yes, I'm available Tuesday through Thursday.\nStudent: Great — could I stop by after class?\nTeacher: Of course. What would you like to discuss?\nStudent: I'd like some feedback on my draft.\nTeacher: Perfect. Bring three printed copies.\nStudent: Would Tuesday at three work for you?\nTeacher: Three works. See you then with the essay.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 与老师约谈」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「周二下午三点对你合适吗？」，下面哪种说法最自然？",
               "options": [
-                "Can we work in pairs on this?",
-                "What's the deadline for the essay?",
-                "Do you have office hours this week?"
+                "I'm stuck on the last two questions.",
+                "Would Tuesday at three work for you?",
+                "I'd like some feedback on my draft."
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「周二下午三点对你合适吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在教室里，你想达成「课后找老师请教问题」。下面哪句英语最合适？",
+              "q": "你想用英语表达「这周你有答疑时间吗？」，哪种说法最符合英语习惯？",
               "options": [
+                "I'm stuck on the last two questions.",
                 "I'd like some feedback on my draft.",
-                "Could you explain that again?",
-                "What's on the final exam?"
+                "Do you have office hours this week?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "「这周你有答疑时间吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "在美国大学，学生去 'office hours' 是为了……",
@@ -7405,22 +7591,24 @@
           "script": "Teacher: Now discuss the reading in groups of three.\nStudentA: What's your take on this idea?\nStudentB: I see where you're coming from, but what about costs?\nStudentA: Fair point. Let's build on Jamie's suggestion.\nStudentC: I like combining both ideas into one plan.\nStudentA: Great. Let's take turns sharing so everyone speaks.\nStudentC: Good idea. I'll go first with our outline.\nStudentA: Then we'll add details and check it together.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 小组讨论」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“I see where you're coming from, but what about costs?”。这时你想表达「我们在 Jordan 刚才说的基础上补充」，最自然的说法是？",
               "options": [
-                "What's your take on this idea?",
-                "Could you explain that again, please?",
-                "What's the deadline for the essay?"
+                "Let's take turns sharing our thoughts.",
+                "Does everyone agree with this plan?",
+                "Let's build on what Jordan just said."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「我们在 Jordan 刚…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🏫 教室里，你想达成「小组讨论中表达与接话」。下面哪句英语最合适？",
+              "q": "想表达「你怎么看这个想法？」，下面哪种说法最地道？",
               "options": [
-                "Is this seat taken?",
-                "Let's take turns sharing our thoughts.",
-                "How long can I keep the book?"
+                "Does everyone agree with this plan?",
+                "What's your take on this idea?",
+                "Let's take turns sharing our thoughts."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「你怎么看这个想法」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'I see where you're coming from' 通常用来……",
@@ -7483,22 +7671,24 @@
           "script": "Student: Excuse me, what's on the final exam?\nTeacher: Chapters seven through twelve, plus the essays.\nStudent: How is the final grade weighted?\nTeacher: Exams count sixty percent, homework forty.\nStudent: Are we allowed to use a formula sheet?\nTeacher: Yes, one page, handwritten on both sides.\nStudent: Will the grades be curved at the end?\nTeacher: We'll see how the class does first.",
           "quiz": [
             {
-              "q": "在「Lesson 5 · 考试评分」这一课里，哪一句是本课的目标句型？",
+              "q": "在教室里，对方说“How is the final grade weighted?”。你想表达「最后成绩会调分区吗？」，哪种说法最地道？",
               "options": [
-                "Could you explain that again, please?",
-                "What's on the final exam, exactly?",
-                "Do you have office hours this week?"
+                "Will the grades be curved at the end?",
+                "Are we allowed to use a formula sheet?",
+                "What's on the final exam, exactly?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「最后成绩会调分区吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🏫 教室里，你想达成「问考试范围与评分方式」。下面哪句英语最合适？",
+              "q": "在教室里，你想说「会有随堂测验吗？」，下面哪种说法最自然？",
               "options": [
-                "Is this seat taken?",
-                "Can we work in pairs on this project?",
-                "How is the final grade weighted?"
+                "What's on the final exam, exactly?",
+                "Is there going to be a pop quiz?",
+                "Are we allowed to use a formula sheet?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「会有随堂测验吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'pop quiz' 指的是什么？",
@@ -7561,22 +7751,24 @@
           "script": "Student: Excuse me, is this seat taken?\nClassmate: No, go ahead — it's all yours.\nStudent: Thanks! Where can I find books on statistics?\nClassmate: The reference shelf near the back wall.\nStudent: How do I borrow this book officially?\nClassmate: Check it out at the front desk.\nStudent: How long can I keep the book?\nClassmate: Two weeks, then renew online if needed.",
           "quiz": [
             {
-              "q": "在「Lesson 6 · 借书找座」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Where can I find books on statistics?”。这时你想表达「这个座位有人吗，还是我迟到了？」，最自然的说法是？",
               "options": [
-                "What's on the final exam?",
-                "How do I borrow this book from the library?",
-                "Could you explain that again?"
+                "Where can I find books on statistics?",
+                "Is this seat taken, or am I late?",
+                "Do I need a library card for this?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「这个座位有人吗，还是我迟…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在🏫 教室里，你想达成「借书找座并问归还期限」。下面哪句英语最合适？",
+              "q": "在教室里，你想说「怎么从图书馆借这本书？」，下面哪种说法最自然？",
               "options": [
-                "Is this seat taken, or am I late?",
-                "Will the grades be curved?",
-                "What does the rubric say?"
+                "Do I need a library card for this?",
+                "How do I borrow this book from the library?",
+                "Where can I find books on statistics?"
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「怎么从图书馆借这本书」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "'check out' 在图书馆里的意思是……",
@@ -7653,22 +7845,24 @@
           "script": "Shopper: Excuse me, which aisle has the milk?\nStaff: Aisle five, right next to the bread section.\nShopper: Great, thanks. Is this yogurt on sale today?\nStaff: Yes, it's half price this week.\nShopper: Perfect, I'll grab two of them.\nStaff: Are you looking for anything else?\nShopper: Just a few more groceries, then checkout.\nStaff: The checkout lanes are up front on the left.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 超市找货」这一课里，哪一句是本课的目标句型？",
+              "q": "对话里对方说“Could you tell me which aisle has the milk?”。这时你想表达「这个商品有优惠券吗？」，最自然的说法是？",
               "options": [
-                "Could you tell me which aisle has the milk?",
-                "I need something for my sore throat.",
-                "Could someone come out to fix it this week?"
+                "Just a few more groceries, then checkout.",
+                "I'm looking for the dairy section, please.",
+                "Do you have any coupons for this item?"
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「这个商品有优惠券吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在超市里，你想达成「问货架位置并确认促销」。下面哪句英语最合适？",
+              "q": "想表达「能告诉我牛奶在哪个通道吗？」，下面哪种说法最地道？",
               "options": [
-                "I'd like to send this parcel to Seattle.",
-                "Is this yogurt on sale today?",
-                "How many times a day should I take it?"
+                "Could you tell me which aisle has the milk?",
+                "I'm looking for the dairy section, please.",
+                "Just a few more groceries, then checkout."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「能告诉我牛奶在哪个通道吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "店员说 \"It's half price this week\"，这里的促销价最接近下面哪种说法？",
@@ -7731,22 +7925,24 @@
           "script": "Customer: Hi, I need something for my sore throat.\nPharmacist: I'm sorry to hear that. How long have you had it?\nCustomer: About three days now.\nPharmacist: This cough syrup should help you feel better.\nCustomer: Do I need a prescription for it?\nPharmacist: No, you can buy it right here.\nCustomer: How many times a day should I take it?\nPharmacist: Three times a day for at least five days.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 药店买药」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Do I need a prescription for this medicine?”，你想回答「一天应该吃几次？」，下面哪种说法最自然？",
               "options": [
-                "Is this yogurt on sale today?",
-                "I need something for my sore throat.",
-                "Who's owning the follow-up on the API task?"
+                "How many times a day should I take it?",
+                "Do I need a prescription for this medicine?",
+                "How long should I continue taking this syrup?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "表达「一天应该吃几次」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在药店里，你想达成「描述症状并确认用法」。下面哪句英语最合适？",
+              "q": "在超市与药店里，你想说「我需要治喉咙痛的药」，下面哪种说法最自然？",
               "options": [
-                "My kitchen faucet is leaking into the sink.",
-                "Which aisle can I find the dairy section?",
-                "How many times a day should I take it?"
+                "Do I need a prescription for this medicine?",
+                "I need something for my sore throat.",
+                "How long should I continue taking this syrup?"
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "「我需要治喉咙痛的药」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "药剂师问 \"Do you have allergies?\"，他想确认的是什么？",
@@ -7809,22 +8005,24 @@
           "script": "Customer: Hi, I'm dropping off this parcel today.\nClerk: Sure. Where are you sending it to?\nCustomer: To Seattle, please.\nClerk: Domestic or is this international shipping?\nCustomer: Domestic, just within the country.\nClerk: Postage is twelve dollars with tracking included.\nCustomer: Great, how many days does shipping take?\nClerk: Usually three to five business days.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 邮局寄件」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「运输一般要几天？」，下面哪种说法最自然？",
               "options": [
+                "How many days does shipping usually take?",
                 "I'm dropping off this parcel today.",
-                "The forecast says it'll rain all day.",
-                "Let's ship the core features first, then iterate."
+                "I'd like to send this parcel to Seattle."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「运输一般要几天」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在邮局里，你想达成「寄包裹并问资费时效」。下面哪句英语最合适？",
+              "q": "在超市与药店里，你想说「这个包裹能加物流追踪吗？」，下面哪种说法最自然？",
               "options": [
-                "Are there any side effects I should know about?",
-                "How many days does shipping usually take?",
-                "Could you tell me which aisle has the milk?"
+                "Can I add tracking to this package?",
+                "I'd like to send this parcel to Seattle.",
+                "I'm dropping off this parcel today."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「这个包裹能加物流追踪吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "柜员说 \"It comes with a prepaid label\"，这句话的意思是",
@@ -7887,22 +8085,24 @@
           "script": "Resident: Hello, my kitchen faucet is leaking into the sink.\nAgency: I'm sorry about that. How often does it leak?\nResident: The leak gets worse every evening.\nAgency: We can send a plumber over this week.\nResident: Great, could they come Saturday morning?\nAgency: Saturday morning works. What's your address?\nResident: It's 42 Oak Street, apartment 3B.\nAgency: Got it. That'll be about eighty dollars.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 报修预约」这一课里，哪一句是本课的目标句型？",
+              "q": "在超市与药店里，对方说“Would Saturday morning work for you?”。你想表达「这周能派人来修吗？」，哪种说法最地道？",
               "options": [
-                "I'm really into cooking lately.",
+                "How much would the repair cost, roughly?",
                 "Could someone come out to fix it this week?",
-                "How much will the postage be?"
+                "Would Saturday morning work for you?"
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "表达「这周能派人来修吗」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "家里水管漏水时，你想达成「描述故障并约上门维修」。下面哪句英语最合适？",
+              "q": "想表达「我的厨房水龙头往水槽漏水」，下面哪种说法最地道？",
               "options": [
                 "My kitchen faucet is leaking into the sink.",
-                "I need something for my sore throat.",
-                "Do you have any coupons for this item?"
+                "How much would the repair cost, roughly?",
+                "Would Saturday morning work for you?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「我的厨房水龙头往水槽漏水」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "客服说 \"We'll send a plumber over\"，这里的 plumber 指的是",
@@ -7979,22 +8179,24 @@
           "script": "Lead: Morning everyone. Let's keep the standup quick.\nDev A: Yesterday I finished the login page.\nDev A: Today I'm working on the API, no blockers so far.\nLead: Great. Any blockers on your side, Ana?\nDev B: Yes, I'm blocked by the pending design review.\nLead: Got it. I'll follow up with the designer today.\nDev B: Thanks. Can we touch base after the standup?\nLead: Sure, let's sync at ten.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 站会汇报」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“Can we touch base after the standup?”，你想回答「我的汇报会简短，只讲重点」，下面哪种说法最自然？",
               "options": [
+                "I'll keep my update quick, just the highlights.",
                 "Yesterday I finished the login page.",
-                "In my opinion, we should ship early.",
-                "Could we compromise on the scope of phase two?"
+                "I'm blocked by the pending design review."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「我的汇报会简短，只讲重点」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在站会上，你想达成「用三句话汇报昨天/今天/阻塞」。下面哪句英语最合适？",
+              "q": "你想用英语表达「今天我在做 API，没有阻塞」，哪种说法最符合英语习惯？",
               "options": [
-                "Let's recap the action items from today's meeting.",
+                "Yesterday I finished the login page.",
                 "Today I'm working on the API without blockers.",
-                "What's your take on remote work?"
+                "I'm blocked by the pending design review."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「今天我在做 API，没有…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "同事说 \"I'm blocked by the design review\"，blocker 在这里指的是",
@@ -8057,22 +8259,24 @@
           "script": "Lead: Let's talk about the launch date for next sprint.\nDev A: In my opinion, we should ship early to gather feedback.\nDev B: I'd propose launching a beta version next week instead.\nDev C: I agree with Ana's point about early feedback.\nDev A: That's a fair point I hadn't considered.\nLead: Good. Does everyone agree with the beta plan?\nDev B: Yes, I'm on board with that.\nLead: Great, then we have consensus. Let's move on.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 表达意见与同意」这一课里，哪一句是本课的目标句型？",
+              "q": "在团队会议里，你想表达「我们在做决定前先达成共识」，最自然的说法是？",
               "options": [
-                "Today I'm working on the API without blockers.",
-                "Who's owning the follow-up on the API task?",
-                "In my opinion, we should ship early."
+                "I agree with Ana's point about user feedback.",
+                "Let's build consensus before we make a decision.",
+                "That's a fair point I hadn't considered."
               ],
-              "answer": 2
+              "answer": 1,
+              "why": "表达「我们在做决定前先达成共识」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "在团队会议上，你想达成「提出建议并回应他人观点」。下面哪句英语最合适？",
+              "q": "在团队会议里，你想说「我建议下周发布一个测试版」，下面哪种说法最自然？",
               "options": [
+                "That's a fair point I hadn't considered.",
                 "I'd propose launching a beta version next week.",
-                "I'm dropping off this parcel today.",
-                "You should take a break and relax."
+                "I agree with Ana's point about user feedback."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "「我建议下周发布一个测试版」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "有人说 \"Let's weigh in\"，他想请大家做什么？",
@@ -8135,22 +8339,24 @@
           "script": "PM: I think we should launch with all features.\nDev A: I see your point, but the timeline is tight.\nPM: True. What's the trade-off if we cut some features?\nDev A: We'd lose polish but still deliver real value.\nPM: Fair enough. Could we compromise on the scope of phase two?\nDev A: Absolutely. Core features first, then we iterate.\nPM: Sounds like a good middle ground to me.\nDev A: Great, I'll update the plan today.",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 分歧与折中」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“What's the trade-off if we cut features?”，你想回答「我们能在第二阶段范围上折中吗？」，下面哪种说法最自然？",
               "options": [
-                "I see your point, but the timeline is tight.",
-                "How many days does shipping usually take?",
-                "I'm really into cooking lately."
+                "Let's ship the core features first, then iterate.",
+                "Could we compromise on the scope of phase two?",
+                "I see your point, but the timeline is tight."
               ],
-              "answer": 0
+              "answer": 1,
+              "why": "表达「我们能在第二阶段范围上折…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "团队对上线日期有分歧，你想达成「礼貌反对并找折中方案」。下面哪句英语最合适？",
+              "q": "你想用英语表达「我明白，但我不是完全赞同」，哪种说法最符合英语习惯？",
               "options": [
-                "Can we touch base after the standup?",
-                "Could we compromise on the scope of phase two?",
-                "Let's build consensus before we make a decision."
+                "I see your point, but the timeline is tight.",
+                "Let's ship the core features first, then iterate.",
+                "I understand, but I'm not fully on board."
               ],
-              "answer": 1
+              "answer": 2,
+              "why": "「我明白，但我不是完全赞同」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "会议里说 \"What's the trade-off?\"，问的是",
@@ -8213,22 +8419,24 @@
           "script": "Lead: We're out of time, so let's recap the action items.\nDev A: I'll finish the API task and send the update.\nLead: Great. Who's owning the follow-up with the client?\nDev B: I can take that, and I'll circle back by Friday.\nLead: Perfect. Please put the minutes in the shared doc.\nDev A: Will do, I'll send it out tonight.\nLead: One more thing, we should schedule a follow-up for Monday.\nDev B: Good idea. I'll send the invite now.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 收尾与行动项」这一课里，哪一句是本课的目标句型？",
-              "options": [
-                "I see your point, but the timeline is tight.",
-                "Let's recap the action items from today's meeting.",
-                "In my opinion, we should ship early."
-              ],
-              "answer": 1
-            },
-            {
-              "q": "会议快结束时，你想达成「总结会议并分配任务」。下面哪句英语最合适？",
+              "q": "你想表达「API 任务的后续跟进由谁负责？」，下面哪种说法最自然？",
               "options": [
                 "Who's owning the follow-up on the API task?",
-                "Today I'm working on the API without blockers.",
-                "I need something for my sore throat."
+                "Let's recap the action items from today's meeting.",
+                "Let's put the meeting notes in the shared doc."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「API 任务的后续跟进由…」用这句最自然；另两句地道但场景不符。"
+            },
+            {
+              "q": "你想用英语表达「我们应该约一个周一的跟进会」，哪种说法最符合英语习惯？",
+              "options": [
+                "We should schedule a follow-up meeting for Monday.",
+                "Let's recap the action items from today's meeting.",
+                "Let's put the meeting notes in the shared doc."
+              ],
+              "answer": 0,
+              "why": "「我们应该约一个周一的跟进…」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "同事说 \"I'll circle back with you\"，意思是",
@@ -8305,22 +8513,24 @@
           "script": "A: Brr, it's freezing outside today, isn't it?\nB: So cold! The forecast says it'll rain all day.\nA: Ugh, I'll stay in and wear my thick coat.\nB: Same here. How have you been lately?\nA: I've been pretty busy with work, actually.\nB: Sounds tough. We should catch up properly this week.\nA: Definitely. Want to grab coffee Friday?\nB: Yes please, let's meet at noon.",
           "quiz": [
             {
-              "q": "在「Lesson 1 · 天气与近况」这一课里，哪一句是本课的目标句型？",
+              "q": "对方问“How have you been lately?”，你想回答「这周找个时间好好聚聚聊聊吧」，下面哪种说法最自然？",
               "options": [
+                "I've been pretty busy with work.",
                 "It's freezing outside today, isn't it?",
-                "What did you get up to this weekend?",
-                "What's your take on remote work?"
+                "Let's catch up properly sometime this week."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「这周找个时间好好聚聚聊聊…」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "和朋友闲聊时，你想达成「聊天气并互相问近况」。下面哪句英语最合适？",
+              "q": "在日常闲聊里，你想说「预报说一整天都会下雨」，下面哪种说法最自然？",
               "options": [
-                "Let's recap the action items from today's meeting.",
-                "How have you been lately?",
-                "I'm dropping off this parcel today."
+                "The forecast says it'll rain all day.",
+                "I've been pretty busy with work.",
+                "It's freezing outside today, isn't it?"
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「预报说一整天都会下雨」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "朋友说 \"Let's catch up this week\"，catch up 在这里的意思是",
@@ -8383,22 +8593,24 @@
           "script": "A: Hey, what did you get up to this weekend?\nB: Not much, but I went hiking with some friends.\nA: Nice! How was the trail?\nB: Tiring but beautiful. We saw amazing views.\nA: Sounds fun. Want to hang out next week?\nB: Sure! We're thinking about going to the movies.\nA: I'm in. Maybe dinner after the show?\nB: Deal. It's on me this time.",
           "quiz": [
             {
-              "q": "在「Lesson 2 · 周末与近期活动」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我们打算去看电影」，下面哪种说法最自然？",
               "options": [
-                "The forecast says it'll rain all day.",
-                "I agree with Ana's point about user feedback.",
-                "What did you get up to this weekend?"
+                "We're thinking about going to the movies.",
+                "What did you get up to this weekend?",
+                "Do you have any hobbies you really love?"
               ],
-              "answer": 2
+              "answer": 0,
+              "why": "表达「我们打算去看电影」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "和朋友闲聊时，你想达成「问周末做了什么并聊计划」。下面哪句英语最合适？",
+              "q": "你想用英语表达「下周找时间一起玩好吗？」，哪种说法最符合英语习惯？",
               "options": [
                 "Want to hang out sometime next week?",
-                "Could you tell me which aisle has the milk?",
-                "How many times a day should I take it?"
+                "What did you get up to this weekend?",
+                "Do you have any hobbies you really love?"
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "「下周找时间一起玩好吗」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "朋友说 \"It's on me this time\"，他想表达的是",
@@ -8461,22 +8673,24 @@
           "script": "A: I'm completely exhausted after work today.\nB: Oh no, what happened? Work busy?\nA: Work has been really stressful lately.\nB: That sounds rough. You should take a break and unwind.\nA: Yeah, I need to recharge this weekend.\nB: Good plan. Have you tried taking a walk?\nA: I have, it really helps me relax.\nB: Then do more of that. Don't burn out!",
           "quiz": [
             {
-              "q": "在「Lesson 3 · 心情与减压」这一课里，哪一句是本课的目标句型？",
+              "q": "在日常闲聊里，你想表达「今天下班后我彻底累坏了」，最自然的说法是？",
               "options": [
                 "I'm completely exhausted after work today.",
-                "Let's catch up properly sometime this week.",
-                "Who's owning the follow-up on the API task?"
+                "You should take a break and unwind.",
+                "Work has been really stressful lately."
               ],
-              "answer": 0
+              "answer": 0,
+              "why": "表达「今天下班后我彻底累坏了」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "朋友聊天时，你想达成「说疲惫并给出放松建议」。下面哪句英语最合适？",
+              "q": "想表达「听起来你压力真的很大」，下面哪种说法最地道？",
               "options": [
-                "How have you been lately?",
-                "You should take a break and unwind.",
-                "I'm looking for the dairy section, please."
+                "Work has been really stressful lately.",
+                "It sounds like you're really stressed out.",
+                "You should take a break and unwind."
               ],
-              "answer": 1
+              "answer": 1,
+              "why": "「听起来你压力真的很大」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "\"Recharge\" 用在这里的意思是",
@@ -8539,22 +8753,24 @@
           "script": "A: I'm really into cooking lately, actually.\nB: Oh nice! Any favorite dishes?\nA: I enjoy trying new recipes on weekends.\nB: That sounds fun. What's your take on remote work?\nA: I love it. Do you prefer the office or working remotely?\nB: Office for me, I focus better there.\nA: Fair enough, everyone has a preference.\nB: Yeah, work-life balance matters most.",
           "quiz": [
             {
-              "q": "在「Lesson 4 · 兴趣与看法」这一课里，哪一句是本课的目标句型？",
+              "q": "你想表达「我最近迷上做饭了」，下面哪种说法最自然？",
               "options": [
-                "I'm really into cooking lately.",
-                "It's freezing outside today, isn't it?",
-                "I need something for my sore throat."
+                "What's your take on remote work?",
+                "I like that idea, it fits my preference.",
+                "I'm really into cooking lately."
               ],
-              "answer": 0
+              "answer": 2,
+              "why": "表达「我最近迷上做饭了」用这句最自然；另两句地道但场景不符。"
             },
             {
-              "q": "和朋友闲聊时，你想达成「聊爱好并问对方观点」。下面哪句英语最合适？",
+              "q": "想表达「我喜欢周末尝试新菜谱」，下面哪种说法最地道？",
               "options": [
-                "Can I add tracking to this package?",
+                "I enjoy trying new recipes on weekends.",
                 "What's your take on remote work?",
-                "How much would the repair cost, roughly?"
+                "I like that idea, it fits my preference."
               ],
-              "answer": 1
+              "answer": 0,
+              "why": "「我喜欢周末尝试新菜谱」用这句最自然；另两句地道但不合题意。"
             },
             {
               "q": "有人说 \"I'm really into cooking\"，into 表达的意思是",

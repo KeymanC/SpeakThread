@@ -1,0 +1,29 @@
+# 离线词典数据许可说明
+
+`en_zh.mini.json.gz` 由 [ECDICT — Free English to Chinese Dictionary Database](https://github.com/skywind3000/ECDICT)
+裁剪与质检生成（构建脚本：`tools/build_offline_dict.py`）。
+
+ECDICT 原项目以 **MIT License** 发布：
+
+> Copyright (c) skywind3000
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in
+> all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+> THE SOFTWARE.
+
+本目录的裁剪版数据保留了原项目的版权声明与 MIT 条款；词条释义内容版权归
+ECDICT 作者所有。完整登记见仓库根 `THIRD_PARTY_NOTICES.md`。

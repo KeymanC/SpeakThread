@@ -74,8 +74,9 @@ class HttpTest(unittest.TestCase):
     def test_03_mock_bad_output_rejected(self):
         # 验收表：mock LLM 返回 {"phonetic":"abc","meaning":"n."} → 不合格释义不上屏
         # FIX-R4-04（v0.7.12）：契约从 502 LLM_BAD_OUTPUT 改为诚实返回 200 {found:false}
+        # FIX-R9-WP4（v0.7.16）：测试词改用离线词典未收录的 zizzle（serendipity 已走离线层）
         self._mock_reply('{"phonetic":"abc","meaning":"n."}')
-        code, d = _post(self.base, {"word": "serendipity"})
+        code, d = _post(self.base, {"word": "zizzle"})
         self.assertEqual(code, 200)
         self.assertIs(d.get("found"), False)
         self.assertEqual(d.get("reason"), "unverified")
@@ -83,25 +84,25 @@ class HttpTest(unittest.TestCase):
         self.assertNotIn("meaning", d)
 
     def test_04_valid_llm_result_passed(self):
-        # serendipity 合格应答 → 200，source=llm；FIX-R2-03：AI 音标不可验证，
+        # zizzle 合格应答 → 200，source=llm；FIX-R2-03：AI 音标不可验证，
         # 契约改为 LLM 路径一律不回传 phonetic（宁缺毋错），例句含词则保留
-        self._mock_reply('{"phonetic":"/ˌsɛrənˈdɪpɪti/","meaning":"n. 意外发现珍奇事物的本领",'
-                         '"example":"It was a serendipity meeting an old friend at the market."}')
-        code, d = _post(self.base, {"word": "serendipity"})
+        self._mock_reply('{"phonetic":"/ˈzɪzəl/","meaning":"n. 一种虚构的玩具鸟",'
+                         '"example":"My little boy caught a zizzle in the garden."}')
+        code, d = _post(self.base, {"word": "zizzle"})
         self.assertEqual(code, 200)
         self.assertEqual(d["source"], "llm")
         self.assertEqual(d["phonetic"], "")
-        self.assertIn("意外发现", d["meaning"])
-        self.assertIn("serendipity", d["example"])
+        self.assertIn("玩具鸟", d["meaning"])
+        self.assertIn("zizzle", d["example"])
 
     def test_05_junk_phonetic_dropped(self):
-        # resilient：释义合格但音标是 "abc"（非 IPA）→ 200 但 phonetic 为空（宁可不给）
-        self._mock_reply('{"phonetic":"abc","meaning":"adj. 有韧性的，能迅速恢复的",'
-                         '"example":"She is resilient after the difficult times."}')
-        code, d = _post(self.base, {"word": "resilient"})
+        # zizzle：释义合格但音标是 "abc"（非 IPA）→ 200 但 phonetic 为空（宁可不给）
+        self._mock_reply('{"phonetic":"abc","meaning":"n. 一种虚构的玩具鸟",'
+                         '"example":"My little boy caught a zizzle in the garden."}')
+        code, d = _post(self.base, {"word": "zizzle"})
         self.assertEqual(code, 200)
         self.assertEqual(d["phonetic"], "")
-        self.assertIn("韧性", d["meaning"])
+        self.assertIn("玩具鸟", d["meaning"])
 
     def test_06_vocab_hit_no_llm(self):
         # 验收表：已存在于 vocab.json 的词（itinerary）走 vocab，完全不经 LLM
@@ -116,8 +117,9 @@ class HttpTest(unittest.TestCase):
     def test_07_parse_failure_unverified(self):
         # FIX-R6-03（v0.7.13）：LLM 未返回 JSON → 不再 502 糊脸，
         # 诚实返回 200 {"found":false,"reason":"unverified"}
+        # FIX-R9-WP4（v0.7.16）：blorx 未收录于离线词典 → 必走 LLM
         self._mock_reply("sorry I cannot help")
-        code, d = _post(self.base, {"word": "procrastinate"})
+        code, d = _post(self.base, {"word": "blorx"})
         self.assertEqual(code, 200)
         self.assertFalse(d["found"])
         self.assertEqual(d.get("reason"), "unverified")
@@ -127,7 +129,7 @@ class HttpTest(unittest.TestCase):
         def _boom(*a, **k):
             raise RuntimeError("boom-internal-detail")
         routes_post.llm_chat = _boom
-        code, d = _post(self.base, {"word": "procrastinate"})
+        code, d = _post(self.base, {"word": "zorble"})
         self.assertEqual(code, 502)
         self.assertEqual(d.get("code"), "UPSTREAM_ERROR")
         self.assertNotIn("boom", d.get("error", ""))
