@@ -7570,6 +7570,1113 @@
       "src": "r6",
       "cefr": "A1",
       "freq": 4
+    },
+    {
+      "w": "go",
+      "p": "/ɡəʊ/",
+      "m": "v. 去；走",
+      "e": "I go to school by bus.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "come",
+      "p": "/kʌm/",
+      "m": "v. 来；来到",
+      "e": "Please come to my house.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "get",
+      "p": "/ɡet/",
+      "m": "v. 得到；拿到；到达",
+      "e": "I get up at seven.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "give",
+      "p": "/ɡɪv/",
+      "m": "v. 给；递给",
+      "e": "Please give me a cup of tea.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "take",
+      "p": "/teɪk/",
+      "m": "v. 拿；带走；乘坐",
+      "e": "Take your coat, it is cold.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "make",
+      "p": "/meɪk/",
+      "m": "v. 做；制作",
+      "e": "I make coffee every morning.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "see",
+      "p": "/siː/",
+      "m": "v. 看见；明白",
+      "e": "I see a big house.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "look",
+      "p": "/lʊk/",
+      "m": "v. 看；看起来",
+      "e": "Look at this nice table.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "watch",
+      "p": "/wɒtʃ/",
+      "m": "v. 观看；注视",
+      "e": "I watch TV after dinner.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "listen",
+      "p": "/ˈlɪsən/",
+      "m": "v. 听；倾听",
+      "e": "I listen to music at night.",
+      "cat": "study",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "speak",
+      "p": "/spiːk/",
+      "m": "v. 说；讲（某种语言）",
+      "e": "Can you speak English?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "tell",
+      "p": "/tel/",
+      "m": "v. 告诉；讲述",
+      "e": "Please tell me the news.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "talk",
+      "p": "/tɔːk/",
+      "m": "v. 谈话；交谈",
+      "e": "We talk every day.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "read",
+      "p": "/riːd/",
+      "m": "v. 读；阅读",
+      "e": "I read a book every night.",
+      "cat": "study",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "learn",
+      "p": "/lɜːn/",
+      "m": "v. 学习；学会",
+      "e": "I learn English with her.",
+      "cat": "study",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "know",
+      "p": "/nəʊ/",
+      "m": "v. 知道；认识",
+      "e": "I know her name.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "think",
+      "p": "/θɪŋk/",
+      "m": "v. 认为；思考",
+      "e": "I think you are right.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "want",
+      "p": "/wɒnt/",
+      "m": "v. 想要",
+      "e": "I want a cup of coffee.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "like",
+      "p": "/laɪk/",
+      "m": "v. 喜欢",
+      "e": "I like this small cafe.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "love",
+      "p": "/lʌv/",
+      "m": "v. 爱；喜爱",
+      "e": "I love my family.",
+      "cat": "life",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "help",
+      "p": "/help/",
+      "m": "v. 帮助；n. 帮助",
+      "e": "Can you help me, please?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "play",
+      "p": "/pleɪ/",
+      "m": "v. 玩；演奏",
+      "e": "The children play in the park.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "buy",
+      "p": "/baɪ/",
+      "m": "v. 买；购买",
+      "e": "I want to buy some bread.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "pay",
+      "p": "/peɪ/",
+      "m": "v. 付钱；支付",
+      "e": "I pay with my card.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "sleep",
+      "p": "/sliːp/",
+      "m": "v. 睡觉；n. 睡眠",
+      "e": "I sleep eight hours a night.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "live",
+      "p": "/lɪv/",
+      "m": "v. 住；生活",
+      "e": "We live in a big house.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "sit",
+      "p": "/sɪt/",
+      "m": "v. 坐",
+      "e": "Please sit on that chair.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "stand",
+      "p": "/stænd/",
+      "m": "v. 站；站立",
+      "e": "Please do not stand there.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "run",
+      "p": "/rʌn/",
+      "m": "v. 跑；经营",
+      "e": "I run five miles a week.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "walk",
+      "p": "/wɔːk/",
+      "m": "v. 走路；步行",
+      "e": "I walk to work every day.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "start",
+      "p": "/stɑːt/",
+      "m": "v. 开始",
+      "e": "The class starts at nine.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "use",
+      "p": "/juːz/",
+      "m": "v. 使用",
+      "e": "May I use your phone?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "find",
+      "p": "/faɪnd/",
+      "m": "v. 找到；发现",
+      "e": "I can not find my keys.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "feel",
+      "p": "/fiːl/",
+      "m": "v. 感觉；觉得",
+      "e": "I feel happy today.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "leave",
+      "p": "/liːv/",
+      "m": "v. 离开；留下",
+      "e": "I leave home at eight.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "keep",
+      "p": "/kiːp/",
+      "m": "v. 保持；留着",
+      "e": "Please keep the change.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "meet",
+      "p": "/miːt/",
+      "m": "v. 见面；认识",
+      "e": "Nice to meet you.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "call",
+      "p": "/kɔːl/",
+      "m": "v. 打电话；叫",
+      "e": "Please call me tonight.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "ask",
+      "p": "/ɑːsk/",
+      "m": "v. 问；请求",
+      "e": "You can ask me anything.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "bring",
+      "p": "/brɪŋ/",
+      "m": "v. 带来；拿来",
+      "e": "Please bring your friend.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "send",
+      "p": "/send/",
+      "m": "v. 发送；寄",
+      "e": "Please send me an email.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "put",
+      "p": "/pʊt/",
+      "m": "v. 放；摆",
+      "e": "Please put the book on the table.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "set",
+      "p": "/set/",
+      "m": "v. 设置；摆放；n. 一套",
+      "e": "Let us set the table, please.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "change",
+      "p": "/tʃeɪndʒ/",
+      "m": "v. 改变；更换；n. 零钱",
+      "e": "Keep the change, please.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "show",
+      "p": "/ʃəʊ/",
+      "m": "v. 展示；给…看",
+      "e": "Please show me your phone.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "move",
+      "p": "/muːv/",
+      "m": "v. 移动；搬家",
+      "e": "They move to a new house.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "begin",
+      "p": "/bɪˈɡɪn/",
+      "m": "v. 开始",
+      "e": "The lesson begins at ten.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "finish",
+      "p": "/ˈfɪnɪʃ/",
+      "m": "v. 完成；结束",
+      "e": "I finish work at six.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "recommend",
+      "p": "/ˌrɛkəˈmɛnd/",
+      "m": "v. 推荐；建议",
+      "e": "Can you recommend a cafe?",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 3
+    },
+    {
+      "w": "money",
+      "p": "/ˈmʌni/",
+      "m": "n. 钱；货币",
+      "e": "I do not have enough money.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "house",
+      "p": "/haʊs/",
+      "m": "n. 房子；住宅",
+      "e": "That big house is mine.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "home",
+      "p": "/həʊm/",
+      "m": "n. 家；住所",
+      "e": "I am going home now.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "room",
+      "p": "/ruːm/",
+      "m": "n. 房间",
+      "e": "My room is very small.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "door",
+      "p": "/dɔː/",
+      "m": "n. 门",
+      "e": "Please close the door.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "window",
+      "p": "/ˈwɪndəʊ/",
+      "m": "n. 窗户",
+      "e": "The window is open.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "table",
+      "p": "/ˈteɪbl/",
+      "m": "n. 桌子；餐桌",
+      "e": "The food is on the table.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "chair",
+      "p": "/tʃeə/",
+      "m": "n. 椅子",
+      "e": "This chair is very old.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "food",
+      "p": "/fuːd/",
+      "m": "n. 食物；饭菜",
+      "e": "The food here is good.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "coffee",
+      "p": "/ˈkɒfi/",
+      "m": "n. 咖啡",
+      "e": "I would like a coffee.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "tea",
+      "p": "/tiː/",
+      "m": "n. 茶",
+      "e": "Would you like some tea?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "milk",
+      "p": "/mɪlk/",
+      "m": "n. 牛奶",
+      "e": "I take milk in my coffee.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "bread",
+      "p": "/brɛd/",
+      "m": "n. 面包",
+      "e": "I buy bread every day.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "rice",
+      "p": "/raɪs/",
+      "m": "n. 米饭；大米",
+      "e": "We have rice and fish.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "meat",
+      "p": "/miːt/",
+      "m": "n. 肉",
+      "e": "I do not eat meat.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "fish",
+      "p": "/fɪʃ/",
+      "m": "n. 鱼；鱼肉",
+      "e": "The fish is very fresh.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "fruit",
+      "p": "/fruːt/",
+      "m": "n. 水果",
+      "e": "I like fresh fruit.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "apple",
+      "p": "/ˈæpəl/",
+      "m": "n. 苹果",
+      "e": "I eat an apple every day.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "egg",
+      "p": "/ɛɡ/",
+      "m": "n. 鸡蛋",
+      "e": "I have an egg and some tea.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "friend",
+      "p": "/frɛnd/",
+      "m": "n. 朋友",
+      "e": "She is my best friend.",
+      "cat": "life",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "family",
+      "p": "/ˈfæməli/",
+      "m": "n. 家庭；家人",
+      "e": "My family lives in Rome.",
+      "cat": "life",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "school",
+      "p": "/skuːl/",
+      "m": "n. 学校",
+      "e": "The school opens at eight.",
+      "cat": "study",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "teacher",
+      "p": "/ˈtiːtʃə/",
+      "m": "n. 老师",
+      "e": "Our teacher is very kind.",
+      "cat": "study",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "student",
+      "p": "/ˈstjuːdənt/",
+      "m": "n. 学生",
+      "e": "The student asks a question.",
+      "cat": "study",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "phone",
+      "p": "/fəʊn/",
+      "m": "n. 手机；电话",
+      "e": "My phone is new.",
+      "cat": "life",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "car",
+      "p": "/kɑː/",
+      "m": "n. 汽车",
+      "e": "I go to work by car.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "bus",
+      "p": "/bʌs/",
+      "m": "n. 公交车",
+      "e": "The bus comes at nine.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "train",
+      "p": "/treɪn/",
+      "m": "n. 火车",
+      "e": "We took the train to Rome.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "airport",
+      "p": "/ˈeəpɔːt/",
+      "m": "n. 机场",
+      "e": "The airport is far from home.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "hotel",
+      "p": "/həʊˈtɛl/",
+      "m": "n. 酒店；旅馆",
+      "e": "The hotel is near the station.",
+      "cat": "travel",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "restaurant",
+      "p": "/ˈrɛstərɒnt/",
+      "m": "n. 餐厅",
+      "e": "This restaurant has good food.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "cafe",
+      "p": "/ˈkæfeɪ/",
+      "m": "n. 咖啡馆",
+      "e": "Let us meet at the cafe.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "shop",
+      "p": "/ʃɒp/",
+      "m": "n. 商店",
+      "e": "The shop opens at ten.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "hospital",
+      "p": "/ˈhɒspɪtəl/",
+      "m": "n. 医院",
+      "e": "He went to the hospital.",
+      "cat": "life",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "doctor",
+      "p": "/ˈdɒktə/",
+      "m": "n. 医生",
+      "e": "My doctor is very busy.",
+      "cat": "life",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "name",
+      "p": "/neɪm/",
+      "m": "n. 名字；姓名",
+      "e": "What is your name?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "age",
+      "p": "/eɪdʒ/",
+      "m": "n. 年龄",
+      "e": "He is about my age.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "email",
+      "p": "/ˈiːmeɪl/",
+      "m": "n. 电子邮件",
+      "e": "Please send me an email.",
+      "cat": "life",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "problem",
+      "p": "/ˈprɒbləm/",
+      "m": "n. 问题；麻烦",
+      "e": "This is a small problem.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "question",
+      "p": "/ˈkwestʃən/",
+      "m": "n. 问题",
+      "e": "Can I ask a question?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "idea",
+      "p": "/aɪˈdiːə/",
+      "m": "n. 主意；想法",
+      "e": "That is a good idea.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "plan",
+      "p": "/plæn/",
+      "m": "n. 计划；v. 计划",
+      "e": "We have a good plan.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "happy",
+      "p": "/ˈhæpi/",
+      "m": "adj. 高兴的；快乐的",
+      "e": "I am very happy today.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "sad",
+      "p": "/sæd/",
+      "m": "adj. 难过的；伤心的",
+      "e": "Why do you look sad?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "big",
+      "p": "/bɪɡ/",
+      "m": "adj. 大的",
+      "e": "They live in a big house.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "small",
+      "p": "/smɔːl/",
+      "m": "adj. 小的",
+      "e": "The room is very small.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "good",
+      "p": "/ɡʊd/",
+      "m": "adj. 好的",
+      "e": "This coffee is very good.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "bad",
+      "p": "/bæd/",
+      "m": "adj. 坏的；差的",
+      "e": "That is bad news.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "new",
+      "p": "/njuː/",
+      "m": "adj. 新的",
+      "e": "I have a new phone.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "old",
+      "p": "/əʊld/",
+      "m": "adj. 旧的；年老的",
+      "e": "This is an old house.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "hot",
+      "p": "/hɒt/",
+      "m": "adj. 热的",
+      "e": "The coffee is too hot.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "cold",
+      "p": "/kəʊld/",
+      "m": "adj. 冷的",
+      "e": "The water is very cold.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "easy",
+      "p": "/ˈiːzi/",
+      "m": "adj. 容易的",
+      "e": "This question is easy.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "hard",
+      "p": "/hɑːd/",
+      "m": "adj. 困难的；adv. 努力地",
+      "e": "This lesson is not hard.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "fast",
+      "p": "/fɑːst/",
+      "m": "adj. 快的；adv. 快地",
+      "e": "The train is very fast.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "slow",
+      "p": "/sləʊ/",
+      "m": "adj. 慢的",
+      "e": "The bus is very slow.",
+      "cat": "travel",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "really",
+      "p": "/ˈrɪəli/",
+      "m": "adv. 真的；非常",
+      "e": "This coffee is really good.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "today",
+      "p": "/təˈdeɪ/",
+      "m": "adv. 今天；n. 今天",
+      "e": "I am busy today.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "tomorrow",
+      "p": "/təˈmɒrəʊ/",
+      "m": "adv. 明天；n. 明天",
+      "e": "See you tomorrow morning.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "yesterday",
+      "p": "/ˈjɛstədeɪ/",
+      "m": "adv. 昨天；n. 昨天",
+      "e": "I went home yesterday.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "morning",
+      "p": "/ˈmɔːnɪŋ/",
+      "m": "n. 早晨；上午",
+      "e": "I drink tea every morning.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "evening",
+      "p": "/ˈiːvnɪŋ/",
+      "m": "n. 傍晚；晚上",
+      "e": "See you this evening.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "night",
+      "p": "/naɪt/",
+      "m": "n. 夜晚",
+      "e": "I read a book at night.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "hi",
+      "p": "/haɪ/",
+      "m": "int. 嗨；你好",
+      "e": "Hi, my name is Tom.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "hello",
+      "p": "/həˈləʊ/",
+      "m": "int. 你好",
+      "e": "Hello, how are you?",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "please",
+      "p": "/pliːz/",
+      "m": "int. 请",
+      "e": "A coffee, please.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "sorry",
+      "p": "/ˈsɒri/",
+      "m": "adj. 抱歉的；对不起",
+      "e": "Sorry, I am late.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "fine",
+      "p": "/faɪn/",
+      "m": "adj. 好的；不错的",
+      "e": "I am fine, thank you.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
+    },
+    {
+      "w": "figure out",
+      "p": "/ˈfɪɡə aʊt/",
+      "m": "phr. 弄明白；想出",
+      "e": "I can not figure out this problem.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "on the house",
+      "p": "/ɒn ðə haʊs/",
+      "m": "phr. 免费赠送（店家请客）",
+      "e": "The drinks were on the house.",
+      "cat": "daily",
+      "cefr": "B1",
+      "freq": 3
+    },
+    {
+      "w": "rest",
+      "p": "/rɛst/",
+      "m": "v. 休息；n. 休息",
+      "e": "I rest for an hour.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "wash",
+      "p": "/wɒʃ/",
+      "m": "v. 洗；清洗",
+      "e": "I wash my hands first.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 2
+    },
+    {
+      "w": "understand",
+      "p": "/ˌʌndəˈstænd/",
+      "m": "v. 理解；明白",
+      "e": "I understand your question.",
+      "cat": "daily",
+      "cefr": "A2",
+      "freq": 2
+    },
+    {
+      "w": "answer",
+      "p": "/ˈɑːnsə/",
+      "m": "v. 回答；n. 答案",
+      "e": "Please answer my question.",
+      "cat": "daily",
+      "cefr": "A1",
+      "freq": 1
     }
   ]
 }

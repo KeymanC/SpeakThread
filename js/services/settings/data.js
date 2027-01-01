@@ -423,6 +423,25 @@ export async function renderDataOverview() {
       chips.push(`纠错反馈 ${gf.length} 条（采纳 ${nAccept} / 忽略 ${nReject} / 有错 ${nBad}）`);
     }
   } catch (_) { /* 反馈统计失败不影响其它概览 */ }
+  // FEAT-R7-03（v0.7.14）：最常出错 Top3（stats.topErrors 为空则整块不渲染）
+  let topHtml = '';
+  try {
+    const rs = await fetch('/api/stats?range=14', { signal: AbortSignal.timeout(TIMEOUT.progress) });
+    if (rs.ok) {
+      const st = await rs.json();
+      const top = (st.topErrors || []).slice(0, 3);
+      if (top.length) {
+        topHtml += `<div class="data-top-errors"><div class="dte-title">🔁 最常出错 Top${top.length}</div>` +
+          top.map(t => `<div class="dte-row"><span class="dte-b">${esc(t.before)}</span> → <span class="dte-a">${esc(t.after)}</span><span class="dte-n">×${t.count}</span></div>`).join('') + `</div>`;
+      }
+      // FIX-R7-09：stats 口径卡（新字段存在才显示，旧后端忽略）
+      const tt = st.totals || {};
+      if (tt.dictationRounds || tt.wordsNew || tt.wordsReviewed || tt.vocabRounds) {
+        topHtml += `<div class="data-top-errors"><div class="dte-title">📊 近 14 天口径</div>` +
+          `<div class="dte-row"><span class="chip">✍️ 听写 ${tt.dictationRounds || 0} 句</span><span class="chip">🆕 新学 ${tt.wordsNew || 0} 词</span><span class="chip">🔁 复习 ${tt.wordsReviewed || 0} 词</span><span class="chip">📚 背词 ${tt.vocabRounds || 0} 轮</span></div></div>`;
+      }
+    }
+  } catch (_) { /* 统计读取失败不影响其它概览 */ }
   // 评审BUG-05：本地口径一并展示（生词本词条 / 课程收藏 / 听读掌握句数 ≥85 分）
   const wb = rawParsed(WORDBOOK_KEY);
   if (wb && Array.isArray(wb.items)) chips.push(`📖 生词本 ${wb.items.length} 词`);
@@ -433,7 +452,7 @@ export async function renderDataOverview() {
     const mastered = Object.values(best).filter(s => Number(s) >= 85).length;
     chips.push(`🎧 听读掌握 ${mastered} 句`);
   }
-  el.innerHTML = chips.map(c => `<span class="chip">${esc(c)}</span>`).join('');
+  el.innerHTML = chips.map(c => `<span class="chip">${esc(c)}</span>`).join('') + topHtml;
   renderDataChart(history); // F-05：图表随概览一起刷新（读取失败时 history=null → 引导文案）
 }
 document.getElementById('btn-data-refresh').addEventListener('click', () => renderDataOverview());

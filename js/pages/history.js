@@ -5,6 +5,7 @@ import { CHAT_KEY } from './../core/store.js';
 import { goto } from './../main.js';
 import { abortPendingReply, activeScene, addMsg, chatScroll, greetFor, history, resetLessonPrompt, sceneChips, syncPeerHeader, exitLessonMode } from '././chat.js';
 import { llmConfig, resetReplyIdx } from './../services/llm.js';
+import { dedupeFixes } from '././chat/fixbook.js'; // FIX-R7-07：归档前稳定去重（纯函数，无浏览器依赖）
 import { backendOnline } from './../services/models.js';
 import { fmtLocalDate } from './../services/progress.js';
 import { setMicIdleHint } from './../services/stt.js'; // FIX-R6-05：恢复提示走 micIdleHint，不被 STT 状态提示覆盖
@@ -257,7 +258,7 @@ export function archiveCurrentSession() {
           extra: m.extra ? { text: m.extra } : null,
           time: m.time,
         })),
-        fixes: sessionFixes.slice(0, 100),
+        fixes: dedupeFixes(sessionFixes).slice(0, 100), // FIX-R7-07：归档前稳定去重（草稿恢复场景兜底）
         newWords: sessionNewWords.slice(0, 50),
         report: null,
       };
@@ -345,7 +346,9 @@ export function renderHistory() {
   }).sort((a, b) => (b.ts - a.ts) || b.t.localeCompare(a.t));
   historyList.innerHTML = sorted.map(({ k, msgs }) => {
     const scene = keyScene(k); // 2026-12-29：卡片按场景展示（旧 persona::scene 键取场景段）
-    const emoji = scene.split(' ')[0] || '💬';
+    // FIX-R7-15（v0.7.14）：标题去前导 emoji（原整串输出 → 「☕ | ☕ 咖啡馆」重复图标）
+    const sceneName = String(scene || '').replace(/^[^\p{L}\p{N}]+/u, '').trim() || '自由对话';
+    const emoji = (String(scene || '').match(/^[^\p{L}\p{N}]+/) || ['💬'])[0].trim() || '💬';
     // 审查修复（XSS）：归档文本来自用户输入/LLM 回复，插入 innerHTML 前必须转义
     const preview = esc(msgs.slice(-2).map(m => m.text).join(' · '));
     const lastTime = esc(((msgs.slice(-1)[0] || {}).time || ''));
@@ -353,7 +356,7 @@ export function renderHistory() {
       <div class="history-head">
         <span class="history-emoji">${esc(emoji)}</span>
         <div>
-          <div class="history-title">${esc(scene)}</div>
+          <div class="history-title">${esc(sceneName)}</div>
           <div class="history-meta">${msgs.length} 条消息 · ${lastTime}</div>
         </div>
       </div>

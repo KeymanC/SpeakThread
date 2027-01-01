@@ -60,6 +60,12 @@ export function activeScene() {
   const el = document.querySelector('#scene-chips .scene-chip.active');
   return el ? el.textContent : '';
 }
+// FIX-R7-15（v0.7.14）：纯场景名（去前导 emoji）——配置栏等「已有图标」的位置用，
+// 避免 syncConfigBar 把带 emoji 的整串写进 span → 「☕ ☕ 咖啡馆 ▾」
+export const stripSceneEmoji = s => String(s || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+export function activeSceneName() {
+  return stripSceneEmoji(activeScene());
+}
 
 // 2026-12-29：角色列表已移除——聊天页左侧只有「场景」选择块
 
@@ -102,7 +108,8 @@ export const cfgBarEl = document.getElementById('chat-config-bar');
 export function syncConfigBar() {
   if (!cfgBarEl) return;
   const sChip = cfgBarEl.querySelector('#cfg-scene span');
-  if (sChip) sChip.textContent = activeScene();
+  // FIX-R7-15：只写纯场景名（index.html 的图标 + ▾ 保留），不再整串覆盖
+  if (sChip) sChip.textContent = activeSceneName();
 }
 export function openConfigSheet(which) {
   if (window.innerWidth > 1100 || !chatSideEl) return; // 桌面不需要 sheet（配置栏隐藏）

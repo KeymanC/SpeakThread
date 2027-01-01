@@ -163,12 +163,65 @@ def validate_glossary():
     return rows, len(en_zh)
 
 
+# FEAT-R7-02（v0.7.14）：核心高频词覆盖率 —— 缺一个就失败（防再次「只补个例」）
+CORE_R7 = ["get", "give", "take", "read", "speak", "listen", "learn", "money", "house", "coffee",
+           "table", "food", "friend", "school", "family", "happy", "change", "set", "hi", "hello",
+           "please", "sorry", "fine", "help", "rest", "sleep", "wash", "buy", "pay", "love", "use",
+           "find", "think", "know", "understand", "tell", "bring", "start", "finish", "ask", "answer",
+           "walk", "run", "talk", "recommend", "go", "come", "make", "see", "look", "watch", "put",
+           "show", "live", "sit", "stand", "keep", "meet", "call", "send", "want", "like", "play",
+           "begin", "move", "home", "room", "door", "window", "chair", "tea", "milk", "bread", "rice",
+           "meat", "fish", "fruit", "apple", "egg", "teacher", "student", "phone", "car", "bus",
+           "train", "airport", "hotel", "restaurant", "cafe", "shop", "hospital", "doctor", "name",
+           "age", "email", "problem", "question", "idea", "plan", "sad", "big", "small", "good",
+           "bad", "new", "old", "hot", "cold", "easy", "hard", "fast", "slow", "really", "today",
+           "tomorrow", "yesterday", "morning", "evening", "night"]
+# 短语与词形还原目标（FIX-R7-06 查词走词库的前提）
+CORE_R7_PHRASES = ["figure out", "on the house", "go"]
+MIN_VOCAB = 900  # 806 → 925+（验收以实际条数为准，但不得低于 900）
+
+
+def validate_vocab_core():
+    """FEAT-R7-02：核心高频词覆盖率 + 条数下限 + cefr/freq 值域 + 新条目释义格式。"""
+    path = ROOT / 'data' / 'vocab.json'
+    data = json.loads(path.read_text(encoding='utf-8'))
+    words = data['words'] if isinstance(data, dict) else data
+    rows = []
+    word_set = {str(w.get('w', '')).strip().lower(): w for w in words}
+    missing = [w for w in CORE_R7 + CORE_R7_PHRASES if w not in word_set]
+    if missing:
+        rows.append({'file': 'vocab.json', 'item': 'coverage',
+                     'problem': f'核心高频词缺失 {len(missing)} 个：{" ".join(missing[:20])}'})
+    if len(words) < MIN_VOCAB:
+        rows.append({'file': 'vocab.json', 'item': 'count',
+                     'problem': f'词库总数 {len(words)} < {MIN_VOCAB}（FEAT-R7-02 下限）'})
+    # cefr / freq 值域（全库校验：旧条目也已全部带字段）
+    for w in words:
+        name = str(w.get('w', '?'))
+        cefr = w.get('cefr')
+        if cefr not in ('A1', 'A2', 'B1', 'B2'):
+            rows.append({'file': 'vocab.json', 'item': name, 'problem': f'cefr={cefr!r} 不在 A1/A2/B1/B2'})
+        freq = w.get('freq')
+        if not (isinstance(freq, int) and not isinstance(freq, bool) and 1 <= freq <= 5):
+            rows.append({'file': 'vocab.json', 'item': name, 'problem': f'freq={freq!r} 不在 1..5'})
+    # 释义格式（R7 新增条目）：^[a-z]{1,6}\.\s 开头——词性缩写 + 空白
+    for name in CORE_R7 + CORE_R7_PHRASES:
+        w = word_set.get(name)
+        if not w:
+            continue
+        if not re.match(r'^[a-z]{1,6}\.\s', (w.get('m') or '')):
+            rows.append({'file': 'vocab.json', 'item': name,
+                         'problem': f'释义 m 未以「词性. 」（如 v. / n. / phr.）开头：{(w.get("m") or "")[:20]}'})
+    return rows, len(words)
+
+
 def main():
     as_csv = '--csv' in sys.argv
     v_rows, n_vocab = validate_vocab()
+    k_rows, _ = validate_vocab_core()
     c_rows, n_courses = validate_courses()
     g_rows, n_glossary = validate_glossary()
-    rows = v_rows + c_rows + g_rows
+    rows = v_rows + k_rows + c_rows + g_rows
     print(f'vocab.json {n_vocab} 词 / courses.json {n_courses} 课 / glossary.json {n_glossary} 条 —— 异常 {len(rows)} 条')
     for r in rows:
         print(f"  [{r['file']}] {r['item']}: {r['problem']}")

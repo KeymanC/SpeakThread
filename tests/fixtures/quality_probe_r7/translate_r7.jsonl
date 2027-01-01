@@ -1,0 +1,27 @@
+{"id": 1, "dir": "en2zh", "src": "Would you mind speaking a little slower?", "note": "FIX-R7-12 核心用例：旧闸门放行『你 mind 说得慢一点吗？』；新闸门 0 容忍 → 重译或 502 均算通过", "expect": {"codes": [200, 502]}}
+{"id": 2, "dir": "en2zh", "src": "Could I get that with oat milk?", "expect": {"codes": [200]}}
+{"id": 3, "dir": "en2zh", "src": "I'd like two croissants, please.", "expect": {"codes": [200]}}
+{"id": 4, "dir": "en2zh", "src": "Make yourself at home.", "expect": {"codes": [200]}}
+{"id": 5, "dir": "en2zh", "src": "What would you like to drink?", "expect": {"codes": [200], "source": "glossary", "must_contain": ["喝"]}}
+{"id": 6, "dir": "en2zh", "src": "Could I get the bill?", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 7, "dir": "en2zh", "src": "How long is the wait?", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 8, "dir": "en2zh", "src": "Keep the change.", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 9, "dir": "en2zh", "src": "I'm just looking.", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 10, "dir": "en2zh", "src": "Where is the restroom?", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 11, "dir": "en2zh", "src": "My flight has been delayed.", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 12, "dir": "en2zh", "src": "I have a sore throat.", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 13, "dir": "en2zh", "src": "Could you say that again?", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 14, "dir": "en2zh", "src": "That makes sense.", "expect": {"codes": [200], "source": "glossary"}}
+{"id": 15, "dir": "en2zh", "src": "I would like a table for two, please.", "expect": {"codes": [200]}}
+{"id": 16, "dir": "en2zh", "src": "How much is this coffee?", "expect": {"codes": [200]}}
+{"id": 17, "dir": "en2zh", "src": "I take my coffee with milk.", "expect": {"codes": [200]}}
+{"id": 18, "dir": "en2zh", "src": "See you this evening.", "expect": {"codes": [200]}}
+{"id": 19, "dir": "en2zh", "src": "Could you recommend something to drink?", "expect": {"codes": [200]}}
+{"id": 20, "dir": "en2zh", "src": "Is this seat free?", "expect": {"codes": [200]}}
+{"id": 21, "dir": "zh2en", "src": "你好", "expect": {"codes": [200]}}
+{"id": 22, "dir": "zh2en", "src": "我喜欢喝咖啡", "expect": {"codes": [200], "must_contain": ["coffee"]}}
+{"id": 23, "dir": "zh2en", "src": "今天天气不错", "expect": {"codes": [200]}}
+{"id": 24, "dir": "zh2en", "src": "我要一杯咖啡，谢谢。", "expect": {"codes": [200]}}
+{"id": 25, "dir": "zh2en", "src": "请问洗手间在哪里？", "expect": {"codes": [200]}}
+{"id": 26, "dir": "zh2en", "src": "这个多少钱？", "expect": {"codes": [200]}}
+{"id": 27, "dir": "zh2en", "src": "没关系，我再等等。", "expect": {"codes": [200]}}

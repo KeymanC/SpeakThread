@@ -37,13 +37,35 @@ export const REVIEW_NEW_LIMIT = 10;   // 单次复习新词上限
 export function reviewEntry(w) { return srsTable[String(w).toLowerCase()] || null; }
 export function isDueToday(w, today) { const e = reviewEntry(w); return !!(e && e.due && e.due <= today); }
 
+// FIX-R7-10（v0.7.14）：新词发牌顺序 = freq 升序 → cefr 等级 → 文件原序（稳定）
+// freq 缺失 → 9（排最后）；cefr 缺失 → B2（3）；两者都缺失 → 按原序。
+const CEFR_RANK = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };
+// 纯函数（node 可测，不读模块状态）：对「未复习过的词」按发牌口径排序并截断
+export function dealFreshWords(vocabList, excludeSet, limit = REVIEW_NEW_LIMIT) {
+  const arr = Array.isArray(vocabList) ? vocabList : [];
+  const seen = excludeSet instanceof Set ? excludeSet : new Set(Array.isArray(excludeSet) ? excludeSet : []);
+  const order = new Map(arr.map((v, i) => [String(v.w).toLowerCase(), i]));
+  return arr
+    .filter(v => !seen.has(String(v.w).toLowerCase()))
+    .slice()
+    .sort((a, b) =>
+      (Number(a.freq) || 9) - (Number(b.freq) || 9) ||
+      ((CEFR_RANK[String(a.cefr).toUpperCase()] ?? 3) - (CEFR_RANK[String(b.cefr).toUpperCase()] ?? 3)) ||
+      ((order.get(String(a.w).toLowerCase()) ?? 0) - (order.get(String(b.w).toLowerCase()) ?? 0)))
+    .slice(0, limit);
+}
+export function freshWords(limit = REVIEW_NEW_LIMIT) {
+  const reviewed = new Set(Object.keys(srsTable));
+  return dealFreshWords(vocab, reviewed, limit);
+}
+
 export function buildReviewDeck(mode /* 'smart' | 'all' */) {
   const today = fmtLocalDate(new Date());
   if (mode === 'all') return [...vocab];
   const due = vocab.filter(v => isDueToday(v.w, today))
                    .sort((a, b) => ((reviewEntry(a.w) || {}).level || 0) - ((reviewEntry(b.w) || {}).level || 0))
                    .slice(0, REVIEW_DUE_LIMIT);
-  const fresh = vocab.filter(v => !reviewEntry(v.w)).slice(0, REVIEW_NEW_LIMIT);
+  const fresh = freshWords();   // FIX-R7-10：新词按 freq → cefr → 原序发牌（原为文件原序）
   const unfamiliar = (loadReview().unfamiliar || []).map(findVocab).filter(Boolean)
                    .filter(v => !due.includes(v) && !fresh.includes(v));
   return [...unfamiliar, ...due, ...fresh];

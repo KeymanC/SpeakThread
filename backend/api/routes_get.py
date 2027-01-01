@@ -510,6 +510,8 @@ def _get_stats(self, path):
     today = datetime.date.today()
     days, active = [], 0
     t_mins = t_rounds = t_sets = t_listen = t_reviewed = 0
+    # FIX-R7-09（v0.7.14）：听写 / 背词 4 个口径（_post_progress 写入，旧字段不动）
+    t_dict = t_wnew = t_wrev = t_vocab = 0
     for i in range(rng - 1, -1, -1):
         d = today - datetime.timedelta(days=i)
         key = d.isoformat()
@@ -520,14 +522,23 @@ def _get_stats(self, path):
         sets = int(rec.get("sets") or 0)
         listen_r = int(rec.get("listen_rounds") or 0)
         reviewed = int(rec.get("reviewed") or 0)
+        # FIX-R7-09（v0.7.14）：听写 / 背词 4 个口径（_post_progress 写入，旧字段不动）
+        dict_r = int(rec.get("dictation_rounds") or 0)
+        w_new = int(rec.get("words_new") or 0)
+        w_rev = int(rec.get("words_reviewed") or 0)
+        v_rounds = int(rec.get("rounds_vocab") or 0)
         t_mins += mins; t_rounds += rounds; t_sets += sets; t_listen += listen_r; t_reviewed += reviewed
-        if mins > 0 or rounds or sets or listen_r or reviewed:
+        t_dict += dict_r; t_wnew += w_new; t_wrev += w_rev; t_vocab += v_rounds
+        if mins > 0 or rounds or sets or listen_r or reviewed or dict_r or w_new or w_rev or v_rounds:
             active += 1
         # FIX-R2-04：达标唯一定义 = 当日学习分钟 ≥ 目标（与首页环/热力图/周报柱/导出同源）。
         # "≥3 轮对话" 曾作为兜底达标条件，导致同一天首页"进行中"、周报"达标"，现废弃；
         # 若将来要保留，必须作为设置项并同步改 progress.js / home.js。
         days.append({"date": key, "mins": mins, "rounds": rounds, "sets": sets,
                      "listenRounds": listen_r, "reviewed": reviewed,
+                     # FIX-R7-09：新增可选字段（旧前端忽略）——goalMet 口径不动（仍只看 mins）
+                     "dictationRounds": dict_r, "wordsNew": w_new,
+                     "wordsReviewed": w_rev, "vocabRounds": v_rounds,
                      "goalMet": bool(mins >= goal)})
     # streak：current = 从今天往回连续打卡的天数；longest = 打卡日序列最长连续段
     ds = sorted(set(streak_days))
@@ -549,14 +560,95 @@ def _get_stats(self, path):
     while probe.isoformat() in ds_set:
         current += 1
         probe -= datetime.timedelta(days=1)
-    # topErrors：chats 归档暂无 fixes 字段 → 空数组（FEAT-07 文档标注「可后置」）
+    # FEAT-R7-03（v0.7.14）：topErrors 真正聚合（此前是空数组占位）——见 _top_errors()
     return self.send_json({
         "range": rng, "goal": goal, "days": days,
+        # FIX-R7-09（v0.7.14）：totals 内新增可选字段——旧前端忽略；新前端据此做口径卡
         "totals": {"mins": round(t_mins, 2), "rounds": t_rounds, "sets": t_sets,
-                   "listenRounds": t_listen, "reviewed": t_reviewed, "activeDays": active},
+                   "listenRounds": t_listen, "reviewed": t_reviewed, "activeDays": active,
+                   "dictationRounds": t_dict, "wordsNew": t_wnew,
+                   "wordsReviewed": t_wrev, "vocabRounds": t_vocab},
         "streak": {"current": current, "longest": longest},
-        "topErrors": [],
+        "topErrors": _top_errors(today, rng),
     })
+
+# ------------------------------------------------------------------
+# FEAT-R7-03（v0.7.14）：高频错误真正聚合——替代旧实现里的空数组占位
+# 来源：① data/users/<uid>/chats.json 每个归档的 fixes（按 endedAt 本地日期
+#        落入 [today-(rng-1), today] 区间；时间戳 ms/s 兼容）；
+#       ② data/users/<uid>/mistakes.json 的句子错题（kind=="sentence"，权重 count）。
+# 去重：同一 (before.lower(), after.lower()) 只计一条，显示用首次出现的原文；
+# 排序：count 降序，同分按首次出现顺序（order 字典记序号，避免 O(n²)）；Top5。
+# 兼容：chats.json 顶层 {"chats":[...]} 或 [...] 都可；before/after 为空或
+#       超 80 字符的跳过。注意：mistakes.json 条目实际字段是 orig/fixed
+#       （store.py 注释为准），文档写的 before/after 已适配为两键都试。
+# 锁：chats.json / mistakes.json 都要持 user_lock；本函数内部自行加锁。
+# 任何数据源读取失败都静默跳过（不阻断 /api/stats 主响应）。
+# ------------------------------------------------------------------
+def _top_errors(today, rng):
+    """FEAT-R7-03（v0.7.14）：区间内最常出错 Top5。
+    返回 [{"before": "...", "after": "...", "count": n}]，
+    按 count 降序、同分按首次出现顺序；无数据 → []。"""
+    start = (today - datetime.timedelta(days=rng - 1)).isoformat()
+    end = today.isoformat()
+    cnt, first, order = {}, {}, {}
+
+    def _day(ts):
+        """毫秒/秒时间戳 → 本地日期 ISO 串；解析失败 → ""（不参与区间过滤即跳过）。"""
+        try:
+            ts = float(ts)
+            if ts <= 0:
+                return ""
+            return datetime.date.fromtimestamp(ts / (1000.0 if ts > 1e11 else 1.0)).isoformat()
+        except (TypeError, ValueError, OSError, OverflowError):
+            return ""
+
+    def _add(b, a, n):
+        k = (b.lower(), a.lower())
+        cnt[k] = cnt.get(k, 0) + n
+        if k not in first:
+            first[k] = (b, a)
+            order[k] = len(order)
+
+    try:
+        with user_lock("chats.json"):
+            d = load_chats()
+        chats = d.get("chats") if isinstance(d, dict) else d
+        for c in chats or []:
+            if not isinstance(c, dict):
+                continue
+            day = _day(c.get("endedAt") or c.get("updatedAt") or 0)
+            if not (start <= day <= end):
+                continue
+            for f in (c.get("fixes") or []):
+                if not isinstance(f, dict):
+                    continue
+                b, a = str(f.get("before") or "").strip(), str(f.get("after") or "").strip()
+                if not b or not a or len(b) > 80 or len(a) > 80:
+                    continue
+                _add(b, a, 1)
+    except Exception:
+        pass
+    try:
+        with user_lock("mistakes.json"):
+            d2 = load_mistakes()
+        items = d2.get("items") if isinstance(d2, dict) else d2
+        for m in items or []:
+            if not isinstance(m, dict):
+                continue
+            if m.get("kind") != "sentence":   # 文档口径：只计句子类错题（对话纠错入的 kind=sentence）
+                continue
+            b = str(m.get("before") or m.get("orig") or "").strip()
+            a = str(m.get("after") or m.get("fixed") or "").strip()
+            if not b or not a or len(b) > 80 or len(a) > 80:
+                continue
+            _add(b, a, max(1, int(m.get("count") or 1)))
+    except Exception:
+        pass
+    if not cnt:
+        return []
+    keys = sorted(cnt, key=lambda k: (-cnt[k], order.get(k, 0)))[:5]
+    return [{"before": first[k][0], "after": first[k][1], "count": cnt[k]} for k in keys]
 
 def _get_custom(self, path):
     # FEAT-08（M4）：自定义角色 / 场景清单（内置项在前端只读，不落这里）

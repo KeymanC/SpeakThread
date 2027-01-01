@@ -37,6 +37,36 @@ export function summarizeSession(state) {
   return { fixesCount: sessionFixes.length, newWords: nw };
 }
 
+// FIX-R7-07（v0.7.14）：纠错条目幂等 key —— (before, after) 小写归并（大小写差异视为同一条）
+export function fixKeyOf(x) {
+  return `${String((x && x.before) || '').toLowerCase()}\u0001${String((x && x.after) || '').toLowerCase()}`;
+}
+// 幂等入账（FIX-R7-07）：同 (before, after) 已在账本（草稿带回）则复用同一对象引用——
+// 仍然算作「本面板负责的项」→ 忽略时可被 unpush 撤销，采纳时由 acceptWith 替换，账本永远只有一条。
+// 纯函数版：state = { ledger: 账本数组, limit }，items = 本面板要入账的条目。
+export function pushIdempotent(ledger, items, limit = 20) {
+  const arr = Array.isArray(ledger) ? ledger : [];
+  const pushed = [];
+  for (const it of (Array.isArray(items) ? items : [])) {
+    if (pushed.some(x => fixKeyOf(x) === fixKeyOf(it))) continue; // 同一建议内重复行
+    const i = arr.findIndex(x => fixKeyOf(x) === fixKeyOf(it));
+    if (i >= 0) { pushed.push(arr[i]); continue; }                // 账本已有：复用引用，不新增
+    if (arr.length + pushed.length >= limit) break;
+    arr.push(it); pushed.push(it);
+  }
+  return pushed;
+}
+// 归档前稳定去重（FIX-R7-07 兜底）：保留首次出现顺序
+export function dedupeFixes(list) {
+  const seen = new Set(); const out = [];
+  for (const f of (Array.isArray(list) ? list : [])) {
+    const k = fixKeyOf(f);
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(f);
+  }
+  return out;
+}
+
 // 词形还原候选（FIX-R6-03）：与后端 lemma_candidates 同口径，供查词降级链尝试
 export function lemmaCandidates(word) {
   const w = foldWord(word);

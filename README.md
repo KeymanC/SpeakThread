@@ -2,7 +2,7 @@
 
 > 完全本地运行的 AI 英语口语练习工具：语音对话、语法纠错、听读练习、情景课程、词汇卡与复习都在本机完成，不依赖云端 API。
 >
-> 当前版本：**0.7.13**（版本唯一来源：`backend/version.py`）
+> 当前版本：**0.7.14**（版本唯一来源：`backend/version.py`）
 
 ---
 
@@ -11,7 +11,7 @@
 - **AI 聊天**：TTS 示范朗读 → 录音跟读 → 本地 Whisper 转写 → 逐词打分；支持中文字幕、0.5× 慢速重播。
 - **语法纠错**：规则命中直接给出修正与对照；LLM 给出的改法先经二段核验，再以「🤔 AI 建议」呈现，需要点「👍 采纳 / 改一下再记」才计入复盘与错题本，也支持忽略或反馈「这条不对」。
 - **对话草稿**：未结束的对话自动保存在本机浏览器草稿中（按用户隔离，保留 7 天），刷新或重新打开可恢复。
-- **查词与词汇卡**：内置 805 词词库 + 161 条场景短语（如 `for here` 直接出卡）；模型查词有结果校验、超时预算与负缓存，不会无限等待。
+- **查词与词汇卡**：内置 929 词词库 + 165 条场景短语（如 `for here` 直接出卡）；模型查词有结果校验、超时预算与负缓存，不会无限等待。
 - **听读练习**：分类/难度筛选、听写逐词判分、可重写重答；跟读计 `listen_rounds`，听写计 `dictation_rounds`。
 - **情景课程**：19 门课程，支持分类与搜索，课程结束后生成小结。
 - **今日重点 / 复习**：按弱点画像推荐练习，支持按错题类目开练、到期复习、只看未掌握听读、推荐课程直达；词汇按 SM-2 简化间隔复习。
@@ -20,22 +20,14 @@
 - **模型管理**：应用内模型库下载、断点续传、SHA-256 校验、后台任务、模型热切换与回滚。
 - **后台页与安全护栏**：运行状态、日志、切换事件；Host/Origin 校验、静态访问白名单、路径穿越拦截。
 
+<img src='imgs/001.jpg'/>
+
 ---
 
-##v0.7.13 更新摘要
+## v0.7.14 更新内容
 
-**止错**
-- 规则层：`married with`  分流为  `married to`、双否定修正、不收敛降级为建议。
-- LLM 纠错：新增确定性后校验，坏改法直接拒掉；`verified` 只给真收敛的建议。
-- 查词：校验器拦截坏释义，修复 502 与重音词截断，高频错义词补库。
-- 「采纳」即时计入复盘；对话草稿可恢复、可采纳。
-- 小结口径统一；听写防抄答案 + 去重；错题本筛选态同口径。
-- 翻译闸门放宽，请求句不再误杀。
-
-**新增**
-- 真机质量探针（语法/查词/翻译三组硬阈值，接入发布门禁）。
-- 查词「👎 释义不对」负缓存反馈，不再弹错义。
-- 听写/跟读「▶ 下一句」闭环。
+**修复**
+- 修复规则误改与查词缓存崩溃，核对纠错输出、释义和对话，补统计口径与细节；新增反例语料检查防止复发。
 
 ---
 
@@ -139,7 +131,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File env\setup.ps1
 当前从零开始版只包含以下带 ✓ 的内容；带 ★ 的目录和文件会在首次启动或使用过程中自动生成，初始并不存在。
 
 ```text
-SpeakThread 0.7.13/
+SpeakThread 0.7.14/
 ├── ✓ start.bat / stop.bat         一键启动（新机器自动安装环境）/ 停止全部服务
 ├── ✓ dev_start.ps1                开发版启动，附带接口探测报告
 ├── ✓ index.html                   前端单页应用入口
@@ -154,13 +146,13 @@ SpeakThread 0.7.13/
 │   ├── ai.py / lingo.py / store.py / users.py / weakness.py
 │   ├── models.py / model_integrity.py / download_manager.py
 │   ├── runtime_manager.py / model_runtime.py / env_check.py
-│   └── version.py                 版本号唯一来源（APP_VERSION = "0.7.13"）
+│   └── version.py                 版本号唯一来源（APP_VERSION = "0.7.14"）
 ├── ✓ data/                        随包分发的内容题库
 │   ├── courses.json               19 门情景课程
-│   ├── vocab.json                 805 词
+│   ├── vocab.json                 929 词
 │   ├── listening.json             听读练习材料
 │   ├── daily_sentences.json       每日一句
-│   ├── glossary.json              161 条场景短语/术语
+│   ├── glossary.json              165 条场景短语/术语
 │   └── weakness_rules.json        12 类弱点规则
 ├── ✓ env/                         安装脚本与依赖清单
 │   ├── setup.ps1                  7 步环境自举（幂等）
@@ -175,11 +167,12 @@ SpeakThread 0.7.13/
 │   ├── fixtures/llm_replay_r5/    v0.7.12 契约回放样例（11 条）
 │   ├── fixtures/llm_replay_r6/    v0.7.13 契约回放样例（4 条，FIX-R6-02）
 │   ├── fixtures/quality_probe_r6/ 真机质量探针输入集（语法 56 / 查词 83 / 翻译 30）
+│   ├── fixtures/quality_probe_r7/ v0.7.14 r7 语料冻结（反例 40 / 语法 49 / 查词 49 / 翻译 27 / 对抗 5）
 │   ├── grammar_golden.jsonl       语法规则 golden 集（218 条）
 │   └── run_llm_replay*.py / run_grammar_golden.py
 ├── ✓ tools/                       辅助脚本（发布门禁 / 数据校验 / 模型启动器）
 │   ├── model_launcher.py          启动器调用的 llama-server 拉起逻辑
-│   ├── quality_probe.py           真机质量探针（FEAT-R6-01，需 llama-server 在跑）
+│   ├── quality_probe.py           真机质量探针（FEAT-R6-01 + FEAT-R7-01 r7 语料，需 llama-server 在跑）
 │   ├── smoke_release.ps1          一键发布门禁（9 步）
 │   ├── precommit.ps1              提交前综合检查
 │   └── validate_content.py / verify_data.py / verify_p1p2.py / verify_round2.py 等

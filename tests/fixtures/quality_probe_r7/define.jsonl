@@ -1,0 +1,49 @@
+{"id": 1, "w": "money", "kind": "core", "expect_found": true}
+{"id": 2, "w": "house", "kind": "core", "expect_found": true}
+{"id": 3, "w": "read", "kind": "core", "expect_found": true}
+{"id": 4, "w": "speak", "kind": "core", "expect_found": true}
+{"id": 5, "w": "listen", "kind": "core", "expect_found": true}
+{"id": 6, "w": "learn", "kind": "core", "expect_found": true}
+{"id": 7, "w": "give", "kind": "core", "expect_found": true}
+{"id": 8, "w": "get", "kind": "core", "expect_found": true}
+{"id": 9, "w": "take", "kind": "core", "expect_found": true}
+{"id": 10, "w": "coffee", "kind": "core", "expect_found": true}
+{"id": 11, "w": "table", "kind": "core", "expect_found": true}
+{"id": 12, "w": "food", "kind": "core", "expect_found": true}
+{"id": 13, "w": "friend", "kind": "core", "expect_found": true}
+{"id": 14, "w": "school", "kind": "core", "expect_found": true}
+{"id": 15, "w": "family", "kind": "core", "expect_found": true}
+{"id": 16, "w": "happy", "kind": "core", "expect_found": true}
+{"id": 17, "w": "change", "kind": "core", "expect_found": true}
+{"id": 18, "w": "set", "kind": "core", "expect_found": true}
+{"id": 19, "w": "hi", "kind": "core", "expect_found": true}
+{"id": 20, "w": "take off", "kind": "phrase", "expect_found": false}
+{"id": 21, "w": "call off", "kind": "phrase", "expect_found": false}
+{"id": 22, "w": "put off", "kind": "phrase", "expect_found": false}
+{"id": 23, "w": "pick up", "kind": "phrase", "expect_found": false}
+{"id": 24, "w": "turn down", "kind": "phrase", "expect_found": false}
+{"id": 25, "w": "make up", "kind": "phrase", "expect_found": false}
+{"id": 26, "w": "a piece of cake", "kind": "phrase", "expect_found": true}
+{"id": 27, "w": "figure out", "kind": "phrase", "expect_found": true}
+{"id": 28, "w": "on the house", "kind": "phrase", "expect_found": true}
+{"id": 29, "w": "give up", "kind": "phrase", "expect_found": true}
+{"id": 30, "w": "look after", "kind": "phrase", "expect_found": true}
+{"id": 31, "w": "run out of", "kind": "phrase", "expect_found": true}
+{"id": 32, "w": "by the way", "kind": "phrase", "expect_found": true}
+{"id": 33, "w": "no big deal", "kind": "phrase", "expect_found": true}
+{"id": 34, "w": "keep in touch", "kind": "phrase", "expect_found": true}
+{"id": 35, "w": "break the ice", "kind": "phrase", "expect_found": true}
+{"id": 36, "w": "under the weather", "kind": "phrase", "expect_found": true}
+{"id": 37, "w": "once in a while", "kind": "phrase", "expect_found": true}
+{"id": 38, "w": "went", "kind": "inflected", "expect_found": true}
+{"id": 39, "w": "running", "kind": "inflected", "expect_found": true}
+{"id": 40, "w": "books", "kind": "inflected", "expect_found": true}
+{"id": 41, "w": "children", "kind": "inflected", "expect_found": true}
+{"id": 42, "w": "ordered", "kind": "inflected", "expect_found": true}
+{"id": 43, "w": "drinking", "kind": "inflected", "expect_found": true}
+{"id": 44, "w": "paying", "kind": "inflected", "expect_found": true}
+{"id": 45, "w": "waiting", "kind": "inflected", "expect_found": true}
+{"id": 46, "w": "leaving", "kind": "inflected", "expect_found": true}
+{"id": 47, "w": "recommend", "kind": "ai", "expect_found": true}
+{"id": 48, "w": "fine", "kind": "ai", "expect_found": true}
+{"id": 49, "w": "sorry", "kind": "ai", "expect_found": true}

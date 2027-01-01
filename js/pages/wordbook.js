@@ -16,7 +16,9 @@ export function loadWb() {
   catch (_) { return {}; }
 }
 export function saveWb(obj) { localStorage.setItem(WORDBOOK_KEY, JSON.stringify(obj)); }
-// 产品建议 1.3：加入生词本统一入口（课后小测答错等场景复用）——新词记 1 次，已有词累加 count
+// 产品建议 1.3：加入生词本统一入口（课后小测答错等场景复用）
+// FIX-R7-11（v0.7.14）：未传 count → 0 + src:'collect'（主动收藏 ≠ 不认识）；
+// 已存在同词时保持原 count 不重置（只补 src，若原来没有）
 export function wbAddWord(wordOrItem) {
   const item = typeof wordOrItem === 'string' ? { w: wordOrItem, c: '', p: '', e: '', cat: 'daily', count: 1 } : wordOrItem;
   const w = String(item.w || '').trim();
@@ -24,8 +26,12 @@ export function wbAddWord(wordOrItem) {
   const wb = loadWb();
   const items = wb.items || [];
   const idx2 = items.findIndex(i => String(i.w || '').toLowerCase() === w.toLowerCase());
-  if (idx2 >= 0) items[idx2].count = (items[idx2].count || 1) + 1;
-  else items.push({ ...item, w });
+  if (idx2 >= 0) {
+    // FIX-R7-11：已有词条不重置既有 count（保持原值）
+    items[idx2].src = items[idx2].src || (item.src || 'collect');
+  } else {
+    items.push({ ...item, w, count: Number(item.count) || 0, src: item.src || 'collect' });
+  }
   wb.items = items;
   saveWb(wb);
 }
@@ -71,7 +77,7 @@ export function renderWordbook() {
         <div class="wb-card" data-word="${esc(i.w)}" title="点击朗读">
           <div class="wb-head">
             <span class="wb-word">${esc(i.w)}</span>
-            <span class="wb-count">${i.count || 1} 次不认识</span>
+            <span class="wb-count">${(() => { const cnt = Number(i.count) || 0; return cnt > 0 ? `${cnt} 次不认识` : '主动收藏'; })()}</span>
             <button class="btn btn-ghost btn-sm wb-say" data-word="${esc(i.w)}" title="朗读发音">🔊</button>
           </div>
           <div class="wb-meaning">${esc(i.c || '')}</div>

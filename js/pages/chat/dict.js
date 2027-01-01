@@ -248,7 +248,8 @@ export async function showDictPopover(word, sentence, rect) {
   const addBtn = pop.querySelector('[data-d-add]');
   addBtn.addEventListener('click', () => {
     if (addBtn.disabled) return;
-    wbAddWord({ w: entry.word, p: entry.phonetic, m: entry.meaning, c: entry.meaning, e: entry.example, cat: 'daily' });
+    // FIX-R7-11：主动收藏计 count:0（生词本显示「主动收藏」而非「1 次不认识」）
+    wbAddWord({ w: entry.word, p: entry.phonetic, m: entry.meaning, c: entry.meaning, e: entry.example, cat: 'daily', count: 0, src: 'collect' });
     addBtn.textContent = '✓ 已加入';
     addBtn.disabled = true;
     noteWordLookedUp(entry.word); // FIX-R5-06：收藏进生词本的词同样计入「查过的生词」

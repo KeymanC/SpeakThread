@@ -308,7 +308,9 @@ document.getElementById('btn-dont-know').addEventListener('click', () => {
   const wbIdx = wbItems.findIndex(i => i.w === w);
   if (wbIdx >= 0) {
     // 已存在 → 累加次数（同一词可多次不认识）
-    wbItems[wbIdx].count = (wbItems[wbIdx].count || 1) + 1;
+    // FIX-R7-11：主动收藏词（count:0）首次答错 → 1（原 `||1` 会把收藏词直接跳到 2）
+    wbItems[wbIdx].count = (Number(wbItems[wbIdx].count) || 0) + 1;
+    wbItems[wbIdx].src = wbItems[wbIdx].src || 'unknown';
     // W-01：旧条目缺释义/分类时按 vocab.json 补齐
     const vb = findVocab(w); // 审查修复（中-6）：Map 索引替代线性 find
     if (vb) {
@@ -319,7 +321,7 @@ document.getElementById('btn-dont-know').addEventListener('click', () => {
     // 新词 → 加入生词本（W-01：释义字段是 vocab 的 m，旧版写 newW.c 永远空串；
     // W-02：记录真实分类 cat，否则全部归 daily）
     const newW = reviewDeck[reviewIdx];
-    wbItems.push({ w: newW.w, c: newW.m || '', p: newW.p || '', e: newW.e || '', cat: newW.cat || 'daily', count: 1 });
+    wbItems.push({ w: newW.w, c: newW.m || '', p: newW.p || '', e: newW.e || '', cat: newW.cat || 'daily', count: 1, src: 'unknown' }); // FIX-R7-11：复习答「不认识」入本
   }
   wb.items = wbItems;
   saveWb(wb);

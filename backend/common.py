@@ -165,10 +165,17 @@ class DownloadCancelledError(Exception):
 
 
 def parse_int(payload, key, default=0, lo=0, hi=10**6):
-    """FIX-09：整数字段校验——拒绝 bool / 非数值 / 超出范围 → ApiError(INVALID_FIELD)。"""
+    """FIX-09：整数字段校验——拒绝 bool / 非数值 / 超出范围 → ApiError(INVALID_FIELD)。
+    FIX-R7-18（v0.7.14）：整数字段拒绝非整数 float / 带小数点的字符串
+    （原 int(1.5) 静默截成 1，「rounds:1.5 → 200」不该发生）。
+    parse_num 不受影响；mins 走 parse_num（两位小数）不动。"""
     v = payload.get(key, default)
     if isinstance(v, bool) or not isinstance(v, (int, float, str)):
         raise ApiError("INVALID_FIELD", 400, f"字段 {key} 不合法", field=key)
+    if isinstance(v, float) and not v.is_integer():
+        raise ApiError("INVALID_FIELD", 400, f"字段 {key} 必须是整数", field=key)
+    if isinstance(v, str) and "." in v:      # 字符串 "1.5" 同样拒绝
+        raise ApiError("INVALID_FIELD", 400, f"字段 {key} 必须是整数", field=key)
     try:
         iv = int(v)
     except (TypeError, ValueError):

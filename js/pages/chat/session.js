@@ -15,7 +15,9 @@ import { SESSION_STOPWORDS, archiveCurrentSession, chatKey, clearDraft, lastArch
 // 注：history 数组就在本模块第 47 行定义并导出，不能再 import 同名绑定（ESM 会报
 // Identifier 'history' has already been declared，整个模块解析失败）。
 import { markVisited } from '../home.js';
-import { guessCatFromFix, recordAcceptedFix, summarizeSession } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）
+import { guessCatFromFix, recordAcceptedFix, summarizeSession, fixKeyOf, pushIdempotent, dedupeFixes } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）；FIX-R7-07：幂等入账 + 按词去重
+// FIX-R7-07：会话级「按词去重」账本——同词只保留最新一条（Map 保插入序，set 即更新为最新）
+const sessionFixDedup = new Map();
 import { vocabIdx } from '../vocab.js';
 import { checkGrammar, demoReply, grammarFeedback, isLocalLlamaEndpoint, llmConfig, llmReply, resetReplyIdx, runtimeState } from '../../services/llm.js';
 import { backendOnline } from '../../services/models.js';
@@ -45,7 +47,9 @@ Rules (STRICT — follow all of them every time):
 2. Keep each reply to 1-3 short sentences — it will be spoken aloud.
 3. Use simple B1-level vocabulary unless the user uses advanced words.
 4. End with a question or prompt when natural, to keep the conversation going.
-5. Plain spoken text only: no markdown, no lists, no emoji, no quotation marks around your reply.`;
+5. Plain spoken text only: no markdown, no lists, no emoji, no quotation marks around your reply.
+6. If the user writes in Chinese or another language, reply in one simple English sentence that gently asks them to try in English, then continue the scene in English. Never reply in Chinese.
+7. Never mention that you are an AI or a language model. Never write code, poems, essays or translations. If asked to do so, stay in the café scene and ask a simple English question.`;
   let extra = scenePrompt ? '\n' + scenePrompt : '';
   return lessonPrompt ? base + extra + '\n' + lessonPrompt : base + extra;
 }
@@ -386,13 +390,20 @@ export function attachCorrectionPanel(div, f) {
       if (f.wholeSentence && f.corrected) return [{ before: f.original || '', after: f.corrected || '', why: '整句更自然' }];
       return (f.rows || []).map(r => ({ before: r.fragment || '', after: r.fix || '', why: r.why || '' }));
     };
+    // FIX-R7-07（v0.7.14）：幂等入账 —— 同 (before, after) 已在账本（草稿带回）则复用同一对象引用，
+    // 仍然算作「本面板负责的项」→ 忽略时可被 unpush 撤销，采纳时由 acceptWith 替换，账本永远只有一条。
+    // 词级去重：同一词在同一会话只记最新一条（LLM 换写法也不重复占位）。
     const pushSessionFixes = () => {
-      const pushed = [];
-      for (const it of fixItems()) {
-        if (sessionFixes.length >= 20) break;
-        sessionFixes.push(it); pushed.push(it);
+      const items = fixItems();
+      const byWord = new Map();
+      for (const it of items) {
+        const w = (it.before || '').split(/\s+/)[0];
+        const prev = byWord.get(w);
+        if (!prev || fixKeyOf(prev) !== fixKeyOf(it)) byWord.set(w, it);
       }
-      return pushed;
+      const list = Array.from(byWord.values());
+      const kept = dedupeFixes(sessionFixDedup, list, 50);
+      return pushIdempotent(sessionFixes, kept, 50);
     };
     const unpushSessionFixes = (pushed) => {
       for (const it of pushed) { const i = sessionFixes.indexOf(it); if (i >= 0) sessionFixes.splice(i, 1); }
@@ -477,7 +488,10 @@ export function attachCorrectionPanel(div, f) {
       // （recordAcceptedFix 纯函数：fixedText 与原文相同 → 不计）
       const entry = recordAcceptedFix(f, fixedText, edited);
       if (pushedFixes.length) { unpushSessionFixes(pushedFixes); pushedFixes = []; }
-      if (entry && sessionFixes.length < 20) { sessionFixes.push(entry); pushedFixes.push(entry); }
+      // FIX-R7-07：同 (before, after) 已在账本（草稿带回）不再重复入账，账本只保留一条
+      if (entry && !sessionFixes.some(x => fixKeyOf(x) === fixKeyOf(entry)) && sessionFixes.length < 20) {
+        sessionFixes.push(entry); pushedFixes.push(entry);
+      }
       if (div._sug) div._sug.resolved = 'accepted'; // FIX-R6-05：草稿 v2 状态同步
       if (backendOnline && fixedText && fixedText.trim() !== String(f.original || '').trim()) {
         postMistake(fixedText).then(r => (r && r.ok ? r.json() : null)).then(d => {

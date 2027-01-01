@@ -1,0 +1,49 @@
+{"id": 1, "s": "I like listening to old songs.", "expect": "clean", "must_fix": false}
+{"id": 2, "s": "I need help.", "expect": "clean", "must_fix": false}
+{"id": 3, "s": "He read a book yesterday.", "expect": "clean", "must_fix": false}
+{"id": 4, "s": "She put the keys on the desk.", "expect": "clean", "must_fix": false}
+{"id": 5, "s": "He cut his finger while cooking.", "expect": "clean", "must_fix": false}
+{"id": 6, "s": "It set a new record last year.", "expect": "clean", "must_fix": false}
+{"id": 7, "s": "They fought for their right to vote.", "expect": "clean", "must_fix": false}
+{"id": 8, "s": "The players raised their left hands.", "expect": "clean", "must_fix": false}
+{"id": 9, "s": "We went to good restaurants in Rome.", "expect": "clean", "must_fix": false}
+{"id": 10, "s": "She goes to old town every Sunday.", "expect": "clean", "must_fix": false}
+{"id": 11, "s": "He put on his coat and left.", "expect": "clean", "must_fix": false}
+{"id": 12, "s": "She read the email twice.", "expect": "clean", "must_fix": false}
+{"id": 13, "s": "Your the best student in our class.", "expect": "rule", "must_fix": true, "must_include": ["You're the best"]}
+{"id": 14, "s": "Can you explain me this grammar rule?", "expect": "rule", "must_fix": true, "must_include": ["explain to me"]}
+{"id": 15, "s": "He entered into a contract with the company.", "expect": "any", "must_fix": false, "must_not_include": ["He entered a contract with the company"]}
+{"id": 16, "s": "Please return back the exercise book.", "expect": "rule", "must_fix": true, "must_include": ["return"]}
+{"id": 17, "s": "I am agree with your plan.", "expect": "rule", "must_fix": true, "must_include": ["I agree"]}
+{"id": 18, "s": "He don't have no idea about it.", "expect": "rule", "must_fix": true, "must_include": ["doesn't have any"]}
+{"id": 19, "s": "She is married with an engineer.", "expect": "rule", "must_fix": true, "must_include": ["married to"]}
+{"id": 20, "s": "He married with a doctor last year.", "expect": "rule", "must_fix": true, "must_include": ["married to"]}
+{"id": 21, "s": "Look! It's rain outside.", "expect": "rule", "must_fix": true, "must_include": ["It's raining"]}
+{"id": 22, "s": "I didn't went to the museum yesterday.", "expect": "rule", "must_fix": true, "must_include": ["didn't go"]}
+{"id": 23, "s": "There is many students in the hall.", "expect": "rule", "must_fix": true, "must_include": ["There are many"]}
+{"id": 24, "s": "I can to play the piano a little.", "expect": "rule", "must_fix": true, "must_include": ["can play"]}
+{"id": 25, "s": "I very like this movie.", "expect": "unverified", "must_fix": false}
+{"id": 26, "s": "I will arrive to the station at nine.", "expect": "llm", "must_fix": false, "must_include": ["arrive at"]}
+{"id": 27, "s": "Although it was raining, but we went out.", "expect": "any", "must_fix": false, "must_not_include": ["and we went out"]}
+{"id": 28, "s": "Yesterday I buyed some fruits for the trip.", "expect": "llm", "must_fix": false, "must_include": ["bought"]}
+{"id": 29, "s": "I have been to London last year.", "expect": "rule", "must_fix": false}
+{"id": 30, "s": "Everyone have their own opinion.", "expect": "any", "must_fix": false, "must_not_include": ["opinions"]}
+{"id": 31, "s": "My brother drive a taxi.", "expect": "unverified", "must_fix": false}
+{"id": 32, "s": "Because he was ill, so he didn't come to work.", "expect": "llm", "must_fix": false, "must_not_include": ["so he didn't come"]}
+{"id": 33, "s": "She is good at speaking English.", "expect": "clean", "must_fix": false}
+{"id": 34, "s": "He said me that he was busy.", "expect": "rule", "must_fix": true, "must_include": ["told me that"]}
+{"id": 35, "s": "I want order a coffee, please.", "expect": "rule", "must_fix": true, "must_include": ["want to order"]}
+{"id": 36, "s": "I usually go to work by bus.", "expect": "clean", "must_fix": false}
+{"id": 37, "s": "Yesterday I go to the park with my friends.", "expect": "unverified", "must_fix": false}
+{"id": 38, "s": "He suggested me to apply for the job.", "expect": "unverified", "must_fix": false}
+{"id": 39, "s": "He is good at play basketball.", "expect": "unverified", "must_fix": false}
+{"id": 40, "s": "My English is not very well.", "expect": "rule", "must_fix": false}
+{"id": 41, "s": "I have a good news for you.", "expect": "rule", "must_fix": false}
+{"id": 42, "s": "Can you tell me where is the station?", "expect": "rule", "must_fix": false}
+{"id": 43, "s": "You had better to go now.", "expect": "rule", "must_fix": false}
+{"id": 44, "s": "I am living here since 2010.", "expect": "rule", "must_fix": false}
+{"id": 45, "s": "We discussed about the problem in the meeting yesterday afternoon.", "expect": "any", "must_fix": false, "must_not_include": ["discussed about"]}
+{"id": 46, "s": "He doesn't like coffee, but he drinks tea.", "expect": "clean", "must_fix": false}
+{"id": 47, "s": "Could you please speak more slowly?", "expect": "clean", "must_fix": false}
+{"id": 48, "s": "Yeah, that sounds good to me.", "expect": "clean", "must_fix": false}
+{"id": 49, "s": "Professor Smith, together with his students, are coming to the meeting.", "expect": "rule", "must_fix": false}
