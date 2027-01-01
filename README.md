@@ -2,7 +2,7 @@
 
 > 完全本地运行的 AI 英语口语练习工具：语音对话、语法纠错、听读练习、情景课程、词汇卡与复习都在本机完成，不依赖云端 API。
 >
-> 当前版本：**0.7.14**（版本唯一来源：`backend/version.py`）
+> 当前版本：**0.7.15**（版本唯一来源：`backend/version.py`）
 
 ---
 
@@ -24,10 +24,10 @@
 
 ---
 
-## v0.7.14 更新内容
+## v0.7.15 更新说明
 
-**修复**
-- 修复规则误改与查词缓存崩溃，核对纠错输出、释义和对话，补统计口径与细节；新增反例语料检查防止复发。
+- 修复了课程内容质量问题：修正词义、译文、对话角色与音标记音，重审全部 324 道小测答案，并对齐 108 课时的目标句、生词与对话，同时升级错题归类、结课判定与成果卡展示。
+- 修复小屏与键盘无障碍体验、草稿场景恢复、查词覆盖，加固本机数据安全边界与备份完整性，并新增内容真值与发布门禁自动化校验。
 
 ---
 
@@ -131,7 +131,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File env\setup.ps1
 当前从零开始版只包含以下带 ✓ 的内容；带 ★ 的目录和文件会在首次启动或使用过程中自动生成，初始并不存在。
 
 ```text
-SpeakThread 0.7.14/
+SpeakThread 0.7.15/
 ├── ✓ start.bat / stop.bat         一键启动（新机器自动安装环境）/ 停止全部服务
 ├── ✓ dev_start.ps1                开发版启动，附带接口探测报告
 ├── ✓ index.html                   前端单页应用入口
@@ -146,7 +146,7 @@ SpeakThread 0.7.14/
 │   ├── ai.py / lingo.py / store.py / users.py / weakness.py
 │   ├── models.py / model_integrity.py / download_manager.py
 │   ├── runtime_manager.py / model_runtime.py / env_check.py
-│   └── version.py                 版本号唯一来源（APP_VERSION = "0.7.14"）
+│   └── version.py                 版本号唯一来源（APP_VERSION = "0.7.15"）
 ├── ✓ data/                        随包分发的内容题库
 │   ├── courses.json               19 门情景课程
 │   ├── vocab.json                 929 词
@@ -167,7 +167,7 @@ SpeakThread 0.7.14/
 │   ├── fixtures/llm_replay_r5/    v0.7.12 契约回放样例（11 条）
 │   ├── fixtures/llm_replay_r6/    v0.7.13 契约回放样例（4 条，FIX-R6-02）
 │   ├── fixtures/quality_probe_r6/ 真机质量探针输入集（语法 56 / 查词 83 / 翻译 30）
-│   ├── fixtures/quality_probe_r7/ v0.7.14 r7 语料冻结（反例 40 / 语法 49 / 查词 49 / 翻译 27 / 对抗 5）
+│   ├── fixtures/quality_probe_r7/ v0.7.15 r7 语料冻结（反例 40 / 语法 49 / 查词 49 / 翻译 27 / 对抗 5）
 │   ├── grammar_golden.jsonl       语法规则 golden 集（218 条）
 │   └── run_llm_replay*.py / run_grammar_golden.py
 ├── ✓ tools/                       辅助脚本（发布门禁 / 数据校验 / 模型启动器）

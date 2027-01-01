@@ -24,7 +24,8 @@ export function tokenizeWords(raw) {
     const tail = w.match(/['’-]+$/); // 结尾的撇号/连字符不参与查词
     if (tail) w = w.slice(0, w.length - tail[0].length);
     if (!w) { out += esc(m[0]); last = m.index + m[0].length; continue; }
-    out += esc(raw.slice(last, m.index)) + `<span class="token" data-word="${esc(w)}">${esc(w)}</span>`;
+    // R8 补修（评审 P1-08）：tabindex 让 token 可 Tab 聚焦（配合 render.js 的 Enter/空格处理）
+    out += esc(raw.slice(last, m.index)) + `<span class="token" tabindex="0" data-word="${esc(w)}">${esc(w)}</span>`;
     last = m.index + m[0].length;
   }
   return out + esc(raw.slice(last));

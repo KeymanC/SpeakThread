@@ -36,6 +36,7 @@
   font-size: var(--fs-sm); padding: 7px 13px; border-radius: 99px;
   background: var(--panel-2); border: 1px solid var(--line);
   color: var(--text-dim); cursor: pointer; transition: all .15s;
+  font-family: inherit; line-height: 1.4; /* R8 WP4：chip 改原生 button 后继承字体 */
 }
 .fchip:hover, .scene-chip:hover { color: var(--text); }
 .fchip.active, .scene-chip.active {

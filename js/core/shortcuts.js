@@ -155,7 +155,7 @@ const HELP_ROWS = [
   ['N', '听读练习页：换下一题'],
   ['?', '打开本帮助'],
 ];
-function openHelp() {
+export function openHelp() {
   const html = HELP_ROWS.map(([k, v]) => `<div class="help-row"><kbd>${k}</kbd><span>${v}</span></div>`).join('');
   openModal({ title: '快捷键', bodyHtml: `<div class="help-list">${html}</div>` });
 }

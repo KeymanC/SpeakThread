@@ -83,8 +83,11 @@ class UsersGuardTest(unittest.TestCase):
         return body
 
     def _actor(self):
-        """一个用于『他人操作』的临时用户（返回 token）。名字每次唯一。"""
-        return self._new_user(f"u_test09_actor{SUF}{secrets.token_hex(1)}")["token"]
+        """一个用于『他人操作』的临时用户（返回 token）。名字每次唯一。
+        注意：unittest 每个测试方法新建实例，计数器必须挂类上。"""
+        cls = type(self)
+        cls._actor_n = getattr(cls, "_actor_n", 0) + 1
+        return self._new_user(f"actor{SUF}{cls._actor_n}")["token"]
 
     def test_01_duplicate_name_rejected(self):
         a = self._new_user(f"Alice{SUF}")

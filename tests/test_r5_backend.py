@@ -145,7 +145,9 @@ class PureRuleTest(unittest.TestCase):
         import weakness
         rules = weakness.load_rules()
         self.assertEqual(weakness.classify_mistake({"why": "随便写的理由", "cat": "verb_pattern"}, rules), "verb_pattern")
-        self.assertEqual(weakness.classify_mistake({"why": "第三人称单数：he/she/it 后动词加 -s"}, rules), "agreement")
+        # R8 WP2 §2.3（评审 P1-02）：整句关键词兜底已按契约移除——无合法 cat → 不推荐（宁可漏记不误记）
+        self.assertIsNone(weakness.classify_mistake({"why": "第三人称单数：he/she/it 后动词加 -s"}, rules))
+        self.assertIsNone(weakness.classify_mistake({"why": "x", "cat": "not_in_enum"}, rules))
 
 
 class R5ServerTest(unittest.TestCase):

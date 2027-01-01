@@ -91,7 +91,7 @@ from ai import WARM  # noqa: F401
 # 显式再导出 Handler 与原有常量/助手，保持 server 模块命名空间与改动前一致
 # （回归脚本按模块属性访问；红线：公开面不许缩）。----
 from handler import Handler, _static_blocked  # noqa: F401
-from handler import STATIC_BLOCK_DIRS, STATIC_DATA_PUBLIC, STATIC_BLOCK_SUFFIXES, STATIC_BLOCK_NAMES, PRIVATE_API_PREFIXES  # noqa: F401
+from handler import STATIC_ALLOW_DIRS, STATIC_ALLOW_ROOT_FILES, STATIC_DATA_PUBLIC, STATIC_BLOCK_SUFFIXES, PRIVATE_API_PREFIXES  # noqa: F401
 
 
 class Server(ThreadingHTTPServer):

@@ -70,8 +70,10 @@ export function activeSceneName() {
 // 2026-12-29：角色列表已移除——聊天页左侧只有「场景」选择块
 
 export const sceneChips = document.getElementById('scene-chips');
+// R8 WP4（§6.1-D 键盘化）：内置场景 chip 改原生 button——Tab 可达、Enter/Space 触发；
+// aria-pressed 表示选中态（selectSceneEl / 课程页 / 历史页统一同步）
 sceneChips.innerHTML = scenes.map((s, i) =>
-  `<span class="scene-chip ${i === 0 ? 'active' : ''}">${s}</span>`).join('');
+  `<button type="button" class="scene-chip ${i === 0 ? 'active' : ''}" aria-pressed="${i === 0}">${s}</button>`).join('');
 // 选择逻辑抽成函数，自定义场景 chip 复用同一流程
 export function selectSceneEl(el) {
   // 切场景前：取消在途请求 + 归档当前会话
@@ -81,8 +83,12 @@ export function selectSceneEl(el) {
   // 否则新会话沿用旧 startedAt 作归档 id（后端 upsert 互相覆盖）、
   // fixes/newWords 串场（上一轮的纠错计进本轮小结）
   resetSessionTracking();
-  sceneChips.querySelectorAll('.scene-chip').forEach(c => c.classList.remove('active'));
+  sceneChips.querySelectorAll('.scene-chip').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
   el.classList.add('active');
+  el.setAttribute('aria-pressed', 'true');
   // 恢复该场景的历史
   chatScroll.innerHTML = '';
   history.length = 0;

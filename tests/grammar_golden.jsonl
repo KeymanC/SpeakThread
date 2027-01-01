@@ -42,7 +42,7 @@
 {"input":"their already gone home","expect_issues_contain":"they're"}
 {"input":"their always arguing","expect_issues_contain":"they're"}
 {"input":"their trying their best","expect_issues_contain":"they're"}
-{"input":"their very nice people","expect_issues_contain":"they're"}
+{"input":"their very nice people","expect_sim_llm":{"fragment":"their","fix":"they're","why":"这里应为 they're（they are）"},"expect_corrected":"They're very nice people"}
 {"input":"Their opinions differ a lot","expect_no_change":true}
 {"input":"Their house is huge","expect_no_change":true}
 {"input":"Their kids are at school","expect_no_change":true}
@@ -174,7 +174,7 @@
 {"input":"I didn't went to the meeting","expect_issues_contain":"didn't go","expect_corrected":"I didn't go to the meeting"}
 {"input":"she didn't saw anything","expect_issues_contain":"didn't see"}
 {"input":"this soup is to much salty","expect_issues_contain":"too much"}
-{"input":"the movie was to boring for me","expect_issues_contain":"too"}
+{"input":"the movie was to boring for me","expect_sim_llm":{"fragment":"to","fix":"too","why":"程度副词应为 too（太）"},"expect_corrected":"The movie was too boring for me"}
 {"input":"their is a problem with the plan","expect_issues_contain":"there"}
 {"input":"its a nice day today","expect_issues_contain":"it's"}
 {"input":"I'm gonna call you tonight","expect_no_change":true,"note":"FIX-R5-07（v0.7.12）：口语缩音移出纠错（advisory），不再判 issue"}

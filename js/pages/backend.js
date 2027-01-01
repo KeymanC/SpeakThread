@@ -57,7 +57,7 @@ async function renderMainCard() {
       `<span class="chip">${esc('Python ' + String(h.python || ''))}</span>`,
       `<span class="chip">${warmLine('stt')}</span>`,
       `<span class="chip">${warmLine('tts')}</span>`,
-      `<span class="chip" title="本次后端进程启动以来的语法纠错判定计数（FEAT-R3-01）">${esc(gline)}</span>`,
+      `<span class="chip" title="本次后端进程启动以来的语法纠错判定计数">${esc(gline)}</span>`,
     ].join('');
   } catch (_) {
     el.innerHTML = stateChip(false, '未连接——请双击 start.bat 启动后端');

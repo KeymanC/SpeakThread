@@ -148,5 +148,5 @@ test('静态守卫：灰徽章降噪 / 复核文案 / 查词👎 / 版本 0.7.13
   const backend = rd('js/pages/backend.js');
   assert.match(backend, /dict_feedback|标记/, '后端页须显示查词标记数（FEAT-R6-02）');
   const ver = rd('backend/version.py');
-  assert.match(ver, /APP_VERSION = "0\.7\.14"/);
+  assert.match(ver, /APP_VERSION = "0\.7\.15"/);
 });

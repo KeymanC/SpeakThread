@@ -9,11 +9,38 @@ export function foldWord(s) {
     .trim().replace(/\s+/g, ' ').toLowerCase();   // 折叠空白 + 去首尾（与后端 _fold_word 同口径）
 }
 
-// 保守映射（FIX-R6-04）：采纳后的弱点归类；拿不准就返回 ''（画像不归类）
+// R8 WP2（评审 P1-02，v0.7.15 补修）：高置信差异分类——只看「原文→修正」的差异片段，
+// 不做整句关键词匹配（旧版整句含 want 就判 verb_pattern，把 goed→went 归错类）。
+// 拿不准一律返回 ''（不归类、不进推荐）——错判比不推荐更糟。
+// 过度规则化的错误过去式 → 正确不规则过去式（差异片段精确对照 = 高置信）
+const PAST_FIX_MAP = {
+  goed: 'went', taked: 'took', gived: 'gave', sawed: 'saw', thinked: 'thought',
+  buyed: 'bought', bringed: 'brought', catched: 'caught', teached: 'taught',
+  holded: 'held', keeped: 'kept', finded: 'found', haved: 'had', breaked: 'broke',
+  choosed: 'chose', speaked: 'spoke', spended: 'spent', swimmed: 'swam',
+  throwed: 'threw', getted: 'got', writed: 'wrote', runned: 'ran', comeed: 'came',
+  drinked: 'drank', sleeped: 'slept', makeed: 'made', fighted: 'fought',
+  seeed: 'saw', telled: 'told', understanded: 'understood', wakeed: 'woke',
+  wared: 'wore', understanded: 'understood', wakeed: 'woke',
+};
+const _BARE_AFTER_WANT = /\b(?:want|need|like|love|hate|prefer|enjoy|finish|suggest)\s+(?:go|come|do|eat|drink|order|buy|get|stay|play|work|sleep|smoke|sit|pay|run|speak|leave|make|take|see|find|tell|give|know|think|write|read|swim|shop|study|walk|drive|help|call|open|cook|listen)\b/i;
 export function guessCatFromFix(orig, fixed) {
-  const t = `${String(orig || '')} ${String(fixed || '')}`.toLowerCase();
-  if (/\b(have|has|had)\s+\w+(ed|en|one|een)\b/.test(t)) return 'tense';
-  if (/\b(want|need|like|suggest|enjoy|finish)\b/.test(t)) return 'verb_pattern';
+  const o = String(orig || ''), f = String(fixed || '');
+  if (!o.trim() || !f.trim() || o.trim().toLowerCase() === f.trim().toLowerCase()) return '';
+  const ow = o.toLowerCase().match(/[a-z]+/g) || [];
+  const fw = f.toLowerCase().match(/[a-z]+/g) || [];
+  // ① 词数相同、仅一处不同、且 (前→后) 在过度规则化对照表里 → past_tense
+  if (ow.length === fw.length) {
+    let diffs = [];
+    for (let i = 0; i < ow.length; i++) if (ow[i] !== fw[i]) diffs.push([ow[i], fw[i]]);
+    if (diffs.length === 1 && PAST_FIX_MAP[diffs[0][0]] === diffs[0][1]) return 'past_tense';
+  }
+  // ② 原文里出现「want/need/like… + 动词原形」（确定性语法错误模式，非关键词猜测）→ verb_pattern
+  if (_BARE_AFTER_WANT.test(o)) return 'verb_pattern';
+  // ③ have/has/had + 错误分词形式（have went / have goed 类）→ tense（保留 FIX-R6-04 口径）
+  const t = `${o} ${f}`.toLowerCase();
+  if (/\b(have|has|had)\s+(?:went|ate|saw|came|took|made|got|found|goed|writed|taked|boughted|thinked|speak(ed)?ed|drinked|swimmed|runned|breaked|choosed)\b/.test(t)) return 'tense';
+  // ④ 其余：不归类（返回 ''，画像与今日重点不据此推荐）
   return '';
 }
 

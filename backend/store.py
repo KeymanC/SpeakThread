@@ -307,12 +307,17 @@ def validate_custom(kind, payload):
     return rec
 
 def backup_current_set(dirname):
-    """FIX-12：把当前用户的 progress/reviews/chats/lesson_runs 四件套复制到
-    data/users/<uid>/backups/<dirname>/，供 restore / reset 前留现场。
-    返回备份目录路径。MU-2：按当前用户解析。FEAT-01：lesson_runs.json 一并留底。"""
+    """FIX-12：把当前用户的私有数据文件复制到 data/users/<uid>/backups/<dirname>/，
+    供 restore / reset 前留现场。返回备份目录路径。MU-2：按当前用户解析。
+    FEAT-01：lesson_runs.json 一并留底。
+    R8 WP5（AC-WP5-01）：留底清单扩到全部可恢复文件——restore 中途失败时
+    可以从这份现场回滚，不只回滚四件套。"""
     d = user_backups_dir() / dirname
     d.mkdir(parents=True, exist_ok=True)
-    for name in ("progress.json", "reviews.json", "chats.json", "lesson_runs.json"):
+    for name in ("progress.json", "reviews.json", "chats.json", "lesson_runs.json",
+                 "mistakes.json", "custom_agents.json", "weakness.json",
+                 "weakness_log.json", "dict_feedback.json", "quiz_attempts.json",
+                 "grammar_feedback.jsonl"):
         src = current_file(name)
         if src.exists():
             try:

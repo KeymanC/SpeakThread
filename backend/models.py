@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
-from common import ROOT, DATA_DIR, MODELS_DIR, safe_unlink, DownloadCancelledError  # noqa: F401,F403
+from common import ROOT, DATA_DIR, MODELS_DIR, safe_unlink, DownloadCancelledError, guard_redirect, url_is_local  # noqa: F401,F403
 
 __all__ = ['MODELS', 'DOWNLOADS', 'DOWNLOADS_LOCK', 'TTS_VOICE_FILES', 'DEFAULT_STT_MODEL', 'STT_FW_NAMES', 'LEGACY_STT_FILES', 'stt_dir', 'stt_model_ready', 'stt_legacy_path', 'find_stt_model', 'stt_installed_paths', '_status_one', 'stt_official_name', 'model_local_path', 'parse_size_bytes', 'download_space_guard', 'expected_download_bytes', 'llm_model_in_use', '_dir_bytes', 'model_actual_path', 'model_disk_bytes', 'model_public', '_HW_GPU', '_hw_has_gpu', '_size_bytes_guess', '_mark_recommended', 'recommend_llm_id', 'model_installed', 'tts_incomplete', 'find_tts_voice', 'http_forward', 'normalize_local_url', 'download_file']
 
@@ -650,6 +650,23 @@ def normalize_local_url(url):
     return u
 
 
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """R8 WP6（P2-10/B-07）：重定向逐跳复核——每一跳的 Location 都要过
+    guard_redirect（禁元数据/链路本地/保留段、禁 https→http 降级、公网
+    endpoint 禁止跳回环/私网）。违规时抛 URLError，http_forward 统一
+    转成用户可读错误，不会跟着跳转探测内网。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            guard_redirect(req.full_url, newurl)
+        except ValueError as e:
+            raise urllib.error.URLError(f"已拦截不安全重定向：{e}") from e
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_SAFE_OPENER = urllib.request.build_opener(_SafeRedirectHandler())
+
+
 def http_forward(method, url, data=None, headers=None, timeout=30):
     """转发一次 HTTP 请求，返回 (status, body_bytes, content_type)。
 
@@ -657,11 +674,12 @@ def http_forward(method, url, data=None, headers=None, timeout=30):
     统一转成带上下文的 RuntimeError；调用方已有 try/except，错误信息
     会经由 send_json 的 error 字段透传给前端。不自动重试：LLM/TTS 的
     POST 非幂等，本地服务连不上时重试只会拖慢失败反馈。
+    R8 WP6：经 _SAFE_OPENER 走逐跳重定向复核（防外部服务借 302 探测本机）。
     """
     url = normalize_local_url(url)
     req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _SAFE_OPENER.open(req, timeout=timeout) as resp:
             return resp.status, resp.read(), resp.headers.get("Content-Type", "application/octet-stream")
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:200].strip()

@@ -15,9 +15,15 @@
 #   - 新增真机质量探针步（tools\quality_probe.py --assert，FEAT-R6-01）：
 #     服务器未启动时退出码 2 → WARN 跳过，不阻塞离线 CI；不达标 → 失败。
 
+# R8（v0.7.15）变更（WP7-A，§9.1-A）：
+#   - 新增 -Quick 快速模式（日常开发自检）；不带参数 = 完整模式（发布必须用完整模式）；
+#   - 快速模式跳过：git 工作区干净检查、LLM 回放三步、真机质量探针；
+#   - 新增门禁步骤：内容真值审计（content_truth_audit.py，WP1）、
+#     E2E 可见性/移动/键盘（e2e_r8.py，后端未启动时 exit 2 → WARN 跳过）。
 # PS 5.1 坑：$ErrorActionPreference=Stop 时原生进程写 stderr 会变成终止性 NativeCommandError，
 # 且 2>$null / *>$null 重定向拦不住（pytest 未装、后端测试写服务日志都会误杀整个门禁）。
 # 改用 Continue + Step 内显式捕获异常与退出码。
+param([switch]$Quick = $false)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -88,8 +94,33 @@ Step '语法 golden（run_grammar_golden.py）' {
     & $py tests\run_grammar_golden.py
 }
 
-# 5) 工作区必须干净（防止「改完没提交」；没有 .git 的分发副本自动跳过）
+# 4.5) 内容真值审计（R8 WP1，§9.1-A：加入发布门禁）
+Step '内容真值审计（content_truth_audit.py）' {
+    & $py tools\content_truth_audit.py
+}
+
+# 4.6) E2E 可见性/移动/键盘（R8 WP7）：后端未启动（exit 2）→ WARN 跳过，不阻塞离线自检
+Write-Host "`n=== E2E R8（e2e_r8.py） ===" -ForegroundColor Cyan
+$e2eExit = 0
+try {
+    & $py tools\e2e_r8.py
+    $e2eExit = $LASTEXITCODE
+} catch {
+    $e2eExit = 1
+}
+$global:LASTEXITCODE = 0
+if ($e2eExit -eq 2) {
+    Write-Host '  ⚠ 后端未启动或 Chrome 不可用——跳过 E2E（WARN，不计失败）。' -ForegroundColor Yellow
+} elseif ($e2eExit -eq 0) {
+    Write-Host '  ✓ E2E R8 通过' -ForegroundColor Green
+} else {
+    $failed += 'E2E R8'
+    Write-Host "  !! E2E R8 失败（exit $e2eExit）" -ForegroundColor Red
+}
+
+# 5) 工作区必须干净（防止「改完没提交」；没有 .git 的分发副本自动跳过；快速模式跳过）
 Step '工作区干净检查' {
+    if ($Quick) { Write-Host '  快速模式——跳过。'; return }
     if (-not (Test-Path (Join-Path $root '.git'))) {
         Write-Host '  未检测到 .git 目录（解压包/拷贝分发场景）——跳过本步。'
         return
@@ -103,24 +134,31 @@ Step '工作区干净检查' {
     Write-Host 'working tree clean'
 }
 
-# 6) LLM 回放回归（录制回复 + monkeypatch，不依赖本地模型在跑；v0.7.12 新增）
+# 6) LLM 回放回归（录制回复 + monkeypatch，不依赖本地模型在跑；v0.7.12 新增；快速模式跳过）
 Step 'LLM 回放（run_llm_replay.py）' {
+    if ($Quick) { Write-Host '  快速模式——跳过。'; return }
     & $py tests\run_llm_replay.py
 }
 
 # 7) R5 回放（v0.7.12 新增）：纠错二段核验 / 查词退化 / 翻译闸门的 11 条录制回放
 Step 'R5 回放（run_llm_replay_r5.py）' {
+    if ($Quick) { Write-Host '  快速模式——跳过。'; return }
     & $py tests\run_llm_replay_r5.py
 }
 
 # 8) R6 回放（v0.7.13 新增，FIX-R6-02）：后校验拒错改 / verified 语义 / why 净化 4 条录制回放
 Step 'R6 回放（run_llm_replay_r6.py）' {
+    if ($Quick) { Write-Host '  快速模式——跳过。'; return }
     & $py tests\run_llm_replay_r6.py
 }
 
 # 9) 真机质量探针（FEAT-R6-01，v0.7.13 新增）：需要 llama-server 已加载 3B + 后端在跑。
 #    未启动（退出码 2）→ 打印 WARN 跳过，不阻塞离线 CI；--assert 不达标（退出码 1）→ 失败。
+#    快速模式跳过。
 Write-Host "`n=== 真机质量探针（quality_probe.py --assert） ===" -ForegroundColor Cyan
+if ($Quick) {
+    Write-Host '  快速模式——跳过。' -ForegroundColor Yellow
+} else {
 $probeExit = 2
 try {
     & $py tools\quality_probe.py --assert --limit 0
@@ -136,6 +174,7 @@ if ($probeExit -eq 2) {
 } else {
     $failed += '真机质量探针'
     Write-Host "  !! 真机质量探针 失败（exit $probeExit）" -ForegroundColor Red
+}
 }
 
 Write-Host "`n================ 门禁结果 ================" -ForegroundColor $(if ($failed.Count) { 'Red' } else { 'Green' })

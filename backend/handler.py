@@ -23,6 +23,7 @@ server.py 是唯一入口（start.bat）：它先设置 HF_ENDPOINT 镜像再 im
 import json
 import mimetypes
 import os
+import re
 import shutil
 import sys
 import time
@@ -45,52 +46,62 @@ from users import uid_for_token, set_current  # noqa: F401  MU-1：token 解析/
 from api import routes_get, routes_delete, routes_post  # noqa: F401  B1 路由表
 
 
-# FIX-13：补 env/tests/node_modules 及 IDE 目录；点开头目录（.git/.claude/.vscode 等）
-# 由 _static_blocked 的「点段一律拒绝」兜底。
-# 注意：data 不列入此集合——data/ 走下方专门的白名单分支（公开题库放行、私有数据拒绝），
-# 列入黑名单会连 courses.json 等公开数据一起挡掉（文档示意代码里两处判断自相矛盾）。
-STATIC_BLOCK_DIRS = {"models", "llama.cpp", "runtime", "backend", "docs", "tools", "__pycache__",
-                     "env", "tests", "node_modules", ".claude", ".vscode", ".idea"}
+# R8 WP6（P2-10/B-13）：静态托管改为「顶层白名单」——只有前端真正依赖的目录放行，
+# 其余（logs/、runtime/、backend/、tests/、docs/、tools/、env/、根目录杂项文件、
+# 私有学习数据）一律拒绝。黑名单只作兜底（点段/备份后缀仍显式拒绝）。
+STATIC_ALLOW_DIRS = {"assets", "css", "js"}          # 前端静态资源
+STATIC_ALLOW_ROOT_FILES = {"index.html"}             # 单页入口
 # data/ 整体不对外静态托管，只放行前端依赖的公开数据文件（须直接位于 data/ 下）；
 # progress.json / reviews.json 等私有学习数据一律拒绝（含 courses.json.bak 等备份）
-# 2026-12-29：新增 listening.json（听读练习题库，前端 fetch 公开数据）
-# FIX-13：补 daily_sentences.json（每日一句，前端公开 fetch）
-STATIC_DATA_PUBLIC = {"courses.json", "vocab.json", "listening.json", "daily_sentences.json"}
-# FIX-13：补 .md/.ps1/.bat/.sh/.jsonl（README/AGENTS.md、脚本、测试语料不对外）
+STATIC_DATA_PUBLIC = {"courses.json", "vocab.json", "listening.json", "daily_sentences.json",
+                      "glossary.json", "weakness_rules.json"}
+# 兜底拒绝的后缀（白名单目录内也不该出现的私有/可执行文件）
 STATIC_BLOCK_SUFFIXES = {".gguf", ".bin", ".onnx", ".dll", ".exe", ".zip", ".log", ".py", ".pyc", ".wav", ".tmp", ".part",
-                         ".md", ".ps1", ".bat", ".sh", ".jsonl"}
-STATIC_BLOCK_NAMES = {"start.bat", "stop.bat", "dev_start.ps1", "AGENTS.md",
-                      "progress.json", "reviews.json", "chats.json"}   # 私有学习数据不对外静态暴露
+                         ".md", ".ps1", ".bat", ".sh", ".jsonl", ".bak"}
 # MU-1（2026-12-29 多用户隔离）：触及「当前用户私有数据」的接口前缀——
 # 请求必须带有效 X-User-Token，否则统一 401 NOT_LOGIN（沿用 FIX-09 错误契约）。
-# 公开接口（模型库/TTS/STT/健康检查/共享题库/登录注册）不校验身份。
+# 公开接口（模型库列表/状态/TTS/STT/健康检查/共享题库/登录注册）不校验身份。
+# R8 WP6（P2-10）：补 define/feedback 鉴权、后台日志/运行控制面按用户隔离。
 PRIVATE_API_PREFIXES = ("/api/progress", "/api/reviews", "/api/chats",
                         "/api/mistakes", "/api/custom", "/api/export",
                         "/api/restore", "/api/data/", "/api/today-plan",
                         "/api/stats", "/api/whoami", "/api/lesson-runs",  # FEAT-01 课时记录按用户隔离
                         "/api/weakness",  # FEAT-02 弱点画像按用户隔离（派生数据，可重建）
-                        "/api/grammar/feedback")  # FEAT-R3-04 纠错反馈按用户落盘
+                        "/api/grammar/feedback",  # FEAT-R3-04 纠错反馈按用户落盘
+                        "/api/llm/define/feedback",  # R8 WP6：查词反馈按用户落盘，不再匿名可写
+                        "/api/backend",   # R8 WP6：后台日志/运行状态按最小暴露原则要求登录
+                        # 注：/api/models/download/* 的 GET（列表/状态/已废弃 410 端点）保持公开；
+                        # 下载/取消/激活等写操作由下方 _CONTROL_PLANE_WRITE_RE 要求登录
+                        "/api/runtime",  # R8 WP6：模型配置写操作/回滚要求登录（GET 只读同样要求）
+                        "/api/env/repair")  # R8 WP6：环境修复是写操作，要求登录（/api/env/check 只读保持公开）
+# R8 WP6（P2-10）：控制面「写操作」还需登录的模型管理路径（GET 列表/状态仍公开，
+# 供登录前展示脱敏的安装状态；写副作用必须带有效 token）
+_CONTROL_PLANE_WRITE_RE = re.compile(
+    r"^/api/models/(?:download/[^/]+(?:/(?:cancel|stream|tasks))?|[^/]+(?:/(?:activate|deactivate))?)$")
 
 
 def _static_blocked(file, root_real):
-    """判断静态请求路径是否命中黑名单（相对 ROOT 的目录/后缀/文件名）。"""
+    """判断静态请求路径是否放行（R8 WP6：顶层白名单 + 兜底黑名单）。"""
     try:
         rel = file.relative_to(root_real)
     except ValueError:
         return True
     parts = rel.parts
-    # FIX-13：任何以 "." 开头的路径段一律拒绝（.git/HEAD、.gitignore、.env、.vscode…）
+    # 任何以 "." 开头的路径段一律拒绝（.git/HEAD、.gitignore、.env、.vscode…）
     if any(p.startswith(".") for p in parts):
         return True
-    if parts and parts[0] in STATIC_BLOCK_DIRS:
+    if not parts:
         return True
-    if parts and parts[0] == "data":
-        # FIX-13：只放行白名单公开数据文件（须直接位于 data/ 下，嵌套一律拒绝）
-        if len(parts) != 2 or parts[1] not in STATIC_DATA_PUBLIC:
-            return True
+    if parts[0] == "data":
+        # 只放行白名单公开数据文件（须直接位于 data/ 下，嵌套一律拒绝）
+        return len(parts) != 2 or parts[1] not in STATIC_DATA_PUBLIC
+    if len(parts) == 1:
+        # 根目录只放行 index.html（README/LICENSE/临时产物等不对外）
+        return parts[0] not in STATIC_ALLOW_ROOT_FILES
+    # 其余只放行前端静态目录
+    if parts[0] not in STATIC_ALLOW_DIRS:
+        return True
     name = rel.name
-    if name in STATIC_BLOCK_NAMES:
-        return True
     if ".bak" in name.lower():                # *.bak / *.bak-ui 等备份一律拒绝
         return True
     return Path(name).suffix.lower() in STATIC_BLOCK_SUFFIXES
@@ -126,16 +137,31 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
             self.close_connection = True
 
+    def _server_port(self):
+        addr = getattr(self.server, "server_address", None) or ("127.0.0.1", 8766)
+        return addr[1]
+
+    def _origin_allowed(self, origin):
+        """R8 WP6（P2-10）：Origin 精确同源白名单——只允许本机 UI 的实际来源
+        http://127.0.0.1:<本服务端口> / http://localhost:<本服务端口> / http://[::1]:<端口>。
+        其它来源（包括同机其它 localhost 端口，如 http://localhost:9999）一律拒绝：
+        同机任意网页/扩展都可能触达 8766，「本机」不等于「只允许我们的页面」。"""
+        try:
+            op = urllib.parse.urlparse(origin)
+        except Exception:
+            return False
+        if op.scheme != "http":
+            return False
+        if (op.hostname or "") not in ("127.0.0.1", "localhost", "::1"):
+            return False
+        return op.port == self._server_port()   # 浏览器同源 Origin 必带端口；缺端口视为非法
+
     def _cors_headers(self):
-        """CORS 收紧：只回显本机来源（localhost / 127.0.0.1）的 Origin；其它来源不发头。
-        前端与探针都跑在 8766 同源上，不依赖 CORS 头；收紧后外部网页的 JS
+        """CORS 收紧：只回显精确同源 Origin；其它来源不发头。
+        前端与探针都跑在本服务同源上，不依赖 CORS 头；收紧后外部网页的 JS
         无法读取本机 API 响应（防恶意页面读学习数据 / 删模型 / 驱动本地 LLM）。"""
         origin = self.headers.get("Origin") or ""
-        try:
-            host = urllib.parse.urlparse(origin).hostname or ""
-        except Exception:
-            host = ""
-        if origin and host in ("localhost", "127.0.0.1"):
+        if origin and self._origin_allowed(origin):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
 
@@ -150,13 +176,19 @@ class Handler(BaseHTTPRequestHandler):
             return h.split("]")[0] + "]"
         return h.rsplit(":", 1)[0] if ":" in h else h
 
-    def _auth_gate(self, path):
+    def _auth_gate(self, path, method="GET"):
         """MU-1：用户身份准入。私有接口无有效 X-User-Token → 401 NOT_LOGIN 并返回 False；
         有 token → 绑定当前线程用户（ThreadingHTTPServer 每请求一线程，set_current 线程内生效）。
-        公开接口不校验身份；带了 token 也绑定（统计/日志口径统一）。"""
+        公开接口不校验身份；带了 token 也绑定（统计/日志口径统一）。
+        R8 WP6（P2-10）：控制面写操作（模型下载/取消/删除/激活、runtime 写）也要求登录；
+        GET 列表/状态保持公开（登录前展示脱敏安装状态）。"""
         token = self.headers.get("X-User-Token") or ""
         uid = uid_for_token(token)
-        if any(path.startswith(p) for p in PRIVATE_API_PREFIXES):
+        need_auth = any(path.startswith(p) for p in PRIVATE_API_PREFIXES)
+        if not need_auth and method in ("POST", "DELETE", "PATCH") \
+                and _CONTROL_PLANE_WRITE_RE.match(path):
+            need_auth = True
+        if need_auth:
             if not uid:
                 self.send_json({"error": "未登录或用户不存在，请重新选择用户",
                                 "code": "NOT_LOGIN"}, 401)
@@ -172,8 +204,8 @@ class Handler(BaseHTTPRequestHandler):
             return False
         origin = (self.headers.get("Origin") or "").strip()
         if origin:
-            op = urllib.parse.urlparse(origin)
-            if op.scheme != "http" or (op.hostname or "") not in ("127.0.0.1", "localhost", "::1"):
+            # R8 WP6（P2-10）：精确同源白名单（同机其它 localhost 端口一律拒绝）
+            if not self._origin_allowed(origin):
                 self.send_json({"error": "forbidden origin", "code": "FORBIDDEN_ORIGIN"}, 403)
                 return False
         elif (self.headers.get("Sec-Fetch-Site") or "") == "cross-site":
@@ -275,14 +307,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         # FIX-08 §8.2：预检也校验 Origin——非法 Origin 不发 CORS 允许头（预检失败被浏览器拦下）
+        # R8 WP6（P2-10）：精确同源白名单（同机其它 localhost 端口一律拒绝）
         origin = (self.headers.get("Origin") or "").strip()
-        if origin:
-            op = urllib.parse.urlparse(origin)
-            if op.scheme != "http" or (op.hostname or "") not in ("127.0.0.1", "localhost", "::1"):
-                self.send_response(403)
-                self.send_header("Content-Length", "0")
-                self.end_headers()
-                return
+        if origin and not self._origin_allowed(origin):
+            self.send_response(403)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self.send_response(204)
         self._cors_headers()  # 外部来源无 ACAO → 预检失败，浏览器拦下
         # P2-3 模型库删除接口：前端 fetch DELETE /api/models/{id}，CORS 需放行 DELETE
@@ -316,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         # MU-1：私有接口须带有效 X-User-Token，否则 401
-        if not self._auth_gate(path):
+        if not self._auth_gate(path, "GET"):
             return
         # 阶段 B1：路由表在 api/routes_get.py（dispatch 返回 True=已处理）；
         # 未命中 → 静态文件托管（下面原逻辑）
@@ -382,7 +413,7 @@ class Handler(BaseHTTPRequestHandler):
             length = 0
         raw = self.rfile.read(length) if 0 < length <= 64 * 1024 else b""
         # MU-1：私有接口须带有效 X-User-Token，否则 401
-        if not self._auth_gate(path):
+        if not self._auth_gate(path, "DELETE"):
             return
         # 阶段 B1：路由表在 api/routes_delete.py
         routes_delete.dispatch_delete(self, path, raw)
@@ -409,7 +440,7 @@ class Handler(BaseHTTPRequestHandler):
         if length < 0 or length > 64 * 1024:
             return self.send_json({"error": "请求体过大", "code": "INVALID_BODY"}, 400)
         raw = self.rfile.read(length) if length else b""
-        if not self._auth_gate(path):
+        if not self._auth_gate(path, "PATCH"):
             return
         routes_post._patch_user(self, path, raw)
 
@@ -450,7 +481,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"error": "请求体过大", "code": "INVALID_BODY"}, 400)
         raw = self.rfile.read(length) if length else b""
         # MU-1：私有接口须带有效 X-User-Token，否则 401（放在读完 body 之后，避免残留请求体污染连接）
-        if not self._auth_gate(path):
+        if not self._auth_gate(path, "POST"):
             return
         # 阶段 B1：路由表在 api/routes_post.py（BE-08 路由表分发，异常统一走 do_POST 出口）
         routes_post.dispatch_post(self, path, raw)

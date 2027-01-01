@@ -26,12 +26,14 @@ import { resetVoiceSettings, applySettingsToUI } from '../services/settings/voic
 
 import { renderDataOverview, renderUserMgr } from '../services/settings/data.js'; // F4：data pane 条件渲染随 settings 壳走
 import { getAuth } from '../core/auth.js';
+import { esc, toast } from '../core/dom.js'; // R8 WP7：关于页许可说明渲染 + 读取失败提示
 
 // 2026-12-30 修复（用户反馈）：设置页 Tab 切到「数据」时原先不触发渲染——
 // user-mgr / data-stats 永远停在「⬇ 读取中…」，用户看不到用户管理（含切换用户）与数据概览。
 // 现由 main.js 的 Tab 切换处理器调用这两个函数（见下方 onSettingsTab）。
 // 「关于」页：回填当前用户 chip。
 export function renderAboutInfo() {
+  bindAboutExtras(); // R8 WP7：许可/快捷键入口只挂一次
   const chip = document.querySelector('#about-user-row .chip');
   if (!chip) return;
   const a = getAuth();
@@ -43,6 +45,40 @@ export function renderAboutInfo() {
     const vc = document.getElementById('about-version');
     if (vc) vc.textContent = 'v' + String(v);
   }).catch(() => {});
+}
+
+// R8 WP7（§9.1C）：关于页「第三方许可」与「快捷键」入口——监听只挂一次。
+let _aboutExtrasBound = false;
+function bindAboutExtras() {
+  if (_aboutExtrasBound) return;
+  _aboutExtrasBound = true;
+  const btnN = document.getElementById('btn-notices');
+  const body = document.getElementById('notices-body');
+  if (btnN && body) btnN.addEventListener('click', async () => {
+    if (!body.hidden) { body.hidden = true; btnN.textContent = '查看第三方许可说明'; return; }
+    btnN.textContent = '⬇ 读取中…';
+    try {
+      const r = await fetch('/api/notices', { signal: AbortSignal.timeout(5000) });
+      const j = await r.json();
+      if (j && j.markdown) {
+        // 无第三方 markdown 渲染库：整体转义后放进 <pre>，表格按原文显示（离线、零依赖）
+        body.innerHTML = `<pre class="notices-pre">${esc(j.markdown)}</pre>`;
+        body.hidden = false;
+        btnN.textContent = '收起第三方许可说明';
+      } else {
+        throw new Error((j && j.code) || '读取失败');
+      }
+    } catch (e) {
+      btnN.textContent = '查看第三方许可说明';
+      toast(`⚠ 许可文件读取失败：${e.message || e}`, 'warn');
+    }
+  });
+  const btnS = document.getElementById('btn-shortcuts');
+  if (btnS) btnS.addEventListener('click', async () => {
+    // 动态 import 避免与 shortcuts.js 的循环引用（shortcuts.js 顶层引本模块的 dataExport）
+    const mod = await import('../core/shortcuts.js');
+    mod.openHelp();
+  });
 }
 export function onSettingsTab(pane) {
   if (pane === 'data') {

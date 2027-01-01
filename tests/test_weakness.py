@@ -44,12 +44,16 @@ def _req(base, method, path, body=None, token=None):
 def _seed_user(base, token):
     """给测试用户铺四路信号：错题×2类、遗忘词、低分目标句、低分听读句。"""
     # 1) 语法错题：过去式（同条合并 count=2）+ 冠词
+    # R8 §2.3：分类兜底已移除，画像只认自带 cat 的错题 → 种子按新契约带 cat+catSource
     _req(base, "POST", "/api/mistakes",
-         {"orig": "I goed home", "fixed": "I went home", "why": "应用过去式"}, token=token)
+         {"orig": "I goed home", "fixed": "I went home", "why": "应用过去式",
+          "cat": "past_tense", "catSource": "rule"}, token=token)
     _req(base, "POST", "/api/mistakes",
-         {"orig": "I goed home", "fixed": "I went home", "why": "应用过去式"}, token=token)
+         {"orig": "I goed home", "fixed": "I went home", "why": "应用过去式",
+          "cat": "past_tense", "catSource": "rule"}, token=token)
     _req(base, "POST", "/api/mistakes",
-         {"orig": "a apple", "fixed": "an apple", "why": "冠词用 an"}, token=token)
+         {"orig": "a apple", "fixed": "an apple", "why": "冠词用 an",
+          "cat": "articles", "catSource": "rule"}, token=token)
     # 2) SRS 遗忘：答 dont（level=0、misses=1、due=今天 → 计入）
     _req(base, "POST", "/api/reviews", {"word": "barista", "result": "dont"}, token=token)
     # 3) 课时记录：目标句低分（bestScore 70 < 85，advisory=false）

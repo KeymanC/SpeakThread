@@ -139,26 +139,14 @@ def _half_life(age_days, half=14):
 
 def classify_mistake(item, rules):
     """错题 → 弱点标签 id。
-    FIX-R5-04（v0.7.12）：① 错题自带 cat（来自 lingo.GRAMMAR_RULES 第 4 元素，前端 postMistake 透传）
-    且 cat 在规则表里 → 直接用（权威口径）；
-    ② 旧错题（无 cat）兜底：zh 关键词命中 why/fixed，en 正则命中 orig，按规则表顺序取第一个命中；
-    都不命中 → None（不计入，宁可漏记不误记）。"""
+    R8 WP2 §2.3（评审 P1-02）：只认错题自带且过枚举的 cat（写入端 /api/mistakes 已校验，
+    来源 catSource=rule/llm/classifier）。旧版的「整句关键词兜底」已按契约移除——
+    拿不准 → None，不进入推荐（AC-WP2-03：宁可漏记不误记，低置信项显示待复核）。"""
     known = {r.get("id") for r in (rules.get("rules") or []) if isinstance(r, dict)}
     known |= set((rules.get("special") or {}).keys())
     cat = str(item.get("cat") or "").strip()
     if cat and cat in known:
         return cat
-    why = str(item.get("why") or "")
-    fixed = str(item.get("fixed") or "")
-    orig = str(item.get("orig") or "")
-    blob_zh = why + " " + fixed
-    for r in rules.get("rules") or []:
-        for kw in r.get("zh") or []:
-            if kw and kw in blob_zh:
-                return r["id"]
-        pat = r.get("en") or ""
-        if pat and re.search(pat, orig, re.IGNORECASE):
-            return r["id"]
     return None
 
 
@@ -363,7 +351,7 @@ def record_event(rules, payload, cache, log):
         if isinstance(e, dict) and e.get("eventId") == eid:
             return {"ok": True, "duplicate": True, "eventId": eid}, 200
     ev = {"eventId": eid, "type": etype, "weakness": tag, "correct": correct,
-          "source": source, "at": _now_iso()}
+          "source": source, "at": _now_iso(), "taxonomyVersion": 2}  # §2.3：新事件统一盖 v2
     log["events"].append(ev)
     if len(log["events"]) > WEAKNESS_LOG_MAX:
         log["events"] = log["events"][-WEAKNESS_LOG_MAX:]

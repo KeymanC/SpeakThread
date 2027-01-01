@@ -38,7 +38,8 @@ export async function apiPost(path, body, timeout, quiet) {
     try { d = await r.json(); } catch (_) {}
     const msg = d.error || `请求失败（${r.status}）`;
     if (!quiet) toast(msg, 'error');
-    throw Object.assign(new Error(msg), { code: d.code, field: d.field });
+    // detail：服务端附加字段（criteria/got 等）透传给调用方（R8 WP2 结课缺口提示用）
+    throw Object.assign(new Error(msg), { code: d.code, field: d.field, detail: d });
   }
   return r.json();
 }

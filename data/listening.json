@@ -89,7 +89,7 @@
       "scene": "💬 日常闲聊",
       "en": "It's been a long week, to be honest.",
       "zh": "说实话，这周真够长的。",
-      "tip": "to be honest 常整体读成 /təbiːhɑːnst/。"
+      "tip": "honest 的 h 不发音，读 /ˈɑːnɪst/；to be honest 常整体读成 /tə bi ˈɑːnɪst/。"
     },
     {
       "id": "d11",
@@ -143,7 +143,7 @@
       "scene": "🎉 聚会",
       "en": "Cheers! It's great to see you.",
       "zh": "干杯！很高兴见到你。",
-      "tip": "Cheers 读 /tʃɪəz/，别读成 chair。"
+      "tip": "Cheers 美音读 /tʃɛrz/，别读成 chair。"
     },
     {
       "id": "d17",
@@ -440,7 +440,7 @@
       "scene": "🏫 教室",
       "en": "When is the homework due?",
       "zh": "作业什么时候截止？",
-      "tip": "due 读 /djuː/，别读成 doo。"
+      "tip": "due 美音读 /duː/（英音才读 /djuː/），别读成 doo。"
     },
     {
       "id": "s04",
@@ -458,7 +458,7 @@
       "scene": "🏫 教室",
       "en": "Could you give me some feedback on my essay?",
       "zh": "能给我的论文一些反馈吗？",
-      "tip": "feedback 重音在 -BACK，essay 重音首音节。"
+      "tip": "feedback 重音在 FEED-，essay 重音在首音节。"
     },
     {
       "id": "s06",
@@ -467,7 +467,7 @@
       "scene": "🏫 教室",
       "en": "I couldn't finish the reading because the vocabulary was too difficult.",
       "zh": "阅读没做完，因为词汇太难了。",
-      "tip": "vocabulary 重音在 -B-，finish the 的 sh 清楚。"
+      "tip": "vocabulary 重音在 -CAB-，finish the 的 sh 清楚。"
     },
     {
       "id": "s07",
@@ -485,7 +485,7 @@
       "scene": "🏫 教室",
       "en": "Would it be possible to get an extension on the deadline?",
       "zh": "能宽限一下截止日期吗？",
-      "tip": "extension 重音在 -TEN-，deadline 重音在 -LINE。"
+      "tip": "extension 重音在 -TEN-，deadline 重音在 DEAD-。"
     },
     {
       "id": "s09",
@@ -674,7 +674,7 @@
       "scene": "✈️ 机场",
       "en": "I have a connecting flight, so please check my bag.",
       "zh": "我是中转航班，请帮我确认行李。",
-      "tip": "connecting 重音在 -fect-，check my bag 的 ck 干脆。"
+      "tip": "connecting 重音在 -NECT-，check my bag 的 ck 干脆。"
     },
     {
       "id": "t06",
@@ -683,7 +683,7 @@
       "scene": "🏨 酒店前台",
       "en": "Does the room rate include free Wi-Fi?",
       "zh": "房价包含免费 Wi-Fi 吗？",
-      "tip": "include 重音在 -CLUDE，access 双音节读准。"
+      "tip": "include 重音在 -CLUDE。"
     },
     {
       "id": "t07",
@@ -737,7 +737,7 @@
       "scene": "🗺️ 街头",
       "en": "Turn left at the corner and go straight ahead.",
       "zh": "在拐角处左转，一直往前走。",
-      "tip": "straight 的 gh 不发音，ahead 首音重读。"
+      "tip": "straight 的 gh 不发音，ahead 重音在 -HEAD。"
     },
     {
       "id": "t13",
@@ -746,7 +746,7 @@
       "scene": "✈️ 机场",
       "en": "I seem to have missed my connection because of the delay.",
       "zh": "好像因为延误我错过了中转航班。",
-      "tip": "missed my 的 t 吞音，connection 重音在 -REC-。"
+      "tip": "missed my 的 t 吞音，connection 重音在 -NEC-。"
     },
     {
       "id": "t14",

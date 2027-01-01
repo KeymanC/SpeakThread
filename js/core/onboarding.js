@@ -44,7 +44,7 @@ const CSS = `
 .onb-fix:hover{background:rgba(108,140,255,.1)}
 .onb-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .onb-foot button{font-size:13px;padding:8px 16px;border-radius:10px;border:1px solid var(--line,#ddd);
-  background:var(--panel,#fff);cursor:pointer}
+  background:var(--panel,#fff);color:var(--text,#222);cursor:pointer}
 .onb-foot .onb-primary{background:var(--accent,#4f79ff);border-color:var(--accent,#4f79ff);color:#fff}
 .onb-foot button:hover{filter:brightness(1.05)}
 `;

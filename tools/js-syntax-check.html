@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><body><pre id="out">loading…</pre>
+<script type="module">
+const files = [
+  '../js/core/api.js',
+  '../js/services/lessonMode.js',
+  '../js/pages/chat/lessonDebrief.js',
+  '../js/pages/courses.js',
+  '../js/pages/chat/session.js',
+];
+const lines = [];
+for (const f of files) {
+  try {
+    await import(f);
+    lines.push('OK(loaded)  ' + f);
+  } catch (e) {
+    if (e instanceof SyntaxError) lines.push('SYNTAX  ' + f + '  :: ' + e.message);
+    else lines.push('RUNTIME ' + f + '  :: ' + (e && e.message ? e.message.slice(0, 200) : String(e)));
+  }
+}
+document.getElementById('out').textContent = lines.join('\n');
+</script>
+</body></html>

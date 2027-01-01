@@ -35,6 +35,7 @@ from model_runtime import check_local_model_guard  # M-04：本地模型守卫�
 from download_manager import DOWNLOAD_MGR  # M-04/M-07：下载任务管理器（持久化/真取消/断点续传）
 from env_check import env_repair as _env_repair_handler  # noqa: F401  环境修复
 from weakness import load_rules, load_weakness_cache, load_weakness_log, recompute, record_event, save_weakness, save_weakness_log, empty_cache  # noqa: F401  FEAT-02 弱点画像
+from version import APP_VERSION  # R8 WP5：/api/restore 版本比对告警用（与 /api/health 同源）
 
 # FEAT-R3-01：纠错健康度计数器（进程内，不持久化；/api/health.metrics.grammar 读取）
 _GRAMMAR_METRICS = {"clean": 0, "issue": 0, "unverified": 0, "llm_error": 0, "guard_dropped": 0,
@@ -334,6 +335,11 @@ def _post_progress(self, path, raw):
         return self.send_json(e.to_dict(), e.status)
     # 字段：activity(chat/vocab/course)、mins(学习分钟)、rounds(对话轮)、sets(词组数)
     activity = payload.get("activity", "")
+    # R8 WP2（§2.4 结课契约）：activity=lesson_complete 走「证据结课」独立通道——
+    # 校验学习证据（真实轮次/目标句练习/小测记录）才记 day.lessons，
+    # 不再依赖「聊天轮次自动记完成」的旧口径（旧口径保留给未切换的旧客户端）。
+    if activity == "lesson_complete":
+        return _handle_lesson_complete(self, payload)
     # P2-4 计数口径：演示回复（noTrans）不计 rounds，只计真实回复轮数
     real_reply = payload.get("real_reply", False)
     rounds_count = rounds if real_reply else 0
@@ -374,9 +380,11 @@ def _post_progress(self, path, raw):
             day["activity"] = activity or day.get("activity", "")
             day["date"] = today_date()
             # F-2 课程进度：记录课时完成标记（按 course 索引累加）
-            # BUG-01：课时练习期间的每轮真实对话（activity=chat + course_idx/lesson_idx）
-            # 也写回课时完成标记——抽屉/课程卡与后端同一口径，不再"聊 7 轮仍 0/3"。
-            if course_idx is not None:
+            # R8 WP2（§2.4 结课契约）：activity=chat 的课时轮次不再自动写 day.lessons——
+            # 「学习活动」与「完成证据」拆开：chat 只计时长/轮数；完成必须由
+            # activity=lesson_complete 带学习证据（真实轮次/目标句练习/小测记录）走
+            # _handle_lesson_complete 校验后写入。course/vocab 等旧口径保留。
+            if course_idx is not None and activity != "chat":
                 # FIX-09：course_idx/lesson_idx 已在上面 parse_int 校验（0~999）
                 # 用 dict 结构存已完成课时（按课程索引累加，不按天重置）
                 lessons_done = day.get("lessons") or {}
@@ -1424,87 +1432,190 @@ def _post_chats_report(self, path, raw):
         write_json_atomic(current_file("chats.json"), d)
     return self.send_json({"ok": True, "report": report, "degraded": degraded, "reason": reason})
 
+# R8 WP5（P1-10/B-01）：恢复信封已识别的 data 段清单——未知键只告警不拒绝（向后兼容）
+_RESTORE_KNOWN_SECTIONS = {"progress", "reviews", "chats", "lessonRuns", "weakness",
+                           "weaknessLog", "grammarFeedback", "mistakes", "customAgents",
+                           "dictFeedback", "quizAttempts", "frontend", "wordbook",
+                           "favorites", "settings"}
+
+
+def _restore_wrap_list(value, keys, warnings, label):
+    """把「{...:[...]} 对象 / 裸数组 / 缺失」三种形态归一成 {key: [...]}；
+    非 dict 条目剔除并告警。返回 None 表示该段不存在。"""
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        lst = value.get(keys)
+        if lst is None:
+            warnings.append(f"{label} 缺 {keys} 数组——按空骨架恢复")
+            return {keys: []}
+        if not isinstance(lst, list):
+            raise ValueError(f"{label}.{keys} 须为数组")
+        good = [x for x in lst if isinstance(x, dict)]
+        if len(good) != len(lst):
+            warnings.append(f"{label} 剔除了 {len(lst) - len(good)} 条非对象记录")
+        return {keys: good}
+    if isinstance(value, list):
+        good = [x for x in value if isinstance(x, dict)]
+        if len(good) != len(value):
+            warnings.append(f"{label} 剔除了 {len(value) - len(good)} 条非对象记录")
+        return {keys: good}
+    raise ValueError(f"{label} 须为对象或数组")
+
+
 def _post_restore(self, path, raw):
     # FIX-12（M3）：导入恢复 / 清空数据（前端组装的整包备份走这里）
-    # ------------------------------------------------------------------
+    # R8 WP5（AC-WP5-01）：v3 信封（kind=speakthread-backup）+ 旧 format 兼容；
+    # 先全量校验（校验失败零落盘）→ 留现场 → 逐段落盘；中途失败从现场回滚。
     try:
         payload = self._read_json_body(raw)
     except ApiError as e:
         return self.send_json(e.to_dict(), e.status)
-    if payload.get("format") != "lingoleap-backup":
-        return self.send_json({"error": "不是 SpeakThread 备份文件（format 须为 lingoleap-backup）",
+    # 信封识别：v3 认 kind；旧备份认 format（两者都缺 → 不是本应用备份）
+    if payload.get("kind") != "speakthread-backup" and payload.get("format") != "lingoleap-backup":
+        return self.send_json({"error": "不是 SpeakThread 备份文件（kind 须为 speakthread-backup，"
+                                        "或旧格式 format=lingoleap-backup）",
                                "code": "BAD_BACKUP"}, 422)
     try:
-        sv = int(payload.get("schemaVersion") or 1)
+        sv = int(payload.get("schemaVersion") or payload.get("version") or 1)
     except (TypeError, ValueError):
         return self.send_json({"error": "schemaVersion 非法", "code": "BAD_BACKUP"}, 422)
-    # 评审BUG-05（P0-5）：备份 v2 = v1 结构 + frontend 段（localStorage 白名单）。
-    # 后端只认识并恢复 data 里的 progress/reviews/chats 等段，frontend 段
-    # 由前端自行回填 localStorage，这里不校验也不落盘（不报 422）。
-    if sv > 2:
-        return self.send_json({"error": f"备份版本过新（schemaVersion={sv}），当前只支持 v1/v2",
+    if sv > 3:
+        return self.send_json({"error": f"备份版本过新（schemaVersion={sv}），当前只支持 v1~v3",
                                "code": "BAD_BACKUP"}, 422)
     data = payload.get("data")
     if not isinstance(data, dict):
         return self.send_json({"error": "data 缺失或不是对象", "code": "BAD_BACKUP"}, 422)
-    # MU-4：备份的用户归属校验——备份文件里的 userId 与当前登录用户不一致时 422；
-    # 前端弹确认框（「这是 XX 的备份，导入到你自己账号？」），确认后带 force:true 重发。
-    # 老备份（v1，无 userId 字段）不做校验，保持向后兼容。
+    warnings = []
+    # 版本比对：不匹配只告警（跨版本导入允许），不拒绝
+    appv = payload.get("appVersion") or payload.get("app")
+    if appv and appv != APP_VERSION:
+        warnings.append(f"备份版本 appVersion={appv} 与当前 {APP_VERSION} 不一致（仍可恢复）")
+    # 未知段：告警不拒绝（旧工具/前端可能有附加段）
+    unknown = sorted(set(data) - _RESTORE_KNOWN_SECTIONS)
+    if unknown:
+        warnings.append(f"忽略未知数据段：{', '.join(unknown)}")
+    # MU-4：备份的用户归属校验——v3 的 user.id 或旧字段 userId；不一致且未 force → 422。
+    # 老备份（无 user/userId）不做校验，保持向后兼容。
     b_user = payload.get("userId")
+    u_seg = payload.get("user")
+    if isinstance(u_seg, dict) and u_seg.get("id"):
+        b_user = b_user or u_seg.get("id")
     if b_user and b_user != current_uid() and not payload.get("force"):
         return self.send_json({"error": f"这份备份属于用户 {b_user}，与你当前账号不一致",
                                "code": "BACKUP_USER_MISMATCH", "field": "userId"}, 422)
-    progress = data.get("progress")
-    reviews = data.get("reviews")
-    chats = data.get("chats")
-    if progress is not None and not isinstance(progress, dict):
-        return self.send_json({"error": "data.progress 须为对象", "code": "BAD_BACKUP"}, 422)
-    if reviews is not None and not isinstance(reviews, dict):
-        return self.send_json({"error": "data.reviews 须为对象", "code": "BAD_BACKUP"}, 422)
-    if chats is not None and not isinstance(chats, list):
-        return self.send_json({"error": "data.chats 须为数组", "code": "BAD_BACKUP"}, 422)
+    # ---------------- 全量校验 + 归一（零落盘：这一步任何失败都不写任何文件） ----------------
     try:
-        # 恢复前留现场（data/backups/pre-restore-<ts>/）
-        bdir = backup_current_set(f"pre-restore-{time.strftime('%Y%m%d-%H%M%S')}")
-        with user_lock("progress.json"):
-            p = migrate_progress(dict(progress or {}))
-            # 恢复的进度按 v2 口径落盘：补 day/streak 骨架，避免前端读到残缺
-            p.setdefault("day", {"mins": 0, "rounds": 0, "sets": 0,
-                                 "date": today_date(), "activity": None,
-                                 "streak": {"days": [], "lastDate": None, "count": 0}})
-            p.setdefault("mins", 0); p.setdefault("sets", 0); p.setdefault("rounds", 0)
-            write_json_atomic(current_file("progress.json"), p)
-        with user_lock("reviews.json"):
-            write_json_atomic(current_file("reviews.json"), dict(reviews or {}))
-        with user_lock("chats.json"):
-            cl = {"schemaVersion": 1,
-                  "chats": [c for c in (chats or []) if isinstance(c, dict)][:200]}
-            write_json_atomic(current_file("chats.json"), cl)
-        # FEAT-01：课时记录（可选字段）——旧备份没有此字段 → 按空骨架落盘（缺省视为空）；
-        # 有则逐条轻校验（id/courseId 必备），超出上限从最旧裁剪
+        progress = data.get("progress")
+        reviews = data.get("reviews")
+        chats = data.get("chats")
+        if progress is not None and not isinstance(progress, dict):
+            raise ValueError("data.progress 须为对象")
+        if reviews is not None and not isinstance(reviews, dict):
+            raise ValueError("data.reviews 须为对象")
+        if chats is not None and not isinstance(chats, list):
+            raise ValueError("data.chats 须为数组")
         lr = data.get("lessonRuns")
         runs = []
         if isinstance(lr, list):
             runs = [x for x in lr if isinstance(x, dict) and x.get("id") and x.get("courseId")]
+            if len(runs) != len(lr):
+                warnings.append(f"lessonRuns 剔除了 {len(lr) - len(runs)} 条缺 id/courseId 的记录")
             runs = sorted(runs, key=lambda x: str(x.get("endedAt") or ""), reverse=True)[:LESSON_RUNS_MAX]
             runs.reverse()  # 文件内按时间升序存放（与追加口径一致）
-        with user_lock("lesson_runs.json"):
-            write_json_atomic(current_file("lesson_runs.json"), {"schemaVersion": 1, "runs": runs})
-        # FEAT-02：弱点画像与事件日志（可选字段，派生数据）——旧备份没有 → 按空骨架落盘；
-        # 有则轻校验后恢复（损坏/缺失一律按空，下次事件重算即可重建）
+        elif lr is not None:
+            raise ValueError("data.lessonRuns 须为数组")
+        # 弱点画像（派生数据）：非 dict/缺 scoreCache → 空骨架 + 告警
         wk = data.get("weakness")
+        wk_ok = isinstance(wk, dict) and isinstance(wk.get("scoreCache"), dict)
+        if wk is not None and not wk_ok:
+            warnings.append("weakness 结构不完整——按空画像恢复（下次事件重算即可重建）")
+        # 弱点日志：v1 的 {} → 归一 {events:[]}；条目缺 eventId 剔除
         wkl = data.get("weaknessLog")
-        if isinstance(wk, dict) and isinstance(wk.get("scoreCache"), dict):
-            with user_lock("weakness.json"):
-                save_weakness(wk)
-        else:
-            with user_lock("weakness.json"):
-                save_weakness(empty_cache())
+        if wkl == {} or (isinstance(wkl, dict) and not wkl.get("events") and wkl):
+            warnings.append("weaknessLog 为空对象——已归一为空日志骨架")
         events = [x for x in (wkl.get("events") if isinstance(wkl, dict) else None or [])
                   if isinstance(x, dict) and x.get("eventId")]
-        with user_lock("weakness_log.json"):
-            save_weakness_log({"schemaVersion": 1, "events": events[-200:]})
-        return self.send_json({"ok": True, "restored": True, "backup": bdir})
+        if isinstance(wkl, dict) and len(events) != len(wkl.get("events") or []):
+            warnings.append("weaknessLog 剔除了缺 eventId 的事件")
+        # 纠错反馈（JSONL 段）
+        gf = data.get("grammarFeedback")
+        gf_list = []
+        if isinstance(gf, list):
+            gf_list = [x for x in gf if isinstance(x, dict)]
+            if len(gf_list) != len(gf):
+                warnings.append("grammarFeedback 剔除了非对象记录")
+        elif gf is not None:
+            raise ValueError("data.grammarFeedback 须为数组")
+        # R8 WP5 新增段（旧备份没有 → 按空骨架落盘，与 lessonRuns 同口径）
+        mk = _restore_wrap_list(data.get("mistakes"), "items", warnings, "mistakes")
+        ca = _restore_wrap_list(data.get("customAgents"), "scenes", warnings, "customAgents")
+        df = _restore_wrap_list(data.get("dictFeedback"), "entries", warnings, "dictFeedback")
+        qa = _restore_wrap_list(data.get("quizAttempts"), "attempts", warnings, "quizAttempts")
+        if mk is None: mk = {"items": []}
+        if ca is None: ca = {"schemaVersion": 1, "scenes": []}
+        if df is None: df = {"entries": []}
+        if qa is None: qa = {"schemaVersion": 1, "attempts": []}
+        # ---------------- 留现场（data/users/<uid>/backups/pre-restore-<ts>/） ----------------
+        bdir = backup_current_set(f"pre-restore-{time.strftime('%Y%m%d-%H%M%S')}")
+        # ---------------- 逐段落盘；中途失败 → 从现场回滚已写文件 ----------------
+        # 计划表：(文件名, 锁名, 落盘内容, 是否 JSONL 文本)
+        chats_keep = [c for c in (chats or []) if isinstance(c, dict)][:200]
+        p = migrate_progress(dict(progress or {}))
+        # 恢复的进度按 v2 口径落盘：补 day/streak 骨架，避免前端读到残缺
+        p.setdefault("day", {"mins": 0, "rounds": 0, "sets": 0,
+                             "date": today_date(), "activity": None,
+                             "streak": {"days": [], "lastDate": None, "count": 0}})
+        p.setdefault("mins", 0); p.setdefault("sets", 0); p.setdefault("rounds", 0)
+        plan = [
+            ("progress.json", "progress.json", p, False),
+            ("reviews.json", "reviews.json", dict(reviews or {}), False),
+            ("chats.json", "chats.json",
+             {"schemaVersion": 1, "chats": chats_keep}, False),
+            ("lesson_runs.json", "lesson_runs.json", {"schemaVersion": 1, "runs": runs}, False),
+            ("weakness.json", "weakness.json", wk if wk_ok else empty_cache(), False),
+            ("weakness_log.json", "weakness_log.json", {"schemaVersion": 1, "events": events[-200:]}, False),
+            ("mistakes.json", "mistakes.json", mk, False),
+            ("custom_agents.json", "custom_agents.json", ca, False),
+            ("dict_feedback.json", "dict_feedback.json", df, False),
+            ("quiz_attempts.json", "quiz_attempts.json", qa, False),
+            ("grammar_feedback.jsonl", "grammar_feedback.jsonl",
+             "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in gf_list), True),
+        ]
+        written = []
+        try:
+            for name, lockname, content, is_text in plan:
+                with user_lock(lockname):
+                    if is_text:
+                        current_file(name).write_text(content, encoding="utf-8")
+                    else:
+                        write_json_atomic(current_file(name), content)
+                written.append(name)
+        except Exception as e:
+            # 回滚：现场里有的 → 拷回；现场里没有（原先不存在）→ 删掉刚写入的
+            rolled = []
+            for name in written:
+                src = Path(bdir) / name
+                dst = current_file(name)
+                try:
+                    if src.exists():
+                        shutil.copy2(src, dst)
+                    elif dst.exists():
+                        dst.unlink()
+                    rolled.append(name)
+                except OSError:
+                    pass
+            return self.send_json({"error": f"恢复失败（已回滚 {len(rolled)}/{len(written)} 个文件）：{e}",
+                                   "code": "RESTORE_FAILED", "rolledBack": rolled, "backup": bdir}, 500)
+        return self.send_json({"ok": True, "restored": True, "backup": bdir,
+                               "schemaVersion": sv, "warnings": warnings,
+                               "counts": {"chats": len(chats_keep),
+                                          "lessonRuns": len(runs), "mistakes": len(mk["items"]),
+                                          "customAgents": len(ca["scenes"]), "dictFeedback": len(df["entries"]),
+                                          "quizAttempts": len(qa["attempts"]), "grammarFeedback": len(gf_list)}})
+    except ValueError as e:
+        # 校验期失败 → 422，零落盘（AC-WP5-01：校验失败不能改任何文件）
+        return self.send_json({"error": f"备份内容不合法：{e}", "code": "BAD_BACKUP"}, 422)
     except Exception as e:
         return self.send_json({"error": f"恢复失败：{e}", "code": "RESTORE_FAILED"}, 500)
 
@@ -1655,6 +1766,19 @@ def _post_data_reset(self, path, raw):
             # FEAT-01：课时记录随「清空全部」一并清（骨架与 load_lesson_runs 一致）
             with user_lock("lesson_runs.json"):
                 write_json_atomic(current_file("lesson_runs.json"), {"schemaVersion": 1, "runs": []})
+            # R8 WP5（P1-10）：「清空全部」口径补齐——小测记录/查词反馈/弱点画像与日志/
+            # 纠错反馈 一并清（骨架与各自 load 口径一致；派生数据清空后由事件重建）
+            with user_lock("quiz_attempts.json"):
+                write_json_atomic(current_file("quiz_attempts.json"), {"schemaVersion": 1, "attempts": []})
+            with user_lock("dict_feedback.json"):
+                write_json_atomic(current_file("dict_feedback.json"), {"entries": []})
+            with user_lock("weakness.json"):
+                save_weakness(empty_cache())
+            with user_lock("weakness_log.json"):
+                save_weakness_log({"schemaVersion": 1, "events": []})
+            gf = current_file("grammar_feedback.jsonl")
+            if gf.exists():
+                safe_unlink(gf)
         return self.send_json({"ok": True, "reset": scope, "backup": bdir})
     except Exception as e:
         return self.send_json({"error": f"清空失败：{e}", "code": "INTERNAL"}, 500)
@@ -2161,7 +2285,14 @@ def _post_stt_transcribe(self, path, raw):
             "POST", endpoint + "/audio/transcriptions", data=body,
             headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
             timeout=120)
-        return self.send_bytes(resp_body, rctype)
+        # R8 WP6（P2-10/B-08）：外部 STT 响应必须是 JSON——上游的 HTML 错误页/
+        # 代理页不再原样透传给前端；统一解析后以 application/json 返回。
+        try:
+            parsed = json.loads(resp_body.decode("utf-8", "replace"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return self.send_json({"error": "外部语音识别服务返回了无效响应（非 JSON），请检查服务端地址",
+                                   "code": "UPSTREAM_ERROR"}, 502)
+        return self.send_json(parsed)
     except Exception as e:
         # BE-01：补 code（外部 STT 服务故障 → UPSTREAM_ERROR）
         return self.send_json({"error": str(e), "code": "UPSTREAM_ERROR"}, 502)
@@ -2314,7 +2445,17 @@ def _post_mistakes(self, path, raw):
     why = (payload.get("why") or "").strip()[:200]
     scene = (payload.get("scene") or "").strip()[:40]
     # FIX-R5-04（v0.7.12）：可选 cat=弱点分类 id（来自 lingo.GRAMMAR_RULES 第 4 元素），弱点画像优先用它归类
+    # R8 WP2 §2.3（评审 P1-02）：cat 必须过枚举校验——非法值 400，不再照单全收；
+    # catSource（rule/llm/classifier/none）可选，同样枚举校验；带合法 cat 的条目盖 taxonomyVersion=2
     cat = str(payload.get("cat") or "").strip()[:32]
+    if cat and cat not in _cat_enum():
+        return self.send_json({"error": f"cat 不在错误分类枚举（{len(_cat_enum())} 类）：{cat}",
+                               "code": "INVALID_FIELD", "field": "cat"}, 400)
+    cat_source = str(payload.get("catSource") or "").strip()[:16]
+    if cat_source and cat_source not in CAT_SOURCES:
+        return self.send_json({"error": "catSource 必须是 rule / llm / classifier / none",
+                               "code": "INVALID_FIELD", "field": "catSource"}, 400)
+    taxonomy_ver = 2 if cat else int(payload.get("taxonomyVersion") or 1)
     # NEW-R2-03：可选 kind（grammar/sentence/dictation），非法枚举 400；不传按旧口径默认 grammar
     kind_raw = payload.get("kind")
     kind = None
@@ -2333,7 +2474,9 @@ def _post_mistakes(self, path, raw):
                 d["items"].append({"key": key, "orig": orig, "fixed": fixed,
                                    "why": why, "scene": scene, "count": 1,
                                    "kind": kind or "grammar",  # NEW-R2-03：缺省 grammar
-                                   "cat": cat,                 # FIX-R5-04：弱点分类 id（可为空）
+                                   "cat": cat,                 # FIX-R5-04：弱点分类 id（可为空；已过枚举校验）
+                                   "catSource": cat_source or None,  # §2.3：分类来源（rule/llm/classifier/none）
+                                   "taxonomyVersion": taxonomy_ver,  # §2.3：合法 cat → 2；推荐聚合只认 ≥2
                                    "updatedAt": today_date(),
                                    "id": "m_" + hashlib.md5(key.encode("utf-8")).hexdigest()[:12],
                                    "attempts": 0, "srsLevel": 0, "streak": 0,
@@ -2344,7 +2487,10 @@ def _post_mistakes(self, path, raw):
                 it["why"] = why or it.get("why", "")
                 it["scene"] = scene or it.get("scene", "")
                 if cat:
-                    it["cat"] = cat          # FIX-R5-04：合并时保留最新 cat（不传则不动旧值）
+                    it["cat"] = cat          # FIX-R5-04：合并时保留最新 cat（不传则不动旧值；已过枚举校验）
+                    it["taxonomyVersion"] = max(int(it.get("taxonomyVersion") or 1), taxonomy_ver)
+                    if cat_source:
+                        it["catSource"] = cat_source
                 if kind:
                     it["kind"] = kind  # NEW-R2-03：合并时保留最新 kind（不传则不动旧值）
                 it["updatedAt"] = today_date()
@@ -2830,6 +2976,249 @@ def _post_runtime_rollback(self, path, raw):
                                "code": "INTERNAL"}, 500)
 
 
+# ----------------------------------------------------------------------
+# R8 WP2（§2.3 错误分类契约 / §2.4 课时完成与小测记录契约）
+# ----------------------------------------------------------------------
+# §2.3：分类来源枚举——每次纠错产出 cat + catSource（rule/llm/classifier/none）
+CAT_SOURCES = ("rule", "llm", "classifier", "none")
+# 小测记录上限（超出按追加序删最旧；与 lesson_runs 裁剪口径一致）
+QUIZ_ATTEMPTS_MAX = 500
+# §2.4 结课条件常量（集中定义，便于产品调整）：
+#   SPEAKING_PATH：realRounds >= 3 且 targetAttempts >= 1（目标句跟读/听写评分）
+#   TYPED_PATH（无麦/拒绝授权）：realRounds >= 5 且 quizBest == 3/3
+LESSON_COMPLETION_CRITERIA = {"speaking": {"realRounds": 3, "targetAttempts": 1},
+                              "typed": {"realRounds": 5, "quizBest": "3/3"}}
+
+
+def _cat_enum():
+    """§2.3 分类枚举单一来源：data/weakness_rules.json 规则 id
+    （缺失/损坏 → 内置默认，load_rules 已兜底合并）。"""
+    rules = load_rules()
+    return {r.get("id") for r in rules.get("rules") or []
+            if isinstance(r, dict) and r.get("id")}
+
+
+def _load_courses():
+    """读公开课程表 data/courses.json（缺失/损坏 → []）。小测判分与结课校验共用。"""
+    p = DATA_DIR / "courses.json"
+    if not p.exists():
+        return []
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return d.get("courses") or []
+    except Exception:
+        return []
+
+
+def _course_lesson(course_idx, lesson_idx):
+    """按索引取 (course, lesson)；越界/损坏 → (None, None)。"""
+    courses = _load_courses()
+    if not isinstance(course_idx, int) or isinstance(course_idx, bool) \
+            or not isinstance(lesson_idx, int) or isinstance(lesson_idx, bool):
+        return None, None
+    if not (0 <= course_idx < len(courses)):
+        return None, None
+    c = courses[course_idx]
+    lessons = c.get("lessons") if isinstance(c, dict) else None
+    if not isinstance(lessons, list) or not (0 <= lesson_idx < len(lessons)):
+        return None, None
+    return c, lessons[lesson_idx]
+
+
+def _load_quiz_attempts_raw():
+    """读当前用户 quiz_attempts.json（不存在/损坏 → 空骨架）。调用方需持 user_lock。"""
+    f = current_file("quiz_attempts.json")
+    if not f.exists():
+        return {"schemaVersion": 1, "attempts": []}
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and isinstance(d.get("attempts"), list):
+            return d
+    except Exception:
+        pass
+    return {"schemaVersion": 1, "attempts": []}
+
+
+def _post_quiz_attempts(self, path, raw):
+    """R8 WP2（§2.4）：POST /api/quiz/attempts —— 小测记录，服务端权威判分。
+    答案键不信任客户端：correct/total 由 data/courses.json 的题目表算出；
+    返回 attempt id 供结课证据 quiz_attempt_id 引用（P1-03：小测有学习证据）。"""
+    try:
+        payload = self._read_json_body(raw)
+    except ApiError as e:
+        return self.send_json(e.to_dict(), e.status)
+    course_id = str(payload.get("courseId") or "").strip()[:64]
+    if not course_id:
+        return self.send_json({"error": "courseId 缺失", "code": "INVALID_FIELD", "field": "courseId"}, 400)
+    lesson_idx = payload.get("lessonIdx")
+    if not isinstance(lesson_idx, int) or isinstance(lesson_idx, bool) or not (0 <= lesson_idx <= 99):
+        return self.send_json({"error": "lessonIdx 须为 0~99 的整数", "code": "INVALID_FIELD", "field": "lessonIdx"}, 400)
+    answers = payload.get("answers")
+    if not isinstance(answers, list) or not (1 <= len(answers) <= 50):
+        return self.send_json({"error": "answers 须为 1~50 条的数组", "code": "INVALID_FIELD", "field": "answers"}, 400)
+    # 题目表：courseId 按 id 匹配（权威键，不按前端索引）
+    courses = _load_courses()
+    c = next((x for x in courses if isinstance(x, dict) and x.get("id") == course_id), None)
+    if c is None:
+        return self.send_json({"error": f"课程不存在：{course_id}", "code": "INVALID_FIELD", "field": "courseId"}, 400)
+    lessons = c.get("lessons") or []
+    if not (0 <= lesson_idx < len(lessons)):
+        return self.send_json({"error": "lessonIdx 越界", "code": "INVALID_FIELD", "field": "lessonIdx"}, 400)
+    quiz = lessons[lesson_idx].get("quiz") or []
+    if not isinstance(quiz, list) or not quiz:
+        return self.send_json({"error": "该课时没有小测", "code": "NO_QUIZ"}, 404)
+    # 答案校验 + 权威判分（同 qIndex 去重，后到的覆盖先到的）
+    picked = {}
+    for i, a in enumerate(answers):
+        if not isinstance(a, dict):
+            return self.send_json({"error": f"answers[{i}] 须为对象", "code": "INVALID_FIELD", "field": "answers"}, 400)
+        qi, ch = a.get("qIndex"), a.get("choice")
+        if not isinstance(qi, int) or isinstance(qi, bool) or not (0 <= qi < len(quiz)):
+            return self.send_json({"error": f"answers[{i}].qIndex 越界（0~{len(quiz) - 1}）",
+                                   "code": "INVALID_FIELD", "field": "answers"}, 400)
+        opts = quiz[qi].get("options") or []
+        if not isinstance(ch, int) or isinstance(ch, bool) or not (0 <= ch < len(opts)):
+            return self.send_json({"error": f"answers[{i}].choice 越界（0~{len(opts) - 1}）",
+                                   "code": "INVALID_FIELD", "field": "answers"}, 400)
+        picked[qi] = ch
+    correct = sum(1 for qi, ch in picked.items() if quiz[qi].get("answer") == ch)
+    total = len(quiz)
+    now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    started = str(payload.get("startedAt") or "").strip()[:40] or now
+    attempt = {
+        "id": f"qa_{time.strftime('%Y%m%d')}_{uuid.uuid4().hex[:6]}",
+        "courseId": course_id, "lessonIdx": lesson_idx,
+        "answers": [{"qIndex": qi, "choice": ch} for qi, ch in sorted(picked.items())],
+        "correct": correct, "total": total,
+        "startedAt": started, "completedAt": now,
+    }
+    with user_lock("quiz_attempts.json"):
+        d = _load_quiz_attempts_raw()
+        d["attempts"].append(attempt)
+        if len(d["attempts"]) > QUIZ_ATTEMPTS_MAX:
+            d["attempts"] = d["attempts"][-QUIZ_ATTEMPTS_MAX:]
+        write_json_atomic(current_file("quiz_attempts.json"), d)
+    return self.send_json({"ok": True, "attempt": attempt, "perfect": correct == total,
+                           "criteria": LESSON_COMPLETION_CRITERIA})
+
+
+def _handle_lesson_complete(self, payload):
+    """R8 WP2（§2.4）：证据结课——POST /api/progress {activity:"lesson_complete",
+    course_idx, lesson_idx, evidence:{real_rounds, target_attempts, quiz_attempt_id?}}。
+    校验：course/lesson 合法；quiz_attempt 若提供须属于当前用户、课程、课时；
+    满足 SPEAKING_PATH 或 TYPED_PATH 才写 day.lessons += 1 并记事件；
+    证据不足 → 422 LESSON_INCOMPLETE（AC-WP2-05：未做练习不能记完成）。"""
+    course_idx = _parse_opt_int(payload, "course_idx", 0, 999)
+    lesson_idx = _parse_opt_int(payload, "lesson_idx", 0, 999)
+    if course_idx is None or lesson_idx is None:
+        return self.send_json({"error": "lesson_complete 需要 course_idx/lesson_idx",
+                               "code": "INVALID_FIELD", "field": "course_idx"}, 400)
+    course, lesson = _course_lesson(course_idx, lesson_idx)
+    if course is None:
+        return self.send_json({"error": f"course_idx/lesson_idx 越界（{course_idx}/{lesson_idx}）",
+                               "code": "INVALID_FIELD", "field": "course_idx"}, 400)
+    evidence = payload.get("evidence")
+    if not isinstance(evidence, dict):
+        return self.send_json({"error": "evidence 须为对象 {real_rounds, target_attempts, quiz_attempt_id?}",
+                               "code": "INVALID_FIELD", "field": "evidence"}, 400)
+    real_rounds, target_attempts = evidence.get("real_rounds"), evidence.get("target_attempts")
+    if not isinstance(real_rounds, int) or isinstance(real_rounds, bool) or not (0 <= real_rounds <= 999) \
+            or not isinstance(target_attempts, int) or isinstance(target_attempts, bool) \
+            or not (0 <= target_attempts <= 999):
+        return self.send_json({"error": "evidence.real_rounds/target_attempts 须为 0~999 的整数",
+                               "code": "INVALID_FIELD", "field": "evidence"}, 400)
+    quiz_id = str(evidence.get("quiz_attempt_id") or "").strip()[:40]
+    quiz_best = None
+    if quiz_id:
+        with user_lock("quiz_attempts.json"):
+            d = _load_quiz_attempts_raw()
+        att = next((x for x in d.get("attempts") or []
+                    if isinstance(x, dict) and x.get("id") == quiz_id), None)
+        if att is None:
+            return self.send_json({"error": f"quiz_attempt_id 不存在：{quiz_id}",
+                                   "code": "QUIZ_NOT_FOUND", "field": "evidence"}, 422)
+        # 归属校验：须属于当前用户（文件按 uid 隔离已保证）、同课程、同课时
+        if att.get("courseId") != course.get("id") or att.get("lessonIdx") != lesson_idx:
+            return self.send_json({"error": "quiz_attempt 与结课的 courseId/lessonIdx 不一致",
+                                   "code": "QUIZ_MISMATCH", "field": "evidence"}, 422)
+        quiz_best = (int(att.get("correct") or 0), int(att.get("total") or 0))
+    crit = LESSON_COMPLETION_CRITERIA
+    speaking = real_rounds >= crit["speaking"]["realRounds"] \
+        and target_attempts >= crit["speaking"]["targetAttempts"]
+    typed = real_rounds >= crit["typed"]["realRounds"] \
+        and quiz_best is not None and quiz_best[1] == 3 and quiz_best[0] == 3
+    if not (speaking or typed):
+        return self.send_json({"error": "学习证据不足，不能记完成（口语路径：真实轮次≥3 且目标句练习≥1；"
+                                        "打字路径：真实轮次≥5 且小测 3/3）",
+                               "code": "LESSON_INCOMPLETE", "field": "evidence",
+                               "criteria": crit,
+                               "got": {"realRounds": real_rounds, "targetAttempts": target_attempts,
+                                       "quizBest": (f"{quiz_best[0]}/{quiz_best[1]}" if quiz_best else None)}}, 422)
+    completion_path = "speaking" if speaking else "typed"
+    now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    with user_lock("progress.json"):
+        data = load_progress({"day": {}, "mins": 0, "sets": 0, "rounds": 0})
+        data = migrate_progress(data)
+        data = reset_day_if_stale(data)
+        day = data.get("day") or {}
+        lessons_done = day.get("lessons") or {}
+        if isinstance(lessons_done, list):   # 兼容旧骨架（list → dict），与 F-2 口径一致
+            lessons_done = {str(i): v for i, v in enumerate(lessons_done) if isinstance(v, dict)}
+        course_key, lesson_key = str(course_idx), str(lesson_idx)
+        course_lessons = lessons_done.get(course_key, {})
+        if isinstance(course_lessons, list):
+            course_lessons = {}
+        if isinstance(course_lessons, dict):
+            course_lessons[lesson_key] = int(course_lessons.get(lesson_key, 0)) + 1
+        else:
+            course_lessons = {lesson_key: 1}
+        lessons_done[course_key] = course_lessons
+        data["day"]["lessons"] = lessons_done
+        data["day"]["date"] = today_date()
+        # 结课是学习行为 → 计入打卡 streak（_touch_streak 去重 + 断签重置）
+        _touch_streak(data["day"])
+        data["longestStreak"] = max(int(data.get("longestStreak") or 0),
+                                    len((data.get("day") or {}).get("streak", {}).get("days") or []))
+        # 周点阵数据源：history 条目镜像当日 day（与通用路径同口径）
+        data["history"][today_date()] = {
+            "mins": (data.get("day") or {}).get("mins", 0),
+            "rounds": (data.get("day") or {}).get("rounds", 0),
+            "sets": (data.get("day") or {}).get("sets", 0),
+            "listen_rounds": (data.get("day") or {}).get("listen_rounds", 0),
+            "dictation_rounds": (data.get("day") or {}).get("dictation_rounds", 0),
+            "reviewed": (data.get("day") or {}).get("reviewed", 0),
+            "words_reviewed": (data.get("day") or {}).get("words_reviewed", 0),
+            "words_new": (data.get("day") or {}).get("words_new", 0),
+            "rounds_vocab": (data.get("day") or {}).get("rounds_vocab", 0),
+        }
+        keys = sorted(data["history"].keys())[-366:]
+        data["history"] = {k: data["history"][k] for k in keys}
+        backup_daily("progress", current_file("progress.json"))
+        write_json_atomic(current_file("progress.json"), data)
+    # 记事件（幂等：同课时同一天只记一次；type=lesson_complete，不进 scoreCache）
+    eid = f"lesson_complete:{course_idx}:{lesson_idx}:{today_date()}"
+    with user_lock("weakness_log.json"):
+        log = load_weakness_log()
+        if not isinstance(log, dict) or not isinstance(log.get("events"), list):
+            log = {"schemaVersion": 1, "events": []}
+        if not any(isinstance(e, dict) and e.get("eventId") == eid for e in log["events"]):
+            log["events"].append({"eventId": eid, "type": "lesson_complete",
+                                  "courseId": course.get("id"), "lessonIdx": lesson_idx,
+                                  "completionPath": completion_path, "at": now})
+            log["events"] = log["events"][-200:]
+        save_weakness_log(log)
+    n_lessons = len(course.get("lessons") or [])
+    course_done = all(int((lessons_done.get(course_key) or {}).get(str(i), 0)) >= 1
+                      for i in range(n_lessons))
+    return self.send_json({"ok": True, "completed": True, "completionPath": completion_path,
+                           "criteria": crit,
+                           "lessonProgress": {"courseIdx": course_idx, "lessonIdx": lesson_idx,
+                                              "completions": course_lessons[lesson_key],
+                                              "courseDone": course_done,
+                                              "lessonsDone": sum(1 for i in range(n_lessons)
+                                                                 if int((lessons_done.get(course_key) or {}).get(str(i), 0)) >= 1),
+                                              "lessonsTotal": n_lessons}})
+
 POST_EXACT = {
     "/api/progress": _post_progress,
     "/api/models/deactivate": _post_model_deactivate,  # 切回默认模型（热切换）
@@ -2842,6 +3231,7 @@ POST_EXACT = {
     "/api/chats": _post_chats,
     "/api/chats/migrate": _post_chats_migrate,
     "/api/lesson-runs": _post_lesson_runs,  # FEAT-01：课时记录幂等写入
+    "/api/quiz/attempts": _post_quiz_attempts,  # R8 WP2（§2.4）：小测记录，服务端权威判分
     "/api/restore": _post_restore,
     "/api/data/reset": _post_data_reset,
     "/api/llm/define": _post_llm_define,

@@ -48,6 +48,13 @@ function targetsFrom(sentences) {
   });
 }
 
+// R8 WP2（§2.4 结课证据）：本课目标句中「练过且达标」的句子数——
+// 跟读/听写尝试 ≥1 次且最佳分 ≥ minScore（默认 60，与后端 LESSON_COMPLETION_CRITERIA
+// 口语路径 targetAttempts 同口径）。结束课时按钮组 evidence.target_attempts 用。
+export function countTargetAttempts(sentences, minScore = 60) {
+  return targetsFrom(sentences).filter(t => t.attempts > 0 && (t.bestScore || 0) >= minScore).length;
+}
+
 // ---------- ISO 时间（带本地偏移，后端 _ISO_RE 校验口径）----------
 function toLocalIso(d) {
   const off = -d.getTimezoneOffset();

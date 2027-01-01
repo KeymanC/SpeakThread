@@ -69,14 +69,23 @@ function openChipMenu(chip, item) {
 }
 
 function renderCustomScene(item) {
+  // R8 WP4（§6.1-D）：chip 内含「⋯」子按钮——不能 button 套 button（非法嵌套），
+  // 用 role=button + tabindex=0 + Enter/Space 键盘可达（文档允许的第二方案）
   const chip = document.createElement('span');
   chip.className = 'scene-chip custom' + (item.selected ? ' active' : '');
+  chip.setAttribute('role', 'button');
+  chip.setAttribute('tabindex', '0');
+  chip.setAttribute('aria-pressed', item.selected ? 'true' : 'false');
   chip.dataset.id = item.id;
   if (item.prompt) chip.dataset.prompt = item.prompt; // systemPrompt() 从这里取场景自定义指令
   chip.textContent = item.name;
   chip.addEventListener('click', () => selectSceneEl(chip));
+  chip.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectSceneEl(chip); }
+  });
   chip.addEventListener('contextmenu', (e) => { e.preventDefault(); openSceneForm(item); });
-  // 评审BUG-13（P2-3）：悬停显示「⋯」按钮 → 重命名/复制/删除菜单（右键仍可直开编辑表单）
+  // 评审BUG-13（P2-3）：悬停显示「⋯」按钮 → 重命名/复制/删除菜单（右键仍可直开编辑表单）；
+  // R8 WP4：focus-within 也可出（键盘 Tab 到 chip 时菜单可见，触屏可点）
   const more = document.createElement('button');
   more.className = 'chip-more';
   more.type = 'button';
@@ -89,7 +98,8 @@ function renderCustomScene(item) {
 }
 
 function appendAddCards() {
-  const addS = document.createElement('span');
+  const addS = document.createElement('button');
+  addS.type = 'button';
   addS.className = 'scene-chip add-chip';
   addS.textContent = '＋ 新建场景';
   addS.addEventListener('click', () => openSceneForm(null));

@@ -81,17 +81,28 @@
 .hero-daily h2 { font-size: var(--fs-lg); margin-bottom: 14px; }
 .goal-sub { margin-top: 10px; }
 .goal-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: 14px; }
+/* FEAT-R7-03（v0.7.14）：数据页「最常出错 / 口径」卡片 */
+.data-top-errors { margin-top: 12px; width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.dte-title { font-size: var(--fs-sm); color: var(--text-dim); margin-bottom: 6px; }
+.dte-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-sm); margin-bottom: 4px; }
+.dte-b { color: var(--text-dim); text-decoration: line-through; }
+.dte-a { color: var(--text); font-weight: 600; }
+.dte-n { color: var(--text-dim); font-size: var(--fs-xs, 12px); }
 .chip {
   font-size: var(--fs-sm); padding: 5px 11px; border-radius: 99px;
   background: var(--panel-2); border: 1px solid var(--line); color: var(--text-dim);
 }
 /* 审查修复（中-8）：课程卡进度条容器——原 .course-progress 无 CSS 规则，
    .progress-bar height:100% 依赖父容器高度，父容器不存在 → 进度条渲染成 0 高 */
-.course-progress { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+/* R8 补修（评审 P2-01）：轨道与文字分层——旧版容器 8px + overflow:hidden 把
+   「N / M 课完成」文字裁掉；改为 .progress-track 承担 8px 轨道，文字独立成行 */
+.course-progress { margin-top: 8px; }
+.progress-track { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
 .progress-bar {
   height: 100%; border-radius: 99px;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
+.progress-text { font-size: var(--fs-xs, 12px); color: var(--text-dim); margin-top: 5px; }
 
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 14px; }
 .section-head h3 { font-size: var(--fs-md); }

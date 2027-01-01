@@ -143,7 +143,7 @@
             "给我一份双份浓缩。",
             "糖能不能少放点？",
             "我想要一杯特热的美式。",
-            "半奶半咖啡对我来说正合适。"
+            "半低因咖啡（一半普通、一半低因）对我来说正合适。"
           ],
           "words_zh": [
             "浓缩咖啡",
@@ -151,7 +151,7 @@
             "特热的",
             "双份浓缩",
             "少放一点",
-            "半奶半咖啡"
+            "半低因咖啡"
           ],
           "script_zh": [
             "咖啡师：你好！今天想喝什么？",
@@ -665,7 +665,7 @@
               "answer": 1
             },
             {
-              "q": "在✈️ 机场里，你想达成「回答入境官员的常见问题」。下面哪句英语最合适？",
+              "q": "在入境检查时，被问到「你住在哪里」，下面哪句英语最合适？",
               "options": [
                 "I'll be staying at the Hotel Center.",
                 "Is this flight delayed?",
@@ -729,7 +729,7 @@
             "tray",
             "power bank"
           ],
-          "script": "Officer: Please put your bags on the belt.\nPassenger: Do I need to take out my laptop?\nOfficer: Yes, and all your liquids too.\nPassenger: Are liquids limited to 100 ml?\nOfficer: That's right. Anything bigger is prohibited.\nPassenger: Got it. Is my phone allowed in my pocket?\nOfficer: Yes, that's fine. Shoes stay on today.\nPassenger: Thanks — you're all set now?",
+          "script": "Officer: Please put your bags on the belt.\nPassenger: Do I need to take out my laptop?\nOfficer: Yes, and all your liquids too.\nPassenger: Are liquids limited to 100 ml?\nOfficer: That's right. Anything bigger is prohibited.\nPassenger: Got it. Is my phone allowed in my pocket?\nOfficer: Yes, that's fine. Shoes stay on today.\nPassenger: Thanks — am I all set now?",
           "quiz": [
             {
               "q": "在「Lesson 4 · 安检配合」这一课里，哪一句是本课的目标句型？",
@@ -783,7 +783,7 @@
             "安检员：对，超过的都属违禁品。",
             "旅客：明白。手机可以放在口袋里吗？",
             "安检员：可以，没问题。今天不用脱鞋。",
-            "旅客：谢谢——现在都弄好了吗？"
+            "旅客：谢谢——我现在都弄好了吗？"
           ]
         },
         {
@@ -1147,11 +1147,11 @@
               "answer": 1
             },
             {
-              "q": "面试尾声提问时，哪种问题最能体现你对岗位的深入思考？",
+              "q": "面试尾声提问时，哪种问题最能体现你对岗位成长路径的思考？",
               "options": [
                 "How much does the job pay exactly?",
                 "Can I take the job home to read?",
-                "What opportunities for mentorship exist in this role?"
+                "How quickly can someone grow in this position?"
               ],
               "answer": 2
             }
@@ -1543,11 +1543,11 @@
               "answer": 2
             },
             {
-              "q": "想问「这家医院接受我的保险吗」，哪种说法最自然？",
+              "q": "想问「这种就诊要不要自付额（copay）」，哪种说法最自然？",
               "options": [
-                "Do you accept my insurance plan?",
-                "Is my insurance can use here?",
-                "My insurance like you or not?"
+                "Is there a copay for this kind of visit?",
+                "My insurance cost how much for this visit?",
+                "How much money copay for doctor?"
               ],
               "answer": 0
             }
@@ -1996,7 +1996,7 @@
             "available",
             "note"
           ],
-          "script": "Caller: Hi, is Ms. Carter available?\nReceptionist: She's in a meeting — would you like to leave a message?\nCaller: Could you take this instead: the report needs review.\nReceptionist: Certainly. Anything else I should add?\nCaller: Please ask her to call back by Friday.\nReceptionist: I'll note it down right away.\nCaller: Actually, could someone in sales help me instead?\nReceptionist: Of course. Could you hold while I transfer you?",
+          "script": "Caller: Hi, is Ms. Carter available?\nReceptionist: She's in a meeting — would you like to leave a message?\nCaller: Could you pass on a message instead? The report needs review.\nReceptionist: Certainly. Anything else I should add?\nCaller: Please ask her to call back by Friday.\nReceptionist: I'll note it down right away.\nCaller: Actually, could someone in sales help me instead?\nReceptionist: Of course. Could you hold while I transfer you?",
           "quiz": [
             {
               "q": "在「Lesson 2 · 留言与转接」这一课里，哪一句是本课的目标句型？",
@@ -2017,11 +2017,11 @@
               "answer": 2
             },
             {
-              "q": "想请对方「稍等，我帮您转接」，哪种说法最地道？",
+              "q": "想帮对方「留个口信」，哪种说法最地道？",
               "options": [
-                "Could you hold while I transfer you?",
-                "You stay here I move your call.",
-                "Wait me, I push the number."
+                "Can I take a message for her?",
+                "You take message for her?",
+                "Message her for me, please?"
               ],
               "answer": 0
             }
@@ -2045,7 +2045,7 @@
           "script_zh": [
             "来电者：你好，卡特女士有空吗？",
             "前台接线员：她在开会——您想留个口信吗？",
-            "来电者：那帮我记这个吧：报告需要审阅。",
+            "来电者：那帮我转告口信吧：报告需要审阅。",
             "前台接线员：好的。还有什么要补充的吗？",
             "来电者：请提醒她周五前回电。",
             "前台接线员：我马上记下。",
@@ -2400,7 +2400,7 @@
               "answer": 2
             },
             {
-              "q": "在餐厅里，你想达成「到店订位并确认细节」。下面哪句英语最合适？",
+              "q": "在餐厅里，你想问「有没有无麸质的选择」。下面哪句英语最合适？",
               "options": [
                 "How much does a single fare cost?",
                 "Do you have any gluten-free options?",
@@ -2630,7 +2630,7 @@
               "answer": 0
             },
             {
-              "q": "在🍽️ 餐厅里，你想达成「请服务员推荐酒水与配菜」。下面哪句英语最合适？",
+              "q": "在餐厅里，你想确认「这道菜是否配米饭」。下面哪句英语最合适？",
               "options": [
                 "Could we split the bill?",
                 "Does this come with rice?",
@@ -3052,14 +3052,14 @@
             "我想退掉这件商品并退款。",
             "能换成另一个尺码吗？",
             "退货需要收据吗？",
-            "可以不要现金、换成购物积分吗？",
+            "可以退成店内余额（代金券）而不是现金吗？",
             "我买的时候拉链就是坏的。"
           ],
           "words_zh": [
             "退款",
             "换货",
             "收据",
-            "购物积分",
+            "店内余额代金券",
             "有缺陷的",
             "退货政策",
             "重新上架"
@@ -3351,9 +3351,9 @@
               "answer": 2
             },
             {
-              "q": "在酒店前台里，你想达成「办理入住并确认房型价格」。下面哪句英语最合适？",
+              "q": "在酒店前台里，你想确认「房价是否含早餐」。下面哪句英语最合适？",
               "options": [
-                "I have a reservation under the name Smith.",
+                "Is breakfast included with my room rate?",
                 "The air conditioning isn't working.",
                 "Do I need a follow-up visit?"
               ],
@@ -4122,7 +4122,7 @@
             "lunch special",
             "price"
           ],
-          "script": "Guest: Hi, do you have a set menu?\nWaiter: Yes — the lunch set is twenty-five dollars.\nGuest: I'm watching my budget tonight.\nWaiter: It's a great value — soup and dessert included.\nGuest: Is that good value for the price?\nWaiter: Absolutely, it's one of our best sellers.\nGuest: Could we keep it under thirty dollars?\nWaiter: With water instead of drinks, you'll be right there.\nGuest: Perfect, let's do the set.",
+          "script": "Guest: Hi, do you have a set menu?\nWaiter: Yes — the dinner set is twenty-five dollars.\nGuest: I'm watching my budget tonight.\nWaiter: It's a great value — soup and dessert included.\nGuest: Is that good value for the price?\nWaiter: Absolutely, it's one of our best sellers.\nGuest: Could we keep it under thirty dollars?\nWaiter: With water instead of drinks, you'll be right there.\nGuest: Perfect, let's do the set.",
           "quiz": [
             {
               "q": "在「Lesson 5 · 套餐预算」这一课里，哪一句是本课的目标句型？",
@@ -4170,7 +4170,7 @@
           ],
           "script_zh": [
             "客人：你好，你们有套餐吗？",
-            "服务员：有——午市套餐二十五美元。",
+            "服务员：有——晚餐套餐二十五美元。",
             "客人：我今晚想控制一下预算。",
             "服务员：很划算——含汤和甜点。",
             "客人：这个价格划算吗？",
@@ -4188,7 +4188,7 @@
             "We'd like a birthday dessert.",
             "Could you write 'Happy Birthday' on the cake?",
             "It's my wife's birthday tonight.",
-            "Do you have any cake ideas?",
+            "Could you recommend a cake?",
             "Could you add candles to the cake?"
           ],
           "words": [
@@ -4199,7 +4199,7 @@
             "icing",
             "surprise"
           ],
-          "script": "Guest: Hi, it's my wife's birthday tonight.\nWaiter: How lovely! Do you have any cake ideas?\nGuest: We'd like a birthday dessert — the chocolate cake.\nWaiter: A wonderful choice, it's our favorite.\nGuest: Could you write 'Happy Birthday' on the cake?\nWaiter: Absolutely, we'll pipe it in icing.\nGuest: Could you add candles to the cake, too?\nWaiter: Of course — the candles are complimentary with dinner.",
+          "script": "Guest: Hi, it's my wife's birthday tonight.\nWaiter: How lovely!\nGuest: We'd like a birthday dessert — could you recommend a cake?\nWaiter: A wonderful choice, it's our favorite.\nGuest: Could you write 'Happy Birthday' on the cake?\nWaiter: Absolutely, we'll pipe it in icing.\nGuest: Could you add candles to the cake, too?\nWaiter: Of course — the candles are complimentary with dinner.",
           "quiz": [
             {
               "q": "在「Lesson 6 · 生日蛋糕」这一课里，哪一句是本课的目标句型？",
@@ -4229,12 +4229,12 @@
               "answer": 0
             }
           ],
-          "detail": "目标：为庆祝加甜点并留言\n核心句型：We'd like a birthday dessert.；Could you write 'Happy Birthday' on the cake?；It's my wife's birthday tonight.；Do you have any cake ideas?；Could you add candles to the cake?\n生词：celebration、candle、complimentary、birthday、icing、surprise",
+          "detail": "目标：为庆祝加甜点并留言\n核心句型：We'd like a birthday dessert.；Could you write 'Happy Birthday' on the cake?；It's my wife's birthday tonight.；Could you recommend a cake?；Could you add candles to the cake?\n生词：celebration、candle、complimentary、birthday、icing、surprise",
           "sentences_zh": [
             "我们想要一份生日甜点。",
             "能在蛋糕上写「生日快乐」吗？",
             "今晚是我妻子的生日。",
-            "你们有什么蛋糕推荐吗？",
+            "你能推荐一款蛋糕吗？",
             "能在蛋糕上插上蜡烛吗？"
           ],
           "words_zh": [
@@ -4247,8 +4247,8 @@
           ],
           "script_zh": [
             "客人：你好，今晚是我妻子的生日。",
-            "服务员：真美好！有什么蛋糕想法吗？",
-            "客人：我们想要一份生日甜点——巧克力蛋糕。",
+            "服务员：真美好！",
+            "客人：我们想要一份生日甜点——你能推荐一款蛋糕吗？",
             "服务员：好选择，这是我们的最爱。",
             "客人：能在蛋糕上写「生日快乐」吗？",
             "服务员：当然，我们用糖霜写上去。",
@@ -4845,7 +4845,7 @@
             "daily limit",
             "receipt"
           ],
-          "script": "Customer: Good morning. I'd like to withdraw five hundred dollars today.\nTeller: Sure. Any other transactions today?\nCustomer: How much is the fee for a wire transfer?\nTeller: It's fifteen dollars for domestic wires.\nCustomer: I'll do that after. Could you deposit this check too?\nCustomer: Of course. Is there a limit on daily withdrawals?\nTeller: You can withdraw up to two thousand dollars a day.",
+          "script": "Customer: Good morning. I'd like to withdraw five hundred dollars today.\nTeller: Sure. Any other transactions today?\nCustomer: How much is the fee for a wire transfer?\nTeller: It's fifteen dollars for domestic wires.\nCustomer: I'll do that after. Could you deposit this check too?\nTeller: Of course. I'll process it right away.\nCustomer: Thanks. Is there a limit on daily withdrawals?\nTeller: You can withdraw up to two thousand dollars a day.",
           "quiz": [
             {
               "q": "在「Lesson 2 · 转账与取现」这一课里，哪一句是本课的目标句型？",
@@ -4898,7 +4898,8 @@
             "顾客：电汇的手续费是多少？",
             "柜员：国内电汇十五美元。",
             "顾客：那我之后再办。能把这张支票也存进来吗？",
-            "柜员：当然。每日取款有额度限制吗？",
+            "柜员：当然，我马上为您处理。",
+            "顾客：谢谢。每日取款有额度限制吗？",
             "柜员：每天最多可以取两千美元。"
           ]
         },
@@ -5000,7 +5001,7 @@
             "pay off",
             "statement"
           ],
-          "script": "Customer: Hi, I got my utility bill today.\nTeller: Oh? What's the due date for this bill?\nCustomer: It's due on the fifteenth. Can I pay online?\nTeller: Yes, through the app or by phone.\nCustomer: Great. How much do I owe for this month?\nTeller: It comes to eighty-five dollars.\nCustomer: What happens if I pay late? Is there a late fee?",
+          "script": "Customer: Hi, I got my utility bill today.\nCustomer: What's the due date for this bill?\nTeller: It's due on the fifteenth. You can pay online through the app.\nCustomer: Great. How much do I owe for this month?\nTeller: It comes to eighty-five dollars.\nCustomer: What happens if I pay late? Is there a late fee?\nTeller: There's a small late fee, but you can also set up automatic payments.",
           "quiz": [
             {
               "q": "在「Lesson 4 · 账单还款」这一课里，哪一句是本课的目标句型？",
@@ -5049,12 +5050,12 @@
           ],
           "script_zh": [
             "顾客：你好，我今天收到水电账单了。",
-            "柜员：哦？这笔账单的截止日是什么时候？",
-            "顾客：十五号到期。能在线缴费吗？",
-            "柜员：可以，通过应用或电话都行。",
+            "顾客：这笔账单的还款截止日是什么时候？",
+            "柜员：十五号到期。你可以用应用在线缴费。",
             "顾客：太好了。这个月我欠多少钱？",
             "柜员：一共八十五美元。",
-            "顾客：如果逾期会怎样？有滞纳金吗？"
+            "顾客：如果我逾期缴费会怎样？有滞纳金吗？",
+            "柜员：有少量滞纳金，不过你也可以设置自动缴费。"
           ]
         },
         {
@@ -5321,7 +5322,7 @@
             "ticket office",
             "express train"
           ],
-          "script": "Visitor: Excuse me, which subway line goes to the city center?\nStation Staff: That's line four.\nVisitor: Great. One ticket to Central Station, please?\nStation Staff: Three dollars two fifty, or you can tap a card.\nVisitor: Do I need to transfer between lines here?\nStation Staff: No, line four goes straight there.\nVisitor: Thanks. Where is platform two for the express train?",
+          "script": "Visitor: Excuse me, which subway line goes to the city center?\nStation Staff: That's line four.\nVisitor: Great. Could I get one ticket to Central Station, please?\nStation Staff: That's three twenty-five, or you can tap a card.\nVisitor: Do I need to transfer between lines here?\nStation Staff: No, line four goes straight there.\nVisitor: Thanks. Where is platform two for the express train?",
           "quiz": [
             {
               "q": "在「Lesson 2 · 地铁与公交」这一课里，哪一句是本课的目标句型？",
@@ -5370,7 +5371,7 @@
           "script_zh": [
             "路人：打扰一下，哪条地铁线去市中心？",
             "车站工作人员：是四号线。",
-            "路人：太好了。请给我一张到中央站的票？",
+            "路人：太好了。能给我一张到中央站的票吗？",
             "车站工作人员：三美元二十五，或者也可以刷卡进站。",
             "路人：在这里需要换线吗？",
             "车站工作人员：不用，四号线直达那里。",
@@ -5732,7 +5733,7 @@
               "answer": 1
             },
             {
-              "q": "在看房里，你想达成「看房时问关键问题」。下面哪句英语最合适？",
+              "q": "看房时，你想先确认「这套房源是否还在」。下面哪句英语最合适？",
               "options": [
                 "How much is the security deposit?",
                 "The bathroom faucet is leaking badly.",
@@ -5975,11 +5976,11 @@
               "answer": 0
             },
             {
-              "q": "在美国给房东报修，下面哪种说法更礼貌、更自然？",
+              "q": "在美国给房东报修，想确认「维修是否由租约承担」，哪种说法更礼貌、更自然？",
               "options": [
-                "Could someone come by to fix it today?",
-                "You must fix the faucet immediately.",
-                "Fix my sink now, okay?"
+                "Is the repair covered under my lease?",
+                "Repair money lease pay?",
+                "Who pay for fix, contract?"
               ],
               "answer": 0
             }
@@ -6294,9 +6295,9 @@
               "answer": 1
             },
             {
-              "q": "在紧急情况里，你想达成「描述事故伤情与现场」。下面哪句英语最合适？",
+              "q": "在事故现场，你想描述「他的腿部流血很严重」。下面哪句英语最合适？",
               "options": [
-                "The accident happened five minutes ago.",
+                "Could you recommend a wine for this dish?",
                 "People are trapped inside the building.",
                 "There's serious bleeding from his leg."
               ],
@@ -6439,7 +6440,7 @@
             "conscious",
             "bystander"
           ],
-          "script": "Witness: Please call an ambulance, someone's hurt!\nBystander: What happened to him?\nWitness: He fell and is bleeding from his leg.\nBystander: Is he still breathing?\nWitness: Yes, but he looks very pale.\nBystander: I've had first aid training — let me help.\nBystander: Keep pressure on the wound, please.\nWitness: Thank you. How fast is the ambulance?",
+          "script": "Witness: Please call an ambulance, someone's hurt!\nBystander: What happened to him?\nWitness: He fell and is bleeding from his leg.\nBystander: Is he still breathing?\nWitness: Yes, but he looks very pale.\nBystander: I've had first aid training — let me help.\nBystander: Keep pressure on the wound, please.\nWitness: Thank you. How soon will the ambulance arrive?",
           "quiz": [
             {
               "q": "在「Lesson 4 · 呼救伤情」这一课里，哪一句是本课的目标句型？",
@@ -6451,7 +6452,7 @@
               "answer": 0
             },
             {
-              "q": "在🚨 紧急情况里，你想达成「呼救并描述伤情细节」。下面哪句英语最合适？",
+              "q": "在事故现场，你想问「附近有没有人受过急救培训」。下面哪句英语最合适？",
               "options": [
                 "The accident happened just five minutes ago.",
                 "Is anyone trained in first aid here?",
@@ -6533,7 +6534,7 @@
               "options": [
                 "Which exit is closest to us right now?",
                 "Is the repair covered under my lease?",
-                "Where is the assembly point outside?"
+                "Where is the ticket office?"
               ],
               "answer": 0
             },
@@ -6703,7 +6704,7 @@
               "q": "在聚会里，你想达成「初次见面自我介绍并破冰」。下面哪句英语最合适？",
               "options": [
                 "How do you know the host, Jamie?",
-                "I love your jacket — where did you get it?",
+                "What's the Wi-Fi password here?",
                 "Let's take turns sharing our thoughts."
               ],
               "answer": 0
@@ -6721,7 +6722,7 @@
           "detail": "目标：初次见面自我介绍并破冰\n核心句型：Hi, I'm Alex — I don't think we've met.；How do you know the host, Jamie?；Nice to meet you — thanks for having us.；So, what brings you to this party?；Can I get you something to drink?\n生词：icebreaker、introduce yourself、mutual friend、host、small talk、conversation starter、potluck",
           "sentences_zh": [
             "你好，我是 Alex——我们应该没见过面。",
-            "你和主人 Jamie 是怎么认识的？",
+            "Jamie，你是怎么认识主人的？",
             "很高兴认识你——谢谢你们的款待。",
             "那么，是什么让你来参加这个聚会的？",
             "我给你拿点什么喝的吗？"
@@ -6738,7 +6739,7 @@
           "script_zh": [
             "客人甲：你好，我是 Alex——我们应该没见过面。",
             "客人乙：我是 Jamie，很高兴认识你。",
-            "客人甲：你和主人 Jamie 是怎么认识的？",
+            "客人甲：Jamie，你是怎么认识主人的？",
             "客人乙：我和她是同事——一起在销售部。",
             "客人甲：不错。那么，是什么让你来参加这个聚会的？",
             "客人乙：主要是自带菜聚会——我带了布朗尼！",

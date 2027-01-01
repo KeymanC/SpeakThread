@@ -54,9 +54,18 @@ const navItems = document.querySelectorAll('.nav-item');
 const pages = document.querySelectorAll('.page');
 
 export function goto(page) {
+  // R8 补修（评审 P2-02）：切页把主内容区滚动归零——旧版残留上一页的 scrollTop，
+  // 新页标题可能停在视口外（实测 scrollTop 640→640、标题 -612px）
+  const mainEl = document.querySelector('main.main');
+  if (mainEl) mainEl.scrollTop = 0;
   // FIX-06 §A：抽屉是「课程页的子状态」，换页必须收起
   closeCourseDrawer();
-  navItems.forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  navItems.forEach(n => {
+    const on = n.dataset.page === page;
+    n.classList.toggle('active', on);
+    // R8 WP4（AC-WP4-05）：当前项 aria-current="page"——读屏可感知所在页
+    if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  });
   pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
   // F4：查 PAGE_HOOKS 表分发进入钩子（原 8 段页面专属块已搬入各 pages/*.js，逐字搬运）。
   // 单个钩子抛错只记错误、不打断导航；钩子内部原有的 try/catch 口径不变（双层隔离）。
@@ -104,8 +113,45 @@ navItems.forEach(n => n.addEventListener('click', e => {
   // 即使后续有人改动 goto 的关抽屉时机，导航行为也不退化。
   const dr = document.getElementById('course-drawer');
   if (dr && dr.classList.contains('open')) closeCourseDrawer();
+  // R8 WP4：从「⋯」sheet 选页时顺手收起 sheet（sheet 项也带 nav-item 类，走同一绑定）
+  const ms = document.getElementById('more-sheet');
+  if (ms && !ms.hidden) closeMoreSheet();
   goto(n.dataset.page);
 }));
+// ---------- R8 WP4（AC-WP4-02）：≤640 px「⋯」sheet——点击/键盘可开合 ----------
+// 遮罩点击 / Esc / 选页关闭；打开时焦点进第一项（WP4 §6.1-B.4 触屏可开可关）。
+const moreBtn = document.getElementById('btn-more-nav');
+const moreSheet = document.getElementById('more-sheet');
+const moreMask = document.getElementById('more-sheet-mask');
+function closeMoreSheet() {
+  if (!moreSheet) return;
+  moreSheet.hidden = true;
+  if (moreMask) moreMask.hidden = true;
+  if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+}
+if (moreBtn && moreSheet) {
+  moreBtn.addEventListener('click', () => {
+    const opening = moreSheet.hidden;
+    moreSheet.hidden = !opening;
+    if (moreMask) moreMask.hidden = !opening;
+    moreBtn.setAttribute('aria-expanded', String(opening));
+    if (opening) { const first = moreSheet.querySelector('.more-item'); if (first) first.focus(); }
+    else moreBtn.focus();
+  });
+  if (moreMask) moreMask.addEventListener('click', closeMoreSheet);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && moreSheet && !moreSheet.hidden) closeMoreSheet();
+  });
+}
+// ---------- R8 WP4：≤640 px 聊天输入占位文案缩短（读屏/软键盘空间有限） ----------
+const mqNarrow = window.matchMedia('(max-width: 640px)');
+function applyNarrowPlaceholder() {
+  const inp = document.getElementById('chat-input');
+  if (!inp) return;
+  inp.placeholder = mqNarrow.matches ? '说英语或打字…' : '也可以打字输入（Enter 发送）';
+}
+if (mqNarrow.addEventListener) mqNarrow.addEventListener('change', applyNarrowPlaceholder);
+applyNarrowPlaceholder();
 window.addEventListener('hashchange', () => {
   const p = location.hash.replace('#', '');
   // pm-round3：goto() 会写 location.hash，触发 hashchange 再进一次 goto——

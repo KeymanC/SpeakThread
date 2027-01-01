@@ -2,7 +2,7 @@
  * 原「听写练习」按钮从聊天页移除，改为学习模块里的独立页面（位于 AI 语音聊天与情景课程之间）。
  * 玩法：🔊 播放音频（Piper TTS）/ 🐢 慢速（倍率随「慢速播放速度」设置 0.75×/0.5×）→ 👀 揭示句子 → 🎤 盲听跟读打分（/api/score 同链路）。
  * （评审BUG-13 P2-2：跟读按钮揭示后才出现，副标题口径改为「听音→揭示→跟读」）
- * 题库 data/listening.json（74 句：日常/出行/职场/生活/学习 × 简单/中等/挑战）。
+ * 题库 data/listening.json（120 句：日常/出行/职场/生活/学习 × 简单/中等/挑战）。
  * 完善项（2026-12-29）：
  *   ① 今日计数改用本地时区日期（原来用 UTC，早上 8 点前会记到昨天）；
  *   ② 题库加载失败后可重试（loadPromise 不再缓存失败结果）；
@@ -18,6 +18,7 @@
 import { TIMEOUT } from '../core/api.js';
 import { esc, toast } from '../core/dom.js';
 import { attachScorePanel, recordAndScore, diffSentence } from '../services/practice.js';
+import { reportDrillDone, markFocusDone } from '../services/learnerProfile.js'; // R8 WP2（AC-WP2-05）：跟读打分 → 自动点亮今日重点「听读」
 import { reportProgress } from '../services/progress.js'; // 评审BUG-07：跟读耗时计入学习时长；FIX-03：听读统计透传后端
 import { ttsSpeakBtn } from '../services/tts.js';
 import { slowPlaybackRate } from '../services/settings/voice.js'; // 2026-12-30：🐢 慢速倍率走「慢速播放速度」设置（0.75×/0.5×）
@@ -463,6 +464,13 @@ if (btnShadow) btnShadow.addEventListener('click', () => {
       listen_best: { id: cur.id, score: d.score }, listen_done: 1, listen_cat: cur.cat });
     // 评分面板挂在卡片底部；顺带揭示句子对照 + 记今日完成数 + 记掌握度
     reveal();
+    // R8 WP2（评审 P1-02 / AC-WP2-05）：完成一次真实跟读打分 → drill_done(listening) 入账
+    // + 自动点亮今日重点；eventId 按句幂等（同句重复打分不重复入账）；≥85 分视为做对
+    try {
+      reportDrillDone('listening', d.score >= 85, `listen:${cur.id}`, 'listen')
+        .then(() => markFocusDone('listening'))
+        .catch(() => {});
+    } catch (_) {}
     // FIX-01：重录按钮 → 同一按钮/句子重新走评分（不记负面记录）
     attachScorePanel(scoreWrap, d, { onRerecord: () => recordAndScore(btnShadow, cur.en, shadowRender) });
     markDone();

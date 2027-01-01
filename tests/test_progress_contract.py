@@ -72,11 +72,18 @@ class ProgressContractTest(unittest.TestCase):
             self.fail(f"预期 200，实际 {r}")
         return r["progress"]["day"].get("lessons") or {}
 
-    def test_01_course_lesson_index_not_zeroed(self):
-        """FIX-01 主用例：course_idx=1 / lesson_idx=2 → lessons {"1":{"2":1}}"""
+    def test_01_chat_round_no_longer_auto_completes(self):
+        """R8 WP2（§2.4）：activity=chat + course_idx/lesson_idx 不再自动写 day.lessons
+        （完成必须由 lesson_complete 带证据）；轮数/时长照常计入。"""
         lessons = self._lessons({"activity": "chat", "mins": 0.2, "rounds": 1,
                                  "real_reply": True, "course_idx": 1, "lesson_idx": 2})
-        self.assertEqual(lessons.get("1"), {"2": 1}, f"lessons 被置 0 或丢失：{lessons}")
+        self.assertNotIn("1", lessons, f"chat 轮次不应再自动记完成：{lessons}")
+
+    def test_01b_course_activity_still_marks(self):
+        """course 口径保留：activity=course + course_idx/lesson_idx 仍写完成标记（旧客户端兼容）"""
+        lessons = self._lessons({"activity": "course", "mins": 0.2,
+                                 "course_idx": 1, "lesson_idx": 2})
+        self.assertEqual(lessons.get("1"), {"2": 1}, f"course 口径丢失：{lessons}")
 
     def test_02_course_idx_without_lesson_idx(self):
         """只传 course_idx → 建空课时条目 {"3": {}}"""
@@ -98,7 +105,7 @@ class ProgressContractTest(unittest.TestCase):
         d = json.loads(p.read_text(encoding="utf-8"))
         d.setdefault("day", {})["lessons"] = [{"1": 5}, {"2": 3}]   # 旧格式
         p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        lessons = self._lessons({"activity": "chat", "real_reply": True,
+        lessons = self._lessons({"activity": "course", "real_reply": True,
                                  "course_idx": 0, "lesson_idx": 0})
         self.assertEqual(lessons.get("0", {}).get("1"), 5, f"旧数据丢失：{lessons}")
         self.assertEqual(lessons.get("1"), {"2": 3}, f"旧数据丢失：{lessons}")

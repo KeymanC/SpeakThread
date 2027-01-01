@@ -6,7 +6,7 @@ import { FALLBACK_VOCAB } from './../data/fallback-vocab.js';
 import { input } from '././chat.js';
 import { loadWb, saveWb } from '././wordbook.js';
 import { reportProgress } from './../services/progress.js';
-import { reportDrillDone } from '../services/learnerProfile.js'; // FEAT-R5-03：错题重练完成上报 drill_done
+import { reportDrillDone, markFocusDone } from '../services/learnerProfile.js'; // FEAT-R5-03：错题重练完成上报 drill_done；R8 WP2：成功后自动点亮今日重点
 import { buildReviewDeck, loadReview, refreshSrsDue, reviewSmartCounts, saveReview, srsRecord, replaySrsQueue, reviewEntry } from './../services/srs.js'; // F4：replaySrsQueue 随 vocab 页钩子走；FIX-17：reviewEntry 判新词
 import { micHint } from './../services/stt.js';
 import { userStorageKey } from './../core/store.js'; // FIX-04：用户作用域键（切用户现取）
@@ -347,6 +347,17 @@ export function finishReview() {
   // F-01：本轮过卡词数已按词即时上报（FIX-17：每卡评分即 words_reviewed/words_new +1），
   // 这里只上报轮数 sets 与真实耗时——不再重复报 reviewed（避免与按词口径双计）
   reportProgress('vocab', { sets: 1, mins });
+  // R8 WP2（评审 P1-02 / AC-WP2-05）：完成一组真实复习 → drill_done(vocab_lapse) 入账 +
+  // 自动点亮今日重点「复习到期单词」（eventId 按日+序号幂等，重复入账不重复计）
+  try {
+    const key = 'lingoleap:focus-seq:' + fmtTodayStr();
+    const n = (Number(localStorage.getItem(key)) || 0) + 1;
+    localStorage.setItem(key, String(n));
+    const accNow = Math.round((reviewKnown / Math.max(1, reviewKnown + reviewUnknown)) * 100);
+    reportDrillDone('vocab_lapse', accNow >= 60, `review:${fmtTodayStr().replace(/-/g, '')}:${n}`, 'review')
+      .then(() => markFocusDone('vocab_lapse'))
+      .catch(() => {});
+  } catch (_) {}
   reviewPanel.style.display = 'none';
   restoreReviewBtn(); // 复习完成后恢复按钮文案与样式
   // 复习完成记录写 localStorage
@@ -537,7 +548,9 @@ export async function openMistakesModal(opts = {}) {
               const key = 'lingoleap:drill-seq:' + fmtTodayStr();
               const n = (Number(localStorage.getItem(key)) || 0) + 1;
               localStorage.setItem(key, String(n));
-              reportDrillDone(tag, true, `drill:${tag}:${fmtTodayStr().replace(/-/g, '')}:${n}`, 'mistake_review').catch(() => {});
+              reportDrillDone(tag, true, `drill:${tag}:${fmtTodayStr().replace(/-/g, '')}:${n}`, 'mistake_review')
+                .then(() => markFocusDone(tag)) // R8 WP2（AC-WP2-05）：真实重练完成 → 自动点亮今日重点
+                .catch(() => {});
             } catch (_) {}
           }
         }

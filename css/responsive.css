@@ -83,3 +83,51 @@
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* ============ R8 WP4（AC-WP4-02/03）：≤640 px 移动端 ============
+   侧边栏隐藏 → 底部 Tab 栏（5 主入口 + 「⋯」sheet：生词本/设置/历史/后台）。
+   条目复用 nav-item/data-page，main.js 导航绑定与 goto() active 同步自动生效。 */
+.bottom-tabs, .more-sheet, .more-sheet-mask { display: none; }
+.more-sheet-mask[hidden], .more-sheet[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .sidebar { display: none; }
+  .main { padding: 16px 16px 72px; }
+  .bottom-tabs {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--panel); border-top: 1px solid var(--line);
+    padding: 4px 2px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  /* 触控目标 ≥44×44（WCAG 2.2 / WP4 §6.1-B.4） */
+  .bottom-tabs .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; min-height: 44px; padding: 6px 2px; border: none; background: none;
+    color: var(--text-dim); font-size: var(--fs-base); text-decoration: none; cursor: pointer;
+  }
+  .bottom-tab-ico { font-size: var(--fs-lg); line-height: 1; }
+  .bottom-tab-label { font-size: var(--fs-xs); }
+  .bottom-tabs .nav-item.active { color: var(--accent); font-weight: 700; }
+  .bottom-tabs .nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-md); }
+  /* 聊天输入条：44px 麦克风 / 输入框 min-width:0（390px 下 ≥200px、高 ≥44px）/ 发送 ≥44 */
+  .chat-input-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 8px; padding: 10px 12px; align-items: center; }
+  .chat-input-bar .mic-btn { width: 44px; height: 44px; }
+  .chat-input-bar #chat-input { min-width: 0; height: 44px; }
+  .chat-input-bar .btn { min-height: 44px; padding: 10px 12px; }
+  .chat-pref-bar { padding: 8px 12px; }
+  /* 首页/设置：单列堆叠、16px 边距 */
+  .hero-row { grid-template-columns: 1fr; gap: 12px; }
+  .course-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+  /* 「⋯」sheet：底部弹层 + 遮罩；Esc/遮罩点击关闭（main.js 绑定） */
+  .more-sheet-mask:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 65; background: rgba(0, 0, 0, .45); }
+  .more-sheet:not([hidden]) {
+    display: flex; flex-direction: column; gap: 8px;
+    position: fixed; left: 12px; right: 12px; bottom: 64px; z-index: 66;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--r-lg); padding: 12px; box-shadow: var(--shadow-overlay, 0 12px 40px rgba(0,0,0,.5));
+  }
+  .more-sheet .more-item {
+    display: flex; align-items: center; min-height: 44px; padding: 10px 14px;
+    border: 1px solid var(--line); background: var(--panel-2); border-radius: var(--r-md);
+    color: var(--text); font-size: var(--fs-base); font-family: inherit; cursor: pointer;
+  }
+  .more-sheet .more-item:focus-visible { outline: 2px solid var(--accent); }
+}
+

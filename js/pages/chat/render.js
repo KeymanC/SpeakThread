@@ -94,14 +94,25 @@ export async function refreshLlmBanner() {
 // 点词入口：聊天区里的 .token（事件委托，消息重建不用重新绑定）
 // FIX-02（评审 F-2）：演示回复的「演示模式」角标可点——走侧边栏 nav 点击等价于 goto('backend')
 // （F3：原在 dict.js 顶层——dict.js ↔ render.js 互为依赖，接线收在 chatScroll 定义处避免 TDZ）
+function openWordPopover(tok) {
+  const bubble = tok.closest('.bubble');
+  const p = bubble ? bubble.querySelector('p') : null;
+  showDictPopover(tok.dataset.word, p ? p.textContent.trim() : '', tok.getBoundingClientRect());
+}
 chatScroll.addEventListener('click', e => {
   const tag = e.target.closest('.demo-tag');
   if (tag) { const nav = document.querySelector('.nav-item[data-page="backend"]'); if (nav) nav.click(); return; }
   const tok = e.target.closest('.token');
   if (!tok || !chatScroll.contains(tok)) return;
-  const bubble = tok.closest('.bubble');
-  const p = bubble ? bubble.querySelector('p') : null;
-  showDictPopover(tok.dataset.word, p ? p.textContent.trim() : '', tok.getBoundingClientRect());
+  openWordPopover(tok);
+});
+// R8 补修（评审 P1-08/P1-12）：.token 键盘可达——Tab 聚焦后 Enter/空格弹查词卡片
+chatScroll.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tok = e.target.closest && e.target.closest('.token');
+  if (!tok || !chatScroll.contains(tok)) return;
+  e.preventDefault();
+  openWordPopover(tok);
 });
 export function addMsg(who, text, extra, opts = {}) {
   const div = document.createElement('div');
@@ -114,7 +125,9 @@ export function addMsg(who, text, extra, opts = {}) {
   // 横幅统一由 refreshLlmBanner() 按当前运行态刷新（session.js 在回复成功/失败后调用）
   // FIX-04：用户语音消息打 data-voice 标记——轮数统计只认「用户开口说」，打字不进进度
   if (who === 'me' && opts.voice) div.dataset.voice = '1';
-  let inner = `<p>${who === 'ai' ? tokenizeWords(text) : esc(text)}</p>`;
+  // R8 补修（评审 P1-12）：用户消息与 AI 消息都可点词查词（旧版只有 AI 气泡可查，
+  // 用户最想查的恰是自己刚写的词）；tokenizeWords 对非英文片段照旧 esc，中文不受影响
+  let inner = `<p>${tokenizeWords(text)}</p>`;
   // FEAT-04（M3）：AI 消息正文里的英文单词包成 <span class="token">，点击弹查词卡片
   // AI 消息：按"显示字幕翻译"开关决定是否显示翻译占位（随后用 LLM 填充）
   const hasTrans = who === 'ai' && !opts.noTrans && prefSwitch('subtitle');

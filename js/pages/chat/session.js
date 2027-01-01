@@ -2,20 +2,21 @@
  * 由 js/pages/chat.js 纯结构搬运而来：逻辑分支与文案一字未改。
  * 可变状态（history/aiBusy/llmAbort/grammarAbort/requestId/lessonPrompt）与其
  * 重赋值函数全部收在本模块——ESM import 绑定只读，跨模块写入走导出的 setter。 */
-import { TIMEOUT } from '../../core/api.js';
+import { TIMEOUT, apiPost } from '../../core/api.js';
 import { esc, openModal, setNotice, toast } from '../../core/dom.js';
-import { clearActiveLesson, activeCourse, activeLesson, drawer, lessonStartAt, renderCoursesPage, showCourseDetail, isLessonOfCourse, startLessonPractice } from '../courses.js';
+import { clearActiveLesson, activeCourse, activeLesson, drawer, lessonStartAt, renderCoursesPage, showCourseDetail, isLessonOfCourse, startLessonPractice, getLastQuizAttempt } from '../courses.js';
 import { isLessonActive, isLessonCompleted, isLessonEngaged, completeLesson, exitLesson as smExit,
          noteRealReply, noteMinsReported, lessonStats } from '../../services/lessonMode.js'; // NEW-01：课程练习单一状态机；FIX-03：真实轮次门槛 + 计时拆分
 // FEAT-01：Lesson Debrief——结束课时时组建课时记录、落库、弹成果卡（本模块只 import core/*，无环）
-import { buildLessonRun, saveLessonRun, showLessonDebrief, clearScoreTrack, debriefSavedToast, debriefSaveFailedToast } from './lessonDebrief.js';
+import { buildLessonRun, saveLessonRun, showLessonDebrief, clearScoreTrack, debriefSavedToast, debriefSaveFailedToast, countTargetAttempts } from './lessonDebrief.js';
 // FEAT-02：课时结束回写弱点画像（目标句 drill_done 事件；learnerProfile 只 import core/*，无环）
-import { reportDrillDone } from '../../services/learnerProfile.js';
+import { reportDrillDone, markFocusDone } from '../../services/learnerProfile.js';
 import { SESSION_STOPWORDS, archiveCurrentSession, chatKey, clearDraft, lastArchivedChatId, noteSessionRealRound, resetSessionTracking, restoreChat, saveDraft, sessionFixes, sessionNewWords, sessionRealRounds, sessionStartedAt, setSessionStartedAt } from '../history.js';
 // 注：history 数组就在本模块第 47 行定义并导出，不能再 import 同名绑定（ESM 会报
 // Identifier 'history' has already been declared，整个模块解析失败）。
 import { markVisited } from '../home.js';
 import { guessCatFromFix, recordAcceptedFix, summarizeSession, fixKeyOf, pushIdempotent, dedupeFixes } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）；FIX-R7-07：幂等入账 + 按词去重
+import { tokenizeWords } from './dict.js'; // R8 补修（评审 P1-12）：纠错面板原文/建议也可点词查词
 // FIX-R7-07：会话级「按词去重」账本——同词只保留最新一条（Map 保插入序，set 即更新为最新）
 const sessionFixDedup = new Map();
 import { vocabIdx } from '../vocab.js';
@@ -426,8 +427,8 @@ export function attachCorrectionPanel(div, f) {
     panel.className = 'corr-panel';
     panel.hidden = true;
     panel.innerHTML =
-      `<div class="corr-row"><span class="corr-label orig">原文</span><span>${esc(f.original)}</span></div>` +
-      (f.corrected ? `<div class="corr-row"><span class="corr-label fixed">${isLlm ? 'AI 建议' : '修正'}</span><span>${esc(f.corrected)}</span></div>` : '') +
+      `<div class="corr-row"><span class="corr-label orig">原文</span><span>${tokenizeWords(f.original)}</span></div>` +
+      (f.corrected ? `<div class="corr-row"><span class="corr-label fixed">${isLlm ? 'AI 建议' : '修正'}</span><span>${tokenizeWords(f.corrected)}</span></div>` : '') +
       ((f.rows.length || f.legacy.length)
         ? `<ul class="corr-issues">${f.rows.map(r =>
             `<li>${r.fragment ? `「${esc(r.fragment)}」` : ''}${r.fix ? ` → 「${esc(r.fix)}」` : ''}${r.why ? ` · ${esc(r.why)}` : ''}</li>`
@@ -442,7 +443,12 @@ export function attachCorrectionPanel(div, f) {
       '<button class="corr-bad" type="button">👎 这条纠错不对</button>';
     bubble.appendChild(panel);
     const badge = bubble.querySelector('.correction[data-corr="1"]');
-    badge.addEventListener('click', () => { panel.hidden = !panel.hidden; });
+    badge.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      // R8 补修（评审 P2-02）：展开纠错面板后滚到面板底部——旧版「采纳/忽略」等操作
+      // 落在固定输入栏下方被遮挡，核心动作藏在折叠线以下
+      if (!panel.hidden && typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ block: 'nearest' });
+    });
     // FIX-R3-03 + FIX-R5-02：错题本归档——规则命中自动入；LLM 建议只有「采纳 / 改一下再记」才入。
     const ruleHit = String(f.source || '').includes('rule');
     const archiveEligible = ruleHit || f.confidence === 'high';
@@ -561,20 +567,32 @@ export function hideFinishBtn() {
   if (banner) banner.style.display = 'none';
 }
 export const finishBtn = document.getElementById('btn-finish-lesson'); // K-03：按钮缺失时不崩（防御）
-// FIX-03：完成门槛——0 轮真实回复时按钮禁用（文案「完成本课（还需 1 轮对话）」），
-// 首轮后自动解禁；已完成的课时文案由 markLessonDone 切为「结束课时」。
+// R8 WP2（§2.4 结课契约）：完成门槛=服务端结课标准本地预判——
+//   口语路径：真实回复 ≥3 轮 且 本课目标句跟读达标（最佳分 ≥60）≥1 句；
+//   打字路径（无麦/拒绝授权）：真实回复 ≥5 轮 且 本课小测全对（服务端 3/3）。
+// 本地只预判按钮可否点；点击后仍由服务端 lesson_complete 复核（不足 → 422 提示缺口）。
 export function syncFinishGate() {
   const b = finishBtn || document.getElementById('btn-finish-lesson');
   if (!b) return;
+  if (!isLessonEngaged()) return;
   const st = lessonStats();
-  if (st.realReplies === 0 && isLessonEngaged()) {
+  const c = activeCourse, l = activeLesson;
+  const targetAttempts = l ? countTargetAttempts(l.sentences) : 0;
+  const quiz = c && l ? getLastQuizAttempt(String(c.id != null ? c.id : c.idx), l.idx) : null;
+  const speakingOK = st.realReplies >= 3 && targetAttempts >= 1;
+  const typedOK = st.realReplies >= 5 && !!quiz && quiz.perfect && quiz.total >= 3;
+  if (!speakingOK && !typedOK) {
     b.disabled = true;
     b.setAttribute('aria-disabled', 'true');
-    b.textContent = '完成本课（还需 1 轮对话）';
-    b.title = '至少用英语真实回复一轮后才会记录课时完成';
+    const missing = st.realReplies < 3
+      ? `还需 ${3 - st.realReplies} 轮真实对话`
+      : (targetAttempts < 1 ? '还需跟读打分 1 句目标句（🎤）' : (typedOK ? '' : '或完成小测并全对（打字路径）'));
+    b.textContent = `完成本课（${missing}）`;
+    b.title = '结课需要学习证据：真实回复≥3 轮且目标句跟读≥1 句；或（无麦时）≥5 轮且小测全对';
   } else if (b.disabled) {
     b.disabled = false;
     b.removeAttribute('aria-disabled');
+    b.textContent = '✅ 完成本课';
     b.title = '';
   }
 }
@@ -614,29 +632,48 @@ if (finishBtn) finishBtn.addEventListener('click', async () => {
     setNotice('⚠️ 当前不在课程练习中。请先在课程页选中课时并点「开始练习」。');
     return;
   }
-  // FIX-03：课时完成只由 lessonRoundDone（真实轮次）触发——本按钮只做「收尾」，
-  // 不再在 0 轮时直接 completeLesson + 记 1 分钟。
+  // R8 WP2（§2.4 结课契约）：完成必须有学习证据——组装 evidence 走
+  // activity=lesson_complete，服务端复核（口语路径：真实轮次≥3 且目标句练习≥1；
+  // 打字路径：真实轮次≥5 且小测全对）。证据不足 → 422，提示缺口，不退出练习。
   const st = lessonStats();
-  if (st.realReplies === 0) {
-    setNotice('⚠️ 至少用英语真实回复一轮后才会记录课时完成。');
+  const course = activeCourse, lesson = activeLesson, startMs = lessonStartAt;
+  const courseId = String(course.id != null ? course.id : course.idx);
+  const evidence = { real_rounds: st.realReplies, target_attempts: countTargetAttempts(lesson.sentences) };
+  const quiz = getLastQuizAttempt(courseId, lesson.idx);
+  if (quiz && quiz.id) evidence.quiz_attempt_id = quiz.id;
+  let done;
+  try {
+    done = await apiPost('/api/progress',
+      { activity: 'lesson_complete', course_idx: course.idx, lesson_idx: lesson.idx, evidence },
+      TIMEOUT.report, true);
+  } catch (e) {
+    const d = (e && e.detail) || {};
+    const got = d.got || {};
+    setNotice(`⚠️ 学习证据不足，暂不能记完成（真实 ${got.realRounds != null ? got.realRounds : st.realReplies} 轮 · `
+      + `目标句练习 ${got.targetAttempts != null ? got.targetAttempts : evidence.target_attempts} 句 · `
+      + `小测 ${got.quizBest || '无'}）。可在横幅「🎯 本课目标句」跟读打分，或做右侧课后小测。`);
     return;
   }
   // 计时拆分防双计：总时长 target 与已上报 minsReported 的差值才补报（不带 lesson_idx）
   const target = Math.max(0, Math.floor((Date.now() - lessonStartAt) / 60000));
   const delta = Math.max(0, target - st.minsReported);
   if (delta > 0) {
-    await reportProgress('course', { mins: delta, course_idx: activeCourse.idx });
+    await reportProgress('course', { mins: delta, course_idx: course.idx });
     noteMinsReported(target);
   }
+  // 服务端已写 day.lessons → 同步本地缓存后刷新课程卡/抽屉（同一数据源）
+  await refreshHomeProgress().catch(() => {});
   renderCoursesPage(); // 课程卡从同一 day.lessons 数据源刷新
-  if (drawer.classList.contains('open')) showCourseDetail(activeCourse.idx); // 抽屉开着：同步头部
+  if (drawer.classList.contains('open')) showCourseDetail(course.idx); // 抽屉开着：同步头部
+  // NEW-01：状态机推态 lesson_completed（整课完成 → course_completed + exit 回调退出课程模式）
+  const map = ((loadLocalProgress().day || {}).lessons || {})[String(course.idx)] || {};
+  const courseDoneNow = completeLesson(course.idx, lesson.idx, map);
   // FEAT-01：收尾前先组建课时记录（activeCourse/activeLesson/lessonStartAt 马上会被 exitLessonMode 清掉，先取值）
-  const course = activeCourse, lesson = activeLesson, startMs = lessonStartAt;
   const run = buildLessonRun(course, lesson, {
     stats: st, startedMs: startMs,
     fixes: sessionFixes, newWords: sessionNewWords, // 本会话语法纠正 + 新词（history.js 会话跟踪）
   });
-  exitLessonMode();
+  exitLessonMode(); // 幂等：整课完成时 exit 回调已退出，这里 no-op
   clearScoreTrack(); // FEAT-01：本课跟读评分跟踪清零（下一课时重新累计）
   micHint.textContent = '课时已结束，用时已记录 ✅';
   // FEAT-01：落库失败不阻断收尾流程——只提示可重试（文档：即使保存失败也不阻断结束）
@@ -667,17 +704,17 @@ function reportLessonTargets(run) {
   targets.forEach((t, i) => {
     if (!t || t.advisory === true || !(Number(t.attempts) > 0) || t.bestScore == null) return;
     const correct = Number(t.bestScore) >= 85;
-    reportDrillDone('sentence_pattern', correct, `lesson:${run.id}:${i}`, 'lesson').catch(() => {});
+    reportDrillDone('sentence_pattern', correct, `lesson:${run.id}:${i}`, 'lesson')
+      .then(() => markFocusDone('sentence_pattern')) // R8 WP2（AC-WP2-05）：真实跟读/练习完成 → 自动点亮今日重点
+      .catch(() => {});
   });
 }
 
-// ---------- BUG-01 课时练习闭环：对话轮数写回 + 全课自动完成 ----------
-// 口径：课时练习中每轮「真实 LLM 回复」写回后端 /api/progress
-// （activity=chat + course_idx + lesson_idx），后端把该课时记为完成；
-// 抽屉 / 课程卡 / 首页都读同一数据源 day.lessons（refreshHomeProgress
-// 会把后端数据同步进本地缓存），不再各自缓存一份。
-// 课程全部课时完成 → 自动触发「完成本课」逻辑：计真实用时、收起横幅、
-// 课程卡显示「✅ 已完成」。验收：聊满课时数轮 → 抽屉满进度 → 卡片已完成。
+// ---------- BUG-01 课时练习闭环：对话轮数写回（R8 起完成态改由证据把关） ----------
+// 口径：课时练习中每轮「真实 LLM 回复」写回后端 /api/progress（activity=chat）。
+// R8 WP2（§2.3）：activity=chat 不再自动记课时完成——完成必须由「完成课时」按钮
+// 带学习证据走 activity=lesson_complete（服务端复核证据，不足 422）。本函数只写统计
+// 与刷新界面，完成态由 syncFinishGate 按证据门槛重新评估。
 export async function lessonRoundDone(roundMins) {
   const c = activeCourse, l = activeLesson;
   // NEW-01：归属判定只读状态机 isLessonActive()——状态机已退出的残留态不再记课时
@@ -686,27 +723,13 @@ export async function lessonRoundDone(roundMins) {
   const rm = roundMins || 0.2;
   noteRealReply();
   noteMinsReported(rm);
-  // 写回本轮（后端已标记该课时完成）+ 刷新首页/课程卡
+  // 写回本轮统计（时长/轮数）+ 刷新首页/课程卡
   // 评审BUG-07：带上本轮真实耗时（分钟），课时练习也计入学习时长
   await reportProgress('chat', { mins: rm, rounds: 1, real_reply: true, course_idx: c.idx, lesson_idx: l.idx });
-  // 同源检查：整门课是否已完成（每课都有完成标记）——传给状态机做同源推态
-  const map = ((loadLocalProgress().day || {}).lessons || {})[String(c.idx)] || {};
-  renderCoursesPage(); // 课程页卡片进度条/已完成徽章同步
+  renderCoursesPage(); // 课程页卡片进度条/已完成徽章同步（day.lessons 同源）
   if (drawer.classList.contains('open')) showCourseDetail(c.idx); // 抽屉开着：刷新勾与 meta
-  // NEW-01：课时完成推态（lesson_completed；整课完成 → 状态机连带 course_completed
-  // 并调 exit 回调退出课程模式 + 通知——本函数不再自己判 allDone）
-  const courseDone = completeLesson(c.idx, l.idx, map);
-  if (courseDone) {
-    // FIX-03：只补「总时长 - 已上报」差值（不带 lesson_idx），首轮耗时已计，不重复
-    const target = Math.max(0, Math.floor((Date.now() - lessonStartAt) / 60000));
-    const delta = Math.max(0, target - lessonStats().minsReported);
-    if (delta > 0) await reportProgress('course', { mins: delta, course_idx: c.idx });
-    micHint.textContent = '课程练习完成 ✅ 全部课时进度已记录。';
-    setNotice('✅ 课程完成！课程卡已显示「已完成」，抽屉进度满格，刷新后状态保持。');
-  } else {
-    markLessonDone(); // FIX-R2-01：单课完成 → 横幅/按钮/提示切已完成态
-    syncFinishGate(); // FIX-03：首轮后按钮解禁（文案已由 markLessonDone 切为「结束课时」）
-  }
+  // 完成按钮门槛按证据重新评估（目标句练习/小测缓存可能已变化）
+  syncFinishGate();
 }
 
 // 产品建议 2.2 + FEAT-02（M3）：会话小结卡——先弹基础小结，后端在线时再异步生成
@@ -814,7 +837,7 @@ document.getElementById('btn-end').addEventListener('click', () => {
     openModal({
       title: '结束本次会话？',
       bodyHtml: `<p class="report-sub">已进行 ${sessionRealRounds} 轮真实对话，结束后将归档到「历史会话」并开始新对话。</p>
-        <p class="report-sub">想晚点再结束？直接关掉弹窗继续聊——未结束的对话会自动保存草稿，刷新/重开也不丢（FIX-R5-03）。</p>`,
+        <p class="report-sub">未结束的对话会自动保存草稿，刷新或重新打开也能继续。</p>`,
       okText: '归档并开始新对话',
       // FIX-R4-02（v0.7.12）：延后一拍再真正结束——让确认弹窗先完成自己的关闭（release 当前弹窗栈），
       // 再打开「📋 本次会话小结」；旧实现在 onConfirm 里同步打开小结，会被确认弹窗的 close 顺手清掉遮罩。

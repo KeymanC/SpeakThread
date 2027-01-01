@@ -391,8 +391,9 @@ export function renderHistory() {
       const scene = keyScene(key);
       const chip = [...sceneChips.children].find(s => s.textContent === scene);
       if (chip) {
-        sceneChips.querySelectorAll('.scene-chip').forEach(s => s.classList.remove('active'));
+        sceneChips.querySelectorAll('.scene-chip').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-pressed', 'false'); });
         chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
         syncPeerHeader(); // 聊天头部随场景同步
       }
       // 清面板并重置会话状态（归档已在切换前完成，见 P0-1）

@@ -33,6 +33,17 @@ function saveDoneTag(tag) {
   const tags = loadDoneTags();
   if (!tags.includes(tag)) { tags.push(tag); localStorage.setItem(LS_DONE_KEY, JSON.stringify({ date: today, tags })); }
 }
+// R8 WP2（评审 P1-02 要求 4 / AC-WP2-05）：打卡不再由手动按钮触发——
+// 真实演练（错题重练 / 课时目标句 / 到期复习 / 听读跟读）上报 drill_done 成功后
+// 调本函数自动点亮；未做任何练习时不存在「完成打卡」入口。
+let lastProfile = null, lastRounds = 0; // 最近一次渲染的画像（markFocusDone 重渲染用）
+export function markFocusDone(tag) {
+  const t = String(tag || '').trim();
+  if (!t) return;
+  saveDoneTag(t);
+  const card = document.getElementById('focus-card');
+  if (card && !card.hidden && lastProfile) renderFocus(lastProfile, lastRounds); // 立即置灰打勾
+}
 
 // ---------- 查询画像（失败静默：返回 null，卡片保持隐藏/上次内容）----------
 export async function fetchWeaknessProfile() {
@@ -92,7 +103,9 @@ async function runFocusAction(kind, params, cta) {
       setTimeout(async () => {
         try {
           const m = await import('../pages/courses.js');
-          if (m && typeof m.showCourseDetail === 'function') m.showCourseDetail(p.courseIdx != null ? Number(p.courseIdx) : 0);
+          // R8 WP2（评审 P1-02）：有课程定位参数才打开对应课程抽屉；
+          // 没有定位信息不再默认打开课程 0（旧版固定开咖啡馆第 1 课，与错题无关）
+          if (p.courseIdx != null && m && typeof m.showCourseDetail === 'function') m.showCourseDetail(Number(p.courseIdx));
         } catch (_) {}
       }, 350);
       return;
@@ -107,6 +120,7 @@ export function renderFocus(profile, rounds) {
   const card = document.getElementById('focus-card');
   const list = document.getElementById('focus-items');
   if (!card || !list) return;
+  lastProfile = profile; lastRounds = Number(rounds) || 0; // markFocusDone 重渲染用
   if (!profile || !profile.hasSignals || !profile.items.length) {
     // 验收 1：新用户不出现「弱点」——显示引导文案（文档 FEAT-02 前端·空状态）
     // FIX-R5-04（4）：旧版空态永远说「先聊 3 轮」，与上方今日任务「3/3 ✓」同屏打架 → 按轮次说话
@@ -133,9 +147,9 @@ export function renderFocus(profile, rounds) {
       `<div class="focus-reason">${esc(it.reason || '')}</div>` +
       `<div class="focus-foot">` +
       (cta || kind ? `<button class="btn btn-sm focus-start" data-cta="${esc(cta)}" data-kind="${esc(kind)}" data-tag-arg="${esc((action.params && action.params.tag) || '')}">▶ ${esc(task.title || '开始练习')}</button>` : '') +
-      (done
-        ? '<span class="focus-check">✓ 已完成 · 明天会更新权重</span>'
-        : `<button class="btn btn-ghost btn-sm focus-done-btn">✓ 完成打卡</button>`) +
+      // R8 WP2（评审 P1-02 / AC-WP2-05）：不再有手动「完成打卡」按钮——未练习不能打卡；
+      // 完成态由真实演练上报 drill_done 成功后 markFocusDone 自动点亮（下方监听负责刷新）
+      (done ? '<span class="focus-check">✓ 已完成 · 明天会更新权重</span>' : '') +
       `</div></div>`;
   }).join('');
   // 开始练习 → FEAT-R5-03：按 action.kind 一键开练（错题重练 / 到期复习 / 未掌握听读 / 课程抽屉）
@@ -151,28 +165,8 @@ export function renderFocus(profile, rounds) {
       else if (cta) location.hash = cta;
     });
   });
-  // 完成打卡 → POST drill_done（eventId 按日幂等：同一天同一弱点只入账一次）
-  list.querySelectorAll('.focus-done-btn').forEach(btn => {
-    const itemEl = btn.closest('.focus-item');
-    const tag = itemEl && itemEl.dataset ? itemEl.dataset.tag : '';
-    if (!tag) return;
-    btn.addEventListener('click', async () => {
-      btn.disabled = true;
-      try {
-        const d = await reportDrillDone(tag, true, `focus:${tag}:${localDate(new Date())}`, 'focus');
-        saveDoneTag(tag);
-        toast(duplicateText(d) || '已打卡 ✓ 连续做对会逐步降低弱点权重', 'success');
-        renderFocus(profile); // 重渲染：置灰打勾
-      } catch (e) {
-        btn.disabled = false;
-        toast(`⚠️ ${e.message}`, 'error');
-      }
-    });
-  });
-}
-
-function duplicateText(d) {
-  return d && d.duplicate ? '今日已打卡（未重复入账）✓' : '';
+  // R8 WP2（评审 P1-02）：删除旧「完成打卡」按钮监听（手动打卡可在零练习下入账）；
+  // 完成态改由真实演练上报 drill_done 成功后 markFocusDone() 点亮并自动重渲染
 }
 
 // 首页入口：拉画像并渲染（后端离线/失败时整卡隐藏，与首页其它后端依赖卡一致）

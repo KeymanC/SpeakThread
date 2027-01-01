@@ -24,7 +24,7 @@ from pathlib import Path
 
 
 
-__all__ = ['ROOT', 'MODELS_DIR', 'LOG_DIR', 'clean_logs', 'DATA_DIR', 'SRS_INTERVALS', 'MAX_BODY_BYTES', 'SSE_TOTAL_TIMEOUT', 'CHAT_MAX', 'HISTORY_KEEP_DAYS', 'DOWNLOAD_STALE_SECONDS', 'write_json_atomic', 'safe_unlink', 'BLOCKED_HOSTS', 'check_endpoint', 'ApiError', 'DownloadCorruptError', 'DownloadCancelledError', 'parse_int', 'parse_num', 'require_endpoint', 'LLM_MAX_MESSAGES', 'LLM_MAX_CONTENT_BYTES', 'LLM_TEMP_RANGE', 'LLM_MAX_TOKENS_RANGE', 'validate_chat_payload', 'KNOWN_PORTS', 'infer_backend']
+__all__ = ['ROOT', 'MODELS_DIR', 'LOG_DIR', 'clean_logs', 'DATA_DIR', 'SRS_INTERVALS', 'MAX_BODY_BYTES', 'SSE_TOTAL_TIMEOUT', 'CHAT_MAX', 'HISTORY_KEEP_DAYS', 'DOWNLOAD_STALE_SECONDS', 'write_json_atomic', 'safe_unlink', 'BLOCKED_HOSTS', 'BLOCKED_IPS', 'check_endpoint', 'url_is_local', 'guard_redirect', 'ApiError', 'DownloadCorruptError', 'DownloadCancelledError', 'parse_int', 'parse_num', 'require_endpoint', 'LLM_MAX_MESSAGES', 'LLM_MAX_CONTENT_BYTES', 'LLM_TEMP_RANGE', 'LLM_MAX_TOKENS_RANGE', 'validate_chat_payload', 'KNOWN_PORTS', 'infer_backend']
 
 
 # ------------------------------------------------------------------
@@ -109,11 +109,32 @@ def safe_unlink(p):
 
 # FIX-08（BE-01）：云元数据服务主机黑名单（字面量拦截；DNS 解析层再封链路本地兜底）
 BLOCKED_HOSTS = {"metadata.google.internal", "metadata.goog", "instance-data"}
+# R8 WP6（P2-10/B-06）：元数据/特殊段 IP 字面量黑名单（IPv4-mapped IPv6 解包后再比）
+BLOCKED_IPS = {"100.100.100.200", "fd00:ec2::254", "169.254.169.254"}
+
+
+def _ip_unwrapped(ip):
+    """IPv4-mapped/compatible IPv6 解包成对应 IPv4（防 ::ffff:169.254.169.254 绕过）。"""
+    mapped = getattr(ip, "ipv4_mapped", None)
+    return mapped or ip
+
+
+def _ip_endpoint_blocked(ip):
+    """endpoint/重定向目标 IP 是否必须拒绝：元数据字面量、链路本地、组播、
+    未指定、保留段（含 100.64.0.0/10 CGNAT——覆盖 100.100.100.200 一类地址）。
+    有意允许回环与私网（127.0.0.1 / 192.168 / 10 / 172.16-31）：本地 Ollama /
+    LM Studio / 局域网推理机是产品场景。"""
+    ip = _ip_unwrapped(ip)
+    if str(ip) in BLOCKED_IPS:
+        return True
+    return ip.is_link_local or ip.is_multicast or ip.is_unspecified or ip.is_reserved
+
 
 def check_endpoint(url):
-    """FIX-08（BE-01）：endpoint 护栏加强版——只允许 http(s)、不带账号/密码、
-    封元数据服务主机；DNS 解析后逐个 IP 检查：封链路本地 / 组播 / 未指定地址
-    （169.254.0.0/16、fe80::/10、fd00:ec2::254 等，防借接口探测元数据服务）。
+    """FIX-08（BE-01）+ R8 WP6：endpoint 护栏——只允许 http(s)、不带账号/密码、
+    封元数据服务主机；DNS 解析后逐个 IP 检查：封链路本地 / 组播 / 未指定 / 保留段
+    （169.254.0.0/16、fe80::/10、fd00:ec2::254、100.100.100.200 等），
+    IPv4-mapped IPv6 先解包再判（防 ::ffff: 前缀绕过）。
     有意允许回环与私网：本地 Ollama / LM Studio / 局域网推理机是产品场景。"""
     p = urllib.parse.urlparse(url or "")
     if p.scheme not in ("http", "https") or not p.hostname:
@@ -129,10 +150,53 @@ def check_endpoint(url):
     except socket.gaierror:
         raise ValueError("endpoint 主机无法解析")
     for _fam, _stype, _proto, _canon, sa in infos:
-        ip = ipaddress.ip_address(sa[0])
-        if ip.is_link_local or ip.is_multicast or ip.is_unspecified:
-            raise ValueError("endpoint 不能指向链路本地 / 组播 / 未指定地址")
+        if _ip_endpoint_blocked(ipaddress.ip_address(sa[0])):
+            raise ValueError("endpoint 不能指向元数据 / 链路本地 / 组播 / 保留地址")
     return url
+
+
+def url_is_local(url):
+    """URL 主机是否解析到回环/私网（重定向降级校验用）；解析失败按「非本机」处理。"""
+    try:
+        p = urllib.parse.urlparse(url or "")
+        if not p.hostname:
+            return False
+        infos = socket.getaddrinfo(p.hostname, p.port or 80, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, ValueError):
+        return False
+    for _fam, _stype, _proto, _canon, sa in infos:
+        ip = _ip_unwrapped(ipaddress.ip_address(sa[0]))
+        if ip.is_loopback or ip.is_private:
+            return True
+    return False
+
+
+def guard_redirect(original_url, new_url):
+    """R8 WP6（P2-10/B-07）：重定向逐跳复核——
+    · 只允许 http(s)；禁止 https→http 降级；
+    · 目标不得是元数据主机 / 链路本地 / 保留段；
+    · 原始 endpoint 是公网时，禁止跳到回环/私网（公网服务被劫持后
+      借重定向探测本机服务是经典 SSRF 路径）。"""
+    po = urllib.parse.urlparse(original_url or "")
+    pn = urllib.parse.urlparse(new_url or "")
+    if pn.scheme not in ("http", "https") or not pn.hostname:
+        raise ValueError("重定向只允许 http(s) 地址")
+    if po.scheme == "https" and pn.scheme == "http":
+        raise ValueError("不允许 https→http 降级重定向")
+    host = pn.hostname.lower().rstrip(".")
+    if host in BLOCKED_HOSTS:
+        raise ValueError("重定向目标不能指向元数据服务")
+    try:
+        infos = socket.getaddrinfo(host, pn.port or 80, proto=socket.IPPROTO_TCP)
+    except socket.gaierror:
+        raise ValueError("重定向目标无法解析")
+    for _fam, _stype, _proto, _canon, sa in infos:
+        ip = _ip_unwrapped(ipaddress.ip_address(sa[0]))
+        if _ip_endpoint_blocked(ip):
+            raise ValueError("重定向目标不能指向元数据 / 链路本地 / 保留地址")
+        if not url_is_local(original_url) and (ip.is_loopback or ip.is_private):
+            raise ValueError("公网 endpoint 不允许重定向到本机 / 私网地址")
+    return new_url
 
 
 # FIX-09（BE-03）：统一 API 错误契约——所有错误响应 {error, code, field?}

@@ -392,6 +392,9 @@ def _get_export(self, path):
     # FIX-12：导出全量备份（词书/收藏/设置仍由前端补齐后整包落盘）
     # 评审BUG-05（P0-5）：本响应保持 v1 结构不变（向后兼容旧工具）；
     # 前端拿到后补 frontend 段并升 schemaVersion=2 再落盘。
+    # R8 WP5（B-01）：信封升 v3——kind 标识键 + appVersion + user(id/name，不含 token)
+    # + mistakes/customAgents/dictFeedback/quizAttempts 真值入包；
+    # 兼容键 format/schemaVersion/app 保留，旧前端/旧工具照常可用。
     try:
         with user_lock("progress.json"):
             progress = load_progress()   # BE-15：统一读取入口
@@ -406,6 +409,11 @@ def _get_export(self, path):
             weakness = load_weakness_cache()
         with user_lock("weakness_log.json"):
             weakness_log = load_weakness_log()
+        # R8 WP5：错题/自定义 Agent/查词反馈/小测记录入包（只读，缺文件 → 空骨架）
+        mistakes = load_mistakes()
+        custom_agents = load_custom()
+        dict_feedback = _read_dict_feedback()
+        quiz_attempts = _read_quiz_attempts()
         # FEAT-R3-04：纠错反馈（JSONL → 数组；行损坏跳过，不阻断导出）
         grammar_feedback = []
         try:
@@ -421,10 +429,18 @@ def _get_export(self, path):
                         continue
         except Exception:
             grammar_feedback = []
+        # 身份段：只报 id/name，绝不带 token（AC-WP5-01）
+        uid = uid_for_token(self.headers.get("X-User-Token") or "")
+        u = get_user(uid) if uid else None
+        user = {"id": u["id"], "name": u.get("name") or ""} if u else None
         return self.send_json({
-            "format": "lingoleap-backup",
-            "schemaVersion": 1,
-            "app": APP_VERSION,   # FIX-R3-08：与 /api/health.version 同源
+            "kind": "speakthread-backup",     # R8 v3 信封标识键
+            "format": "lingoleap-backup",     # 兼容键（前端 data.js / 旧工具仍读它）
+            "schemaVersion": 3,
+            "version": 3,
+            "app": APP_VERSION,   # FIX-R3-08：与 /api/health.version 同源（兼容键）
+            "appVersion": APP_VERSION,   # R8：显式版本字段（恢复时比对，不匹配只告警）
+            "user": user,
             "exportedAt": time.strftime("%Y-%m-%d %H:%M:%S"),
             "data": {
                 "progress": progress, "reviews": reviews, "chats": chats,
@@ -434,12 +450,68 @@ def _get_export(self, path):
                 "weakness": weakness, "weaknessLog": weakness_log,
                 # FEAT-R3-04：纠错准确性反馈（纯新增，向后兼容）
                 "grammarFeedback": grammar_feedback,
+                # R8 WP5：真值入包（纯新增键，旧工具忽略——向后兼容）
+                "mistakes": mistakes, "customAgents": custom_agents,
+                "dictFeedback": dict_feedback, "quizAttempts": quiz_attempts,
                 # 前端补齐的三块：后端只给占位，前端组装时覆盖
                 "wordbook": [], "favorites": [], "settings": {},
             },
         })
     except Exception as e:
         return self.send_json({"error": f"导出失败：{e}", "code": "EXPORT_FAILED"}, 500)
+
+
+def _read_dict_feedback():
+    """读当前用户 dict_feedback.json（不存在/损坏 → 空骨架）。导出用，只读。"""
+    p = current_file("dict_feedback.json")
+    if not p.exists():
+        return {"entries": []}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and isinstance(d.get("entries"), list):
+            return d
+    except Exception:
+        pass
+    return {"entries": []}
+
+
+def _read_quiz_attempts():
+    """读当前用户 quiz_attempts.json（不存在/损坏 → 空骨架）。导出用，只读。
+    R8 WP5（P1-10/B-01）：小测记录纳入真值备份；写入方（学习工作台）R8 后续接入。"""
+    p = current_file("quiz_attempts.json")
+    if not p.exists():
+        return {"schemaVersion": 1, "attempts": []}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and isinstance(d.get("attempts"), list):
+            return d
+    except Exception:
+        pass
+    return {"schemaVersion": 1, "attempts": []}
+
+def _get_quiz_attempts(self, path):
+    # R8 WP2（§2.4）：小测记录查询（?courseId=&lessonIdx=&limit=，按用户隔离）——
+    # 结课判断与成果卡数据源；按 completedAt 倒序。
+    qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+    limit = parse_int({"limit": qs.get("limit", ["20"])[0]}, "limit", 20, 1, 200)
+    course_id = (qs.get("courseId") or [""])[0].strip()[:100]
+    lesson_raw = (qs.get("lessonIdx") or [""])[0].strip()
+    lesson_idx = None
+    if lesson_raw:
+        try:
+            lesson_idx = int(lesson_raw)
+        except ValueError:
+            return self.send_json({"error": "lessonIdx 须为整数",
+                                   "code": "INVALID_FIELD", "field": "lessonIdx"}, 400)
+    with user_lock("quiz_attempts.json"):
+        d = _read_quiz_attempts()
+    atts = d.get("attempts") or []
+    if course_id:
+        atts = [x for x in atts if isinstance(x, dict) and x.get("courseId") == course_id]
+    if lesson_idx is not None:
+        atts = [x for x in atts if isinstance(x, dict) and x.get("lessonIdx") == lesson_idx]
+    atts = sorted(atts, key=lambda x: str(x.get("completedAt") or ""), reverse=True)
+    return self.send_json({"attempts": atts[:limit], "total": len(atts)})
 
 def _get_chats(self, path):
     qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -911,8 +983,20 @@ def _get_model_switch_status(self, path):
     job_id = (qs.get("jobId") or [""])[0]
     return self.send_json(runtime_manager.RUNTIME.state_view(job_id or None))
 
+def _get_notices(self, path):
+    """R8 WP7（§9.1C）：第三方许可与条款内容入口——「关于」页据此展示许可说明。
+    固定读根目录 THIRD_PARTY_NOTICES.md，不接受任何用户传入路径
+    （.md 已在静态托管黑名单里，本 API 是唯一出口，故路径必须写死）。"""
+    f = ROOT / "THIRD_PARTY_NOTICES.md"
+    try:
+        text = f.read_text(encoding="utf-8")
+    except OSError:
+        return self.send_json({"error": "许可文件不存在", "code": "NOT_FOUND"}, 404)
+    return self.send_json({"ok": True, "version": APP_VERSION, "markdown": text})
+
 GET_EXACT = {
     "/api/health": _get_health,
+    "/api/notices": _get_notices,
     "/api/users": _get_users,
     "/api/whoami": _get_whoami,
     "/api/backend/logs": _get_backend_logs,
@@ -930,6 +1014,7 @@ GET_EXACT = {
     "/api/chats": _get_chats,
     "/api/lesson-runs": _get_lesson_runs,            # FEAT-01：课时记录列表
     "/api/lesson-runs/latest": _get_lesson_runs_latest,  # FEAT-01：最近一条（课程详情回看）
+    "/api/quiz/attempts": _get_quiz_attempts,          # R8 WP2（§2.4）：小测记录查询（结课/成果卡）
     "/api/stats": _get_stats,
     "/api/custom": _get_custom,
     "/api/llm/config-default": _get_llm_config_default,

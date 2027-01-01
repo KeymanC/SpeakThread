@@ -21,7 +21,7 @@
     },
     {
       "w": "appreciate",
-      "p": "/ˌæpɪˈʃiːeɪt/",
+      "p": "/əˈpriːʃieɪt/",
       "m": "v. 感激；重视",
       "e": "I really appreciate your help.",
       "cat": "daily",
@@ -30,7 +30,7 @@
     },
     {
       "w": "commute",
-      "p": "/ˈkʌmjuːt/",
+      "p": "/kəˈmjuːt/",
       "m": "v. 通勤",
       "e": "I commute to work by subway.",
       "cat": "work",
@@ -48,7 +48,7 @@
     },
     {
       "w": "accommodation",
-      "p": "/ˌækɒməˈdeɪʃn/",
+      "p": "/ˌækɑːməˈdeɪʃn/",
       "m": "n. 住宿",
       "e": "We booked accommodation online.",
       "cat": "travel",
@@ -98,7 +98,7 @@
     },
     {
       "w": "qualifications",
-      "p": "/ˈkwɑlɪfɪkeɪʃnz/",
+      "p": "/ˌkwɑːlɪfɪˈkeɪʃənz/",
       "m": "n. 资历",
       "e": "My qualifications match the job description.",
       "cat": "work",
@@ -428,8 +428,8 @@
     {
       "w": "transfer",
       "p": "/ˈtrænsfɜːr/",
-      "m": "v./n. 转接；转移",
-      "e": "Could you transfer me to sales?",
+      "m": "v./n. 转接；转移；（交通）换乘换线",
+      "e": "Could you transfer me to sales? We have to transfer to line two.",
       "cat": "work",
       "src": "phone",
       "cefr": "B1",
@@ -698,8 +698,8 @@
     {
       "w": "deposit",
       "p": "/dɪˈpɑːzɪt/",
-      "m": "n. 押金",
-      "e": "Is the deposit refundable?",
+      "m": "n. 存款；押金；v. 存入",
+      "e": "I'd like to deposit this check. Is the rental deposit refundable?",
       "cat": "travel",
       "src": "hotel",
       "cefr": "B1",
@@ -1037,7 +1037,7 @@
     },
     {
       "w": "furnished",
-      "p": "/ˈfɜːrnɪʃd/",
+      "p": "/ˈfɜːrnɪʃt/",
       "m": "adj. 带家具的",
       "e": "The unit comes furnished.",
       "cat": "life",
@@ -1108,8 +1108,8 @@
     {
       "w": "address",
       "p": "/əˈdres/",
-      "m": "n. 地址",
-      "e": "What's the address of the fire?",
+      "m": "n. 地址；v.  addressing/处理、回应（问题）",
+      "e": "What's the address? Let me address your question first.",
       "cat": "daily",
       "src": "emergency",
       "cefr": "B1",
@@ -1688,8 +1688,8 @@
     {
       "w": "schedule",
       "p": "/ˈskedʒuəl/",
-      "m": "n./v. 日程；安排",
-      "e": "Let me check my schedule.",
+      "m": "n./v. 日程；安排；（交通）时刻表",
+      "e": "Let me check my schedule. The bus schedule is posted on the wall.",
       "cat": "work",
       "src": "dailytalk",
       "cefr": "A2",
@@ -1928,7 +1928,7 @@
     {
       "w": "store-credit",
       "p": "/ˈstɔːr kredɪt/",
-      "m": "n. 店内购物积分",
+      "m": "n. 店内余额（退货后可在本店使用的额度）",
       "e": "Could I get store credit instead?",
       "cat": "daily",
       "src": "dailytalk",
@@ -2018,8 +2018,8 @@
     {
       "w": "review",
       "p": "/rɪˈvjuː/",
-      "m": "n. 评价",
-      "e": "I hope we earn a good review.",
+      "m": "n. 评价；评论；v. 审阅；批改",
+      "e": "I hope we earn a good review. Please review my essay by Friday.",
       "cat": "travel",
       "src": "dailytalk",
       "cefr": "A2",
@@ -2557,7 +2557,7 @@
     },
     {
       "w": "genuine",
-      "p": "/ˈdʒuːniːn/",
+      "p": "/ˈdʒenjuɪn/",
       "m": "adj. 真诚的",
       "e": "That was a genuine compliment.",
       "cat": "life",
@@ -2717,7 +2717,7 @@
     },
     {
       "w": "groceries",
-      "p": "/ˈɡroʃəriz/",
+      "p": "/ˈɡroʊʃəriz/",
       "m": "n. 食品杂货",
       "e": "I'm getting groceries after work.",
       "cat": "daily",
@@ -2868,7 +2868,7 @@
     {
       "w": "freeze",
       "p": "/friːz/",
-      "m": "v. 冷得不行",
+      "m": "v. 结冰；冻结；（账户）被冻结",
       "e": "The lake will freeze by next week.",
       "cat": "daily",
       "src": "dailytalk",
@@ -2994,7 +2994,7 @@
     },
     {
       "w": "Q&A",
-      "p": "/ˌkjuː ˈend ˈeɪ/",
+      "p": "/ˌkjuː ən ˈeɪ/",
       "m": "n. 问答环节",
       "e": "We'll do a Q&A after the talk.",
       "cat": "work",
@@ -3166,8 +3166,8 @@
     {
       "w": "band",
       "p": "/bænd/",
-      "m": "n. 乐队；带子",
-      "e": "She's in a band that plays jazz.",
+      "m": "n. 乐队；带子；（薪资）区间档位",
+      "e": "She's in a band that plays jazz. The salary band for this role is wide.",
       "cat": "life",
       "cefr": "A2",
       "freq": 3
@@ -3296,7 +3296,7 @@
       "e": "I only have cash left in my wallet.",
       "cat": "daily",
       "cefr": "A2",
-      "freq": 5
+      "freq": 1
     },
     {
       "w": "catch up",
@@ -3355,8 +3355,8 @@
     {
       "w": "check out",
       "p": "/tʃek aʊt/",
-      "m": "短语 办理退房；查看/看看",
-      "e": "We need to check out by eleven.",
+      "m": "办理退房；（图书馆）借出登记；查看/看看",
+      "e": "We need to check out by eleven. You can check out books at the front desk.",
       "cat": "travel",
       "cefr": "A2",
       "freq": 3
@@ -3364,8 +3364,8 @@
     {
       "w": "check-in",
       "p": "/ˈtʃek ɪn/",
-      "m": "n. 登机/入住登记（手续）",
-      "e": "Online check-in takes just a minute.",
+      "m": "n. 登机/入住登记（手续）；（会议）进度碰头会",
+      "e": "Airport check-in takes ten minutes. Let's do a quick check-in at noon.",
       "cat": "travel",
       "cefr": "B1",
       "freq": 2
@@ -3409,8 +3409,8 @@
     {
       "w": "clearance",
       "p": "/ˈklɪrəns/",
-      "m": "n. （海关）通关；许可通过",
-      "e": "Customs clearance took extra time at the airport.",
+      "m": "n. （海关）通关；许可；（商店）清仓甩卖/清仓区",
+      "e": "Customs clearance took extra time. Check the clearance section for deals.",
       "cat": "travel",
       "cefr": "B2",
       "freq": 1
@@ -3418,8 +3418,8 @@
     {
       "w": "close",
       "p": "/kloʊz/",
-      "m": "v. 关闭；n./adj. 亲密的；近的",
-      "e": "Please close the door behind you.",
+      "m": "v. 关闭；adj./n. 亲密的；近的；（商业）收尾阶段",
+      "e": "Please close the door behind you. Let's go over the closing steps.",
       "cat": "daily",
       "cefr": "A2",
       "freq": 5
@@ -3687,7 +3687,7 @@
     },
     {
       "w": "downtown",
-      "p": "/ˈdaʊnˈtaʊn/",
+      "p": "/ˌdaʊnˈtaʊn/",
       "m": "adv./n. 在市区；市中心",
       "e": "We took the subway downtown.",
       "cat": "daily",
@@ -3841,8 +3841,8 @@
     {
       "w": "fifty pounds",
       "p": "/ˈfɪfti paʊndz/",
-      "m": "五十英镑（英国货币金额表达）",
-      "e": "The jacket cost fifty pounds at the market.",
+      "m": "num. 五十磅（重量单位）；五十英镑（英国货币金额）",
+      "e": "The suitcase weighed fifty pounds, and the jacket cost fifty pounds.",
       "cat": "travel",
       "cefr": "B1",
       "freq": 1
@@ -3912,7 +3912,7 @@
     },
     {
       "w": "for a living",
-      "p": "/fər ə ˈlævɪŋ/",
+      "p": "/fər ə ˈlɪvɪŋ/",
       "m": "靠……谋生",
       "e": "I'm a barista; it's how I make a living.",
       "cat": "daily",
@@ -4030,8 +4030,8 @@
     {
       "w": "half caf",
       "p": "/ˌhæf ˈkæf/",
-      "m": "n. 半浓缩咖啡（half caffeine 的口语缩写）",
-      "e": "I'll take a half caf latte, please.",
+      "m": "n. 半低因咖啡（一半普通咖啡、一半低因咖啡）",
+      "e": "I'll take a half-caf latte, please.",
       "cat": "daily",
       "cefr": "B1",
       "freq": 2
@@ -4047,7 +4047,7 @@
     },
     {
       "w": "hands-on",
-      "p": "/ˈhænz ɑːn/",
+      "p": "/ˌhændz ˈɑːn/",
       "m": "adj. 动手实践的；实操的",
       "e": "The course includes hands-on practice.",
       "cat": "study",
@@ -4183,8 +4183,8 @@
     {
       "w": "into",
       "p": "/ˈɪntuː/",
-      "m": "prep. 进入；对……感兴趣",
-      "e": "She walked into the shop to look around.",
+      "m": "prep. 进入；（口语）be into——热衷、迷上",
+      "e": "She walked into the shop. I'm really into jazz these days.",
       "cat": "daily",
       "cefr": "A2",
       "freq": 5
@@ -4597,8 +4597,8 @@
     {
       "w": "on board",
       "p": "/ɑːn bɔːrd/",
-      "m": "在船/飞机上；已加入团队",
-      "e": "All passengers are now on board.",
+      "m": "在船/飞机上；已加入团队；（口语）赞同/支持（be on board with）",
+      "e": "All passengers are now on board. Are you on board with the new plan?",
       "cat": "travel",
       "cefr": "B1",
       "freq": 3
@@ -4687,8 +4687,8 @@
     {
       "w": "package",
       "p": "/ˈpækɪdʒ/",
-      "m": "n. 包裹；包装",
-      "e": "The package arrived this morning.",
+      "m": "n. 包裹；包装；（工作）整体待遇（薪酬+福利）",
+      "e": "The package arrived this morning. Her salary package includes insurance.",
       "cat": "daily",
       "cefr": "A2",
       "freq": 5
@@ -4957,8 +4957,8 @@
     {
       "w": "rare",
       "p": "/rer/",
-      "m": "adj. 罕见的；稀有的",
-      "e": "It's rare to see snow this warm here.",
+      "m": "adj. 罕见的；稀有的；（牛排）一分熟",
+      "e": "It's rare to see snow this warm here. I'll order the steak rare, please.",
       "cat": "daily",
       "cefr": "B1",
       "freq": 4
@@ -5002,8 +5002,8 @@
     {
       "w": "register",
       "p": "/ˈredʒɪstər/",
-      "m": "v. 登记；注册；登记（信息）",
-      "e": "You need to register before the class starts.",
+      "m": "v. 登记；注册；n. 收银台",
+      "e": "Pay at the register. You need to register before the class starts.",
       "cat": "daily",
       "cefr": "B1",
       "freq": 4
@@ -5136,7 +5136,7 @@
     },
     {
       "w": "ribeye",
-      "p": "/rɪˈbaɪ/",
+      "p": "/ˈrɪbaɪ/",
       "m": "n. 肋眼牛排",
       "e": "I'll have the ribeye with a baked potato.",
       "cat": "daily",
@@ -5262,7 +5262,7 @@
     },
     {
       "w": "security check",
-      "p": "/sɪˈkjʊrətʃi tʃek/",
+      "p": "/sɪˈkjʊrəti tʃek/",
       "m": "n. 安检；安全检查",
       "e": "The security check took about ten minutes.",
       "cat": "travel",
@@ -5271,7 +5271,7 @@
     },
     {
       "w": "security deposit",
-      "p": "/sɪˈkjʊrətʃi dɪˈpɑːzɪt/",
+      "p": "/sɪˈkjʊrəti dɪˈpɑːzɪt/",
       "m": "n. （租房）押金；保证金",
       "e": "The landlord asked for a security deposit.",
       "cat": "life",
@@ -5460,7 +5460,7 @@
     },
     {
       "w": "standby",
-      "p": "/ˈstaɪndbaɪ/",
+      "p": "/ˈstændbaɪ/",
       "m": "n./adj. 候补（座位/票）；待命；备用的",
       "e": "Ask whether there are any standby seats.",
       "cat": "travel",
@@ -5515,7 +5515,7 @@
     {
       "w": "store credit",
       "p": "/stɔːr ˈkredɪt/",
-      "m": "n. 商店购物积分（退货换来的抵扣额度）",
+      "m": "n. 店内余额/代金券（退货后可在本店消费的额度）",
       "e": "Instead of cash, they gave me store credit.",
       "cat": "daily",
       "cefr": "B2",
@@ -5802,7 +5802,7 @@
     },
     {
       "w": "unauthorized charge",
-      "p": "/ˌʌnˈɔːrəˌzaɪzd tʃɑːrdʒ/",
+      "p": "/ʌnˈɔːθəraɪzd tʃɑːrdʒ/",
       "m": "n. 未经授权的扣款；不明扣费",
       "e": "I spotted an unauthorized charge on my bill.",
       "cat": "daily",
@@ -5933,7 +5933,7 @@
       "e": "The weather looks nice for tomorrow.",
       "cat": "daily",
       "cefr": "A2",
-      "freq": 5
+      "freq": 1
     },
     {
       "w": "weather hold",
@@ -6410,7 +6410,7 @@
       "m": "art. 这；那（定冠词，指特定的人或物）",
       "e": "The coffee is on the table.",
       "cat": "daily",
-      "cefr": "A2",
+      "cefr": "A1",
       "freq": 2
     },
     {
@@ -6419,7 +6419,7 @@
       "m": "art. 一个（不定冠词）",
       "e": "I'd like a latte, please.",
       "cat": "daily",
-      "cefr": "A2",
+      "cefr": "A1",
       "freq": 2
     },
     {
@@ -7573,7 +7573,7 @@
     },
     {
       "w": "go",
-      "p": "/ɡəʊ/",
+      "p": "/ɡoʊ/",
       "m": "v. 去；走",
       "e": "I go to school by bus.",
       "cat": "daily",
@@ -7645,7 +7645,7 @@
     },
     {
       "w": "watch",
-      "p": "/wɒtʃ/",
+      "p": "/wɑːtʃ/",
       "m": "v. 观看；注视",
       "e": "I watch TV after dinner.",
       "cat": "daily",
@@ -7708,7 +7708,7 @@
     },
     {
       "w": "know",
-      "p": "/nəʊ/",
+      "p": "/noʊ/",
       "m": "v. 知道；认识",
       "e": "I know her name.",
       "cat": "daily",
@@ -7726,7 +7726,7 @@
     },
     {
       "w": "want",
-      "p": "/wɒnt/",
+      "p": "/wɑːnt/",
       "m": "v. 想要",
       "e": "I want a cup of coffee.",
       "cat": "daily",
@@ -7969,7 +7969,7 @@
     },
     {
       "w": "show",
-      "p": "/ʃəʊ/",
+      "p": "/ʃoʊ/",
       "m": "v. 展示；给…看",
       "e": "Please show me your phone.",
       "cat": "daily",
@@ -8032,7 +8032,7 @@
     },
     {
       "w": "home",
-      "p": "/həʊm/",
+      "p": "/hoʊm/",
       "m": "n. 家；住所",
       "e": "I am going home now.",
       "cat": "daily",
@@ -8059,7 +8059,7 @@
     },
     {
       "w": "window",
-      "p": "/ˈwɪndəʊ/",
+      "p": "/ˈwɪndoʊ/",
       "m": "n. 窗户",
       "e": "The window is open.",
       "cat": "daily",
@@ -8095,7 +8095,7 @@
     },
     {
       "w": "coffee",
-      "p": "/ˈkɒfi/",
+      "p": "/ˈkɑːfi/",
       "m": "n. 咖啡",
       "e": "I would like a coffee.",
       "cat": "daily",
@@ -8230,7 +8230,7 @@
     },
     {
       "w": "phone",
-      "p": "/fəʊn/",
+      "p": "/foʊn/",
       "m": "n. 手机；电话",
       "e": "My phone is new.",
       "cat": "life",
@@ -8275,7 +8275,7 @@
     },
     {
       "w": "hotel",
-      "p": "/həʊˈtɛl/",
+      "p": "/hoʊˈtɛl/",
       "m": "n. 酒店；旅馆",
       "e": "The hotel is near the station.",
       "cat": "travel",
@@ -8284,7 +8284,7 @@
     },
     {
       "w": "restaurant",
-      "p": "/ˈrɛstərɒnt/",
+      "p": "/ˈrɛstərɑːnt/",
       "m": "n. 餐厅",
       "e": "This restaurant has good food.",
       "cat": "travel",
@@ -8302,7 +8302,7 @@
     },
     {
       "w": "shop",
-      "p": "/ʃɒp/",
+      "p": "/ʃɑːp/",
       "m": "n. 商店",
       "e": "The shop opens at ten.",
       "cat": "travel",
@@ -8311,7 +8311,7 @@
     },
     {
       "w": "hospital",
-      "p": "/ˈhɒspɪtəl/",
+      "p": "/ˈhɑːspɪtəl/",
       "m": "n. 医院",
       "e": "He went to the hospital.",
       "cat": "life",
@@ -8320,7 +8320,7 @@
     },
     {
       "w": "doctor",
-      "p": "/ˈdɒktə/",
+      "p": "/ˈdɑːktə/",
       "m": "n. 医生",
       "e": "My doctor is very busy.",
       "cat": "life",
@@ -8356,7 +8356,7 @@
     },
     {
       "w": "problem",
-      "p": "/ˈprɒbləm/",
+      "p": "/ˈprɑːbləm/",
       "m": "n. 问题；麻烦",
       "e": "This is a small problem.",
       "cat": "daily",
@@ -8455,7 +8455,7 @@
     },
     {
       "w": "old",
-      "p": "/əʊld/",
+      "p": "/oʊld/",
       "m": "adj. 旧的；年老的",
       "e": "This is an old house.",
       "cat": "daily",
@@ -8464,7 +8464,7 @@
     },
     {
       "w": "hot",
-      "p": "/hɒt/",
+      "p": "/hɑːt/",
       "m": "adj. 热的",
       "e": "The coffee is too hot.",
       "cat": "daily",
@@ -8473,7 +8473,7 @@
     },
     {
       "w": "cold",
-      "p": "/kəʊld/",
+      "p": "/koʊld/",
       "m": "adj. 冷的",
       "e": "The water is very cold.",
       "cat": "daily",
@@ -8509,7 +8509,7 @@
     },
     {
       "w": "slow",
-      "p": "/sləʊ/",
+      "p": "/sloʊ/",
       "m": "adj. 慢的",
       "e": "The bus is very slow.",
       "cat": "travel",
@@ -8536,7 +8536,7 @@
     },
     {
       "w": "tomorrow",
-      "p": "/təˈmɒrəʊ/",
+      "p": "/təˈmɑːroʊ/",
       "m": "adv. 明天；n. 明天",
       "e": "See you tomorrow morning.",
       "cat": "daily",
@@ -8590,7 +8590,7 @@
     },
     {
       "w": "hello",
-      "p": "/həˈləʊ/",
+      "p": "/həˈloʊ/",
       "m": "int. 你好",
       "e": "Hello, how are you?",
       "cat": "daily",
@@ -8608,7 +8608,7 @@
     },
     {
       "w": "sorry",
-      "p": "/ˈsɒri/",
+      "p": "/ˈsɑːri/",
       "m": "adj. 抱歉的；对不起",
       "e": "Sorry, I am late.",
       "cat": "daily",
@@ -8635,7 +8635,7 @@
     },
     {
       "w": "on the house",
-      "p": "/ɒn ðə haʊs/",
+      "p": "/ɑːn ðə haʊs/",
       "m": "phr. 免费赠送（店家请客）",
       "e": "The drinks were on the house.",
       "cat": "daily",
@@ -8653,7 +8653,7 @@
     },
     {
       "w": "wash",
-      "p": "/wɒʃ/",
+      "p": "/wɑːʃ/",
       "m": "v. 洗；清洗",
       "e": "I wash my hands first.",
       "cat": "daily",

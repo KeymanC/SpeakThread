@@ -60,7 +60,10 @@ test('有信号：每类一张卡——标签+依据+预计分钟+开始按钮�
   assert.match(html, /最近 14 天出现 4 次/);
   assert.match(html, /约 5 分钟/);
   assert.match(html, /data-cta="vocab"/);        // 口径：dataset 存去掉 # 前缀的页面名
-  assert.match(html, /focus-done-btn/);           // 未打卡 → 有打卡按钮
+  // R8 WP2（评审 P1-02 / AC-WP2-05）：未练习不能打卡——不再有手动「完成打卡」按钮，
+  // 完成态由真实演练上报 drill_done 成功后 markFocusDone 自动点亮
+  assert.doesNotMatch(html, /focus-done-btn/);
+  assert.doesNotMatch(html, /完成打卡/);
   assert.doesNotMatch(html, /明天会更新权重/);
 });
 

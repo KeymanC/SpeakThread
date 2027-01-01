@@ -1,5 +1,6 @@
 /* SpeakThread — 由 js/app.js 拆分而来（FIX-16，ESM 原生模块）。原 app.js 行区间见 git 历史。 */
-import { esc, hl, setHlQuery } from './../core/dom.js';
+import { esc, hl, setHlQuery, toast } from './../core/dom.js';
+import { apiPost, TIMEOUT } from './../core/api.js'; // R8 WP2：小测提交/证据结课走统一 POST 封装
 import { safeParse, setJSON, COURSES_CACHE_KEY, FAV_KEY } from './../core/store.js';
 import { FALLBACK_VOCAB } from './../data/fallback-vocab.js';
 import { goto } from './../main.js';
@@ -16,6 +17,7 @@ import { ttsSpeakBtn } from './../services/tts.js';
 import { slowPlaybackRate } from './../services/settings/voice.js'; // 2026-12-30：🐢 慢速倍率走「慢速播放速度」设置（0.75×/0.5×）
 // FEAT-01：Lesson Debrief——跟读分数跟踪 / 课时记录查询 / 成果卡渲染（本模块只借函数，无求值依赖）
 import { noteLessonScore, clearScoreTrack, fetchLessonRuns, showLessonDebrief, shortDate } from './chat/lessonDebrief.js';
+import { noteGateTick } from './../services/lessonMode.js'; // R8 WP2：目标句跟读打分后刷新完成按钮门槛（lessonMode 零依赖，无环）
 
 // 2026-12-29（用户要求）：课时改为折叠卡片——默认只显示「编号 + 标题」一行，
 // 点展开图标后按「目标 / 核心句型（可朗读·可跟读打分）/ 生词（可朗读）/ 情景对话」分区呈现。
@@ -95,11 +97,12 @@ export function courseCard(c, idx) {
   const bg = /^#[0-9a-fA-F]{3,8}$/.test(bgRaw) ||
     /^linear-gradient\(\s*\d{1,3}deg\s*,\s*#[0-9a-fA-F]{3,8}\s*,\s*#[0-9a-fA-F]{3,8}\s*\)$/.test(bgRaw)
     ? bgRaw : 'var(--panel-2)';
-  // A11Y-01：卡片键盘可达——tabindex/role/aria-label，配合 bindCourseClicks 的 Enter/Space 处理
-  // 2026-12-29（用户要求）：封面图标改为真正的按钮——点图标（或卡片任意处）都打开详情抽屉
-  return `<div class="course-card" data-idx="${idx}" tabindex="0" role="button" aria-label="打开课程 ${esc(c.title)}（${esc(c.tagText)}），共 ${totalLessons} 课">
+  // R8 WP4（§6.1-D 课程卡去嵌套）：外层不再 role=button/tabindex——卡片内已有原生
+  // 按钮（封面「查看详情」/收藏 ⭐），键盘用户 Tab 到封面按钮即可打开抽屉；
+  // 「button 套 button」的非法嵌套与焦点陷阱一并消除。鼠标点击整卡仍走同一路径。
+  return `<div class="course-card" data-idx="${idx}">
     <button class="fav-star${favOn}" data-fav="${idx}" title="${favOn ? '取消收藏' : '收藏'}" aria-label="${favOn ? '取消收藏' : '收藏'} ${esc(c.title)}">⭐</button>
-    <button class="course-cover" data-open="${idx}" style="background:${bg}" title="查看详情" aria-label="查看 ${esc(c.title)} 的课程详情">
+    <button class="course-cover" data-open="${idx}" style="background:${bg}" title="查看详情" aria-label="查看 ${esc(c.title)} 的课程详情（共 ${totalLessons} 课）">
       <span class="course-cover-emoji">${esc(c.emoji)}</span>
       <span class="course-cover-more">查看详情 ⌄</span>
     </button>
@@ -111,7 +114,7 @@ export function courseCard(c, idx) {
         <span>${totalLessons} 课 · ${perMin} 分钟/课</span>
       </div>
       <div class="course-progress" data-course="${idx}">
-        <div class="progress-bar" style="width:${st.pct}%"></div>
+        <div class="progress-track"><div class="progress-bar" style="width:${st.pct}%"></div></div>
         <div class="progress-text">${st.done} / ${st.total} 课完成${st.finished ? ' <span class="course-done-badge">✅ 已完成</span>' : ''}</div>
       </div>
     </div></div>`;
@@ -315,7 +318,7 @@ export function lessonCardHtml(c, l, i, map, open) {
       ? `<div class="lesson-script-line"><span class="lesson-script-who">${esc(m[1])}</span><span class="lesson-script-say">${esc(m[2])}${scriptZh[li] ? `<span class="lesson-script-zh">${esc(scriptZh[li].replace(/^[^：:]{1,24}[：:]\s*/, ''))}</span>` : ''}</span></div>`
       : `<div class="lesson-script-line"><span class="lesson-script-say">${esc(line)}</span></div>`;
   }).join('') || '<span class="lesson-empty">—</span>';
-  return `<div class="lesson-item${done ? ' done' : ''}${open ? ' expanded' : ''}" data-lesson="${i}">
+  return `<div class="lesson-item${done ? ' done' : ''}${open ? ' expanded' : ''}" data-lesson="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="第 ${i + 1} 课：${esc(l.title)}（${l.mins || 12} 分钟），回车选中该课">
     <div class="lesson-head">
       <span class="lesson-num">${done ? '<span class="lesson-check">✓</span>' : ''}第 ${i + 1} 课</span>
       <div class="lesson-main">
@@ -384,14 +387,18 @@ export function showCourseDetail(idx) {
   if (lessons.length) {
     activeLesson = lessons[0];
     const firstEl = drawerBody.querySelector('.lesson-item[data-lesson="0"]');
-    if (firstEl) firstEl.classList.add('selected'); // 给用户「已选中」的视觉锚点
+    if (firstEl) { firstEl.classList.add('selected'); firstEl.setAttribute('aria-pressed', 'true'); } // 给用户「已选中」的视觉锚点
   }
   // 课时点击 → 选中该课（同时切换右侧小测）；展开图标单独切换展开/收起
   drawerBody.querySelectorAll('.lesson-item').forEach(el => {
     const i = +el.dataset.lesson;
     const sel = () => {
-      drawerBody.querySelectorAll('.lesson-item').forEach(x => x.classList.remove('selected'));
+      drawerBody.querySelectorAll('.lesson-item').forEach(x => {
+        x.classList.remove('selected');
+        x.setAttribute('aria-pressed', 'false'); // R8 WP4：选中态同步到 aria-pressed
+      });
       el.classList.add('selected');
+      el.setAttribute('aria-pressed', 'true');
       activeLesson = (c.lessons || [])[i] || null;
       renderQuiz(i);
       // 2026-12-29：小测在右侧分栏常驻，不再 scrollIntoView（避免把课时列表滚出视线）
@@ -407,6 +414,10 @@ export function showCourseDetail(idx) {
       btn.title = openLessons.has(key) ? '收起内容' : '展开内容（目标 / 句型 / 生词 / 对话）';
     };
     el.addEventListener('click', sel);
+    // R8 WP4：键盘可达——Enter/Space 选中该课（与点击同一路径）
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); sel(); }
+    });
     el.querySelector('.lesson-expand').addEventListener('click', e => {
       e.stopPropagation(); // 展开图标不触发选中逻辑
       toggle();
@@ -442,6 +453,60 @@ export function showCourseDetail(idx) {
   document.getElementById('drawer-start').onclick = () => startLessonPractice(c, activeLesson);
 }
 
+// R8 WP2（§2.4）：课时横幅里的「本课目标句」条（可折叠）。
+// 每句：英文 + 中文 + 🔊 朗读 + 🐢 慢速 + 🎤 跟读打分（recordAndScore + noteLessonScore——
+// 评分记入课时跟踪表，结束课时按钮据此组结课证据 target_attempts）。
+// 无句型数据时不渲染（返回 false）。
+function renderLessonTargets(banner, lesson) {
+  const old = banner && banner.querySelector('#lesson-targets');
+  if (old) old.remove();
+  const sents = (lesson && Array.isArray(lesson.sentences) ? lesson.sentences : []).slice(0, 8);
+  if (!banner || !sents.length) return false;
+  const zh = Array.isArray(lesson.sentences_zh) ? lesson.sentences_zh : [];
+  const rows = sents.map((s, i) => `<div class="lesson-target-row">
+      <span class="lt-en">${esc(String(s).trim())}</span>
+      <span class="lt-zh">${esc(String(zh[i] || '').trim())}</span>
+      <button class="btn btn-ghost btn-sm lt-btn" data-lt="speak" title="朗读">🔊</button>
+      <button class="btn btn-ghost btn-sm lt-btn" data-lt="slow" title="慢速朗读">🐢</button>
+      <button class="btn btn-ghost btn-sm lt-btn" data-lt="shadow" title="跟读打分">🎤</button>
+      <span class="lt-score"></span>
+    </div>`).join('');
+  const wrap = document.createElement('div');
+  wrap.id = 'lesson-targets';
+  wrap.className = 'lesson-targets';
+  wrap.innerHTML = `<button class="btn btn-ghost btn-sm lt-toggle" aria-expanded="false">🎯 本课目标句（${sents.length}）▾</button>
+    <div class="lesson-targets-body" hidden>${rows}</div>`;
+  const toggle = wrap.querySelector('.lt-toggle');
+  const bodyEl = wrap.querySelector('.lesson-targets-body');
+  toggle.addEventListener('click', () => {
+    const open = bodyEl.hidden;
+    bodyEl.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = `🎯 本课目标句（${sents.length}）${open ? '▴' : '▾'}`;
+  });
+  wrap.querySelectorAll('.lt-btn').forEach(btn => {
+    const row = btn.closest('.lesson-target-row');
+    const en = row.querySelector('.lt-en').textContent.trim();
+    const scoreEl = row.querySelector('.lt-score');
+    if (btn.dataset.lt === 'speak') {
+      btn.addEventListener('click', () => ttsSpeakBtn(btn, en));
+    } else if (btn.dataset.lt === 'slow') {
+      btn.addEventListener('click', () => ttsSpeakBtn(btn, en, { rate: slowPlaybackRate() }));
+    } else {
+      // 🎤 跟读打分：结果记入课时跟踪表（noteLessonScore）——结课证据数据源；
+      // 打分后刷新完成按钮门槛（noteGateTick → session.js syncFinishGate）
+      const render = d => {
+        noteLessonScore(en, d);
+        noteGateTick();
+        attachScorePanel(scoreEl, d, { onRerecord: () => recordAndScore(btn, en, render) });
+      };
+      btn.addEventListener('click', () => recordAndScore(btn, en, render));
+    }
+  });
+  banner.appendChild(wrap);
+  return true;
+}
+
 // FEAT-01：「开始练习」入口抽出（原 drawer-start onclick 内容逐字搬运，逻辑一字未改）——
 // Debrief 卡「再练本课 / 下一课」复用同一条流程。selLesson 可为 null（兜底第 1 课）。
 export function startLessonPractice(c, selLesson) {
@@ -460,8 +525,9 @@ export function startLessonPractice(c, selLesson) {
   if (c.scene) {
     const chip = [...sceneChips.children].find(s => s.textContent === c.scene);
     if (chip) {
-      sceneChips.querySelectorAll('.scene-chip').forEach(s => s.classList.remove('active'));
+      sceneChips.querySelectorAll('.scene-chip').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-pressed', 'false'); });
       chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
     }
   }
   addMsg('ai', greetFor(activeScene()), null, { silent: true }); // 课程开场白随场景；FIX：开场白不朗读
@@ -487,6 +553,9 @@ export function startLessonPractice(c, selLesson) {
     const goalEl = document.getElementById('lesson-banner-goal');
     if (banner) banner.style.display = 'flex';
     if (goalEl) goalEl.textContent = `「${lesson.title}」目标：${lesson.goal} · 推荐句型：${(lesson.sentences || []).join(' / ') || '—'}`;
+    // R8 WP2（§2.4 结课证据入口）：可折叠「本课目标句」条——每句 🔊 朗读 / 🐢 慢速 /
+    // 🎤 跟读打分（复用 recordAndScore + noteLessonScore → 结课 evidence.target_attempts 数据源）。
+    renderLessonTargets(banner, lesson);
     // FIX-22：课时级提示同样登记进 micIdleHint，异步同步不再覆盖
     const lessonHint = `课程已就绪：${c.title} · ${lesson.title}，点击麦克风开始练习（每轮真实回复记完成本课；完成后点「结束课时」收尾）`;
     setMicIdleHint(lessonHint);
@@ -558,43 +627,59 @@ export function normalizeQuiz(raw) {
   return out.length ? out : null;
 }
 
-// K-03：课后小测渲染（题库化后一次渲染多题，每题独立判一次分）
+// R8 WP2（§2.4）：小测提交结果缓存——`${courseId}:${lessonIdx}` → {id, correct, total, perfect}。
+// 结课证据 quiz_attempt_id 引用它（服务端权威判分，这里只是本机会话内的引用缓存）。
+const lastQuizAttempt = new Map();
+export function getLastQuizAttempt(courseId, lessonIdx) {
+  return lastQuizAttempt.get(`${courseId}:${lessonIdx}`) || null;
+}
+
+// K-03 + R8 WP2（§2.4）：课后小测渲染——题序乱序展示但保留原题索引（服务端按
+// courses.json 原表判分）；全部作答后 POST /api/quiz/attempts 服务端权威判分，
+// 返回的 attempt 记入缓存供结课证据引用。
+// AC-WP2-06：答错不再自动入生词本——只有用户显式点「加入生词本」才写入。
 export function renderLessonQuiz(course, lesson, container) {
   if (!container) return;
   const qs = normalizeQuiz(lesson && lesson.quiz);
-  // NF-07（pm-round3 M4）：题目乱序渲染——「↻ 重做」后题序重新随机（answer 是题内选项下标，不受影响）
-  if (qs && qs.length > 1) {
-    for (let i = qs.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [qs[i], qs[j]] = [qs[j], qs[i]];
-    }
-  }
-  // FIX-06 §C：小测标题写明「Lesson N · 课时名」，避免用户以为跳到了别处
-  const lessonNo = course && Array.isArray(course.lessons) ? course.lessons.indexOf(lesson) + 1 : 0;
-  // 审查修复（高）：normalizeQuiz 无有效题库时返回 null（兜底课程 / 缺 quiz 的课时），
-  // 裸 qs.length 会抛 TypeError 中断抽屉渲染
+  // 审查修复（高）：normalizeQuiz 无有效题库时返回 null（兜底课程 / 缺 quiz 的课时）
   if (!qs || !qs.length) {
     container.style.display = 'none';
     container.innerHTML = '';
     return;
   }
+  const lessonNo = course && Array.isArray(course.lessons) ? course.lessons.indexOf(lesson) + 1 : 0;
+  const lessonIdx = course && Array.isArray(course.lessons) ? course.lessons.indexOf(lesson) : -1;
+  const courseId = course && course.id != null ? String(course.id) : '';
+  // R8 WP2：带原题索引再乱序渲染（NF-07 保留；answer 是题内选项下标，不受影响）
+  const items = qs.map((q, i) => ({ q, oi: i }));
+  if (items.length > 1) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+  }
   container.style.display = 'block';
   container.innerHTML = `<div class="quiz-card">
-    <div class="quiz-title">📝 ${lessonNo ? 'Lesson ' + lessonNo + ' · ' : ''}课后小测 · ${esc(lesson.title || '')} <span class="quiz-count">共 ${qs.length} 题</span></div>
+    <div class="quiz-title">📝 ${lessonNo ? 'Lesson ' + lessonNo + ' · ' : ''}课后小测 · ${esc(lesson.title || '')} <span class="quiz-count">共 ${items.length} 题</span></div>
     <div class="quiz-body"></div>
+    <div class="quiz-submit" hidden></div>
     <!-- FE-17（pm-round3 M2）：底部「↻ 重做」——重置答题状态重新出题 -->
     <div class="quiz-foot"><button class="btn btn-ghost btn-sm quiz-redo" title="清空答题记录，重新出这一课的题">↻ 重做</button></div>
   </div>`;
   const body = container.querySelector('.quiz-body');
+  const submitBar = container.querySelector('.quiz-submit');
   // 重做按钮：重新调用本函数 = 重建整个小测面板（答题状态全部复位）
   const redoBtn = container.querySelector('.quiz-redo');
   if (redoBtn) redoBtn.addEventListener('click', () => renderLessonQuiz(course, lesson, container));
-  qs.forEach((q, i) => {
+  const startedAt = new Date().toISOString();
+  const picked = {};          // 原题索引 oi → 所选选项下标
+  let answeredCount = 0;
+  items.forEach(({ q, oi }, i) => {
     const qEl = document.createElement('div');
     qEl.className = 'quiz-item';
     qEl.innerHTML = `<div class="quiz-question">${i + 1}. ${esc(q.q)}</div>
-      <div class="quiz-options">${q.options.map((o, oi) =>
-        `<button class="quiz-opt" data-i="${oi}">${esc(o)}</button>`).join('')}</div>
+      <div class="quiz-options">${q.options.map((o, oi2) =>
+        `<button class="quiz-opt" data-i="${oi2}">${esc(o)}</button>`).join('')}</div>
       <div class="quiz-feedback" hidden></div>`;
     const answered = { v: false };
     qEl.querySelectorAll('.quiz-opt').forEach(btn =>
@@ -614,18 +699,52 @@ export function renderLessonQuiz(course, lesson, container) {
           fb.textContent = `✅ 答对了！"${q.options[q.answer]}" —— 去聊天页练习说几遍吧。`;
         } else {
           fb.textContent = `❌ 正确答案是 "${q.options[q.answer]}"。多读几遍，记住这个句型。`;
-          // 产品建议 1.3：答错时把正确表达收入生词本，复习时巩固
-          const frag = String(q.options[q.answer]).trim();
-          if (frag.length >= 3) wbAddWord(frag);
+          // AC-WP2-06：答错不再自动入生词本——提供显式「加入生词本」按钮（用户点了才写）
+          const addBtn = document.createElement('button');
+          addBtn.className = 'btn btn-ghost btn-sm quiz-addwb';
+          addBtn.textContent = '➕ 加入生词本';
+          addBtn.addEventListener('click', () => {
+            const frag = String(q.options[q.answer]).trim();
+            if (frag.length >= 3) { wbAddWord(frag); toast('已加入生词本，可稍后复习 ✓', 'success'); }
+            addBtn.disabled = true;
+            addBtn.textContent = '已加入 ✓';
+          });
+          fb.appendChild(document.createTextNode(' '));
+          fb.appendChild(addBtn);
         }
+        picked[oi] = i2;
+        answeredCount += 1;
+        if (answeredCount === items.length) submitQuizAttempt(courseId, lessonIdx, picked, items, submitBar);
       }));
     body.appendChild(qEl);
   });
 }
 
+// R8 WP2（§2.4）：全部作答 → 提交服务端权威判分（答案键来自 courses.json，不信任客户端）。
+// 成功：缓存 attempt（供结课证据引用）+ 显示权威得分；失败：提示但不阻断本地判分展示。
+function submitQuizAttempt(courseId, lessonIdx, picked, items, submitBar) {
+  if (!submitBar || !courseId || lessonIdx < 0) return;
+  const answers = Object.keys(picked).map(k => ({ qIndex: +k, choice: picked[+k] }));
+  apiPost('/api/quiz/attempts', { courseId, lessonIdx, answers, startedAt }, TIMEOUT.report, true)
+    .then(d => {
+      const att = d.attempt || {};
+      if (att.id) lastQuizAttempt.set(`${courseId}:${lessonIdx}`,
+        { id: att.id, correct: att.correct, total: att.total, perfect: !!d.perfect });
+      submitBar.hidden = false;
+      submitBar.innerHTML = att.total
+        ? `📊 已记录本次小测（服务端判分）：${att.correct}/${att.total}${d.perfect ? ' · 全对 🎉（结课打字路径可用）' : ''}`
+        : '';
+    })
+    .catch(e => {
+      submitBar.hidden = false;
+      submitBar.innerHTML = `⚠️ 小测结果未能记录（${esc(e.message || '网络错误')}）——不影响本页判分，但结课证据可能缺小测记录。`;
+    });
+}
+
 // 课程卡片点击 → 右侧抽屉详情（不再直接跳聊天）；首页推荐卡也走抽屉
 export function bindCourseClicks() {
-  // A11Y-01：卡片可 Tab 聚焦，Enter/空格 打开抽屉（与点击同一路径）
+  // R8 WP4（§6.1-D）：卡片外层已去嵌套（无 tabindex/role）——键盘路径走封面原生按钮
+  //（Enter/Space → click 冒泡到卡片 → open()），卡片级 keydown 监听随之移除。
   document.querySelectorAll('#course-list .course-card, #home-courses .course-card').forEach(el => {
     const open = () => {
       const c = courses[+el.dataset.idx];
@@ -633,9 +752,6 @@ export function bindCourseClicks() {
       if (c) showCourseDetail(+el.dataset.idx); // P0-4：抽屉滑入，无需 scrollIntoView
     };
     el.addEventListener('click', open);
-    el.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); open(); }
-    });
     // 评审BUG-13（P2-1）：封面按钮不再挂独立监听——点击冒泡到卡片走同一路径，
     // 保证 openCourseDrawer() 只触发一次（旧实现 cover 自身 + 冒泡各调一次 open）
   });

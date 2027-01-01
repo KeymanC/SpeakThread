@@ -42,6 +42,9 @@ const hooks = {
 };
 export function lessonModeHooks(h) { Object.assign(hooks, h || {}); }
 
+// R8 WP2：旁路刷新完成按钮门槛（目标句跟读打分后调用——gate 回调由 main.js 注入）
+export function noteGateTick() { if (typeof hooks.gate === 'function') hooks.gate(); }
+
 function logTransition(from, to, extra) {
   S.lastTransitions.push({ from, to, at: Date.now(), ...(extra || {}) });
   if (S.lastTransitions.length > MAX_LOG) S.lastTransitions.shift();

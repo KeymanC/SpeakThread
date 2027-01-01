@@ -841,7 +841,7 @@
         </div>
         <div class="set-row">
           <div><div class="set-name">版本</div><div class="set-sub">本地单机版 · 免注册 · 数据只保存在本机</div></div>
-          <span class="chip" id="about-version">v0.7.13</span>
+          <span class="chip" id="about-version">v0.7.15</span>
         </div>
         <div class="set-row">
           <div><div class="set-name">核心功能</div><div class="set-sub">AI 语音对话 · 情景课程 · 听读练习 · 生词本 / SRS 复习 · 语法纠错 · 学习周报</div></div>
@@ -862,6 +862,27 @@
           <h3>🧩 技术架构</h3>
           <div class="settings-head-sub">前端：原生 ES Modules（无构建工具链）；后端：Python 标准库 HTTP 服务（端口 8766）；模型：llama.cpp（Qwen2.5 对话）· faster-whisper（语音识别）· Piper（语音合成）。模型可在「模型库」页一键下载。</div>
         </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>📜 第三方许可与条款</h3>
+          <div class="settings-head-sub">列出随包组件与模型权重的许可归属，全部离线可查。</div>
+        </div>
+        <button class="btn" id="btn-notices" type="button">查看第三方许可说明</button>
+        <div class="notices-body" id="notices-body" hidden></div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>📂 数据在哪里</h3>
+          <div class="settings-head-sub">学习记录：本机 <code>data/users/&lt;你的用户名&gt;/</code>；词库 / 课程 / 听力题库：本机 <code>data/</code>；模型文件：本机 <code>models/</code>。备份与导入导出都在「设置 → 数据」页完成，清空数据前请先导出备份。</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>⌨️ 快捷键</h3>
+          <div class="settings-head-sub">也可以随时按 <kbd>?</kbd> 打开快捷键帮助。</div>
+        </div>
+        <button class="btn" id="btn-shortcuts" type="button">查看快捷键列表</button>
       </div>
       </div><!-- /pane-about -->
     </section>
@@ -969,6 +990,25 @@
         <button class="btn btn-primary btn-sm" id="drawer-start">🎙️ 开始练习（进入聊天）</button>
       </div>
     </aside>
+
+    <!-- R8 WP4（AC-WP4-02）：≤640 px 底部 Tab 栏（5 个主入口）+「⋯」sheet
+         （生词本/设置/历史/后台）。条目复用 nav-item/data-page——main.js 的
+         click 绑定与 goto() 的 active 同步（含 aria-current）自动生效。 -->
+    <nav class="bottom-tabs" id="bottom-tabs" aria-label="主导航">
+      <a class="nav-item bottom-tab" data-page="home" href="#home" aria-label="首页"><span class="bottom-tab-ico" aria-hidden="true">🏠</span><span class="bottom-tab-label">首页</span></a>
+      <a class="nav-item bottom-tab" data-page="chat" href="#chat" aria-label="AI 语音聊天"><span class="bottom-tab-ico" aria-hidden="true">💬</span><span class="bottom-tab-label">聊天</span></a>
+      <a class="nav-item bottom-tab" data-page="listening" href="#listening" aria-label="听读练习"><span class="bottom-tab-ico" aria-hidden="true">🎧</span><span class="bottom-tab-label">听读</span></a>
+      <a class="nav-item bottom-tab" data-page="courses" href="#courses" aria-label="情景课程"><span class="bottom-tab-ico" aria-hidden="true">📚</span><span class="bottom-tab-label">课程</span></a>
+      <a class="nav-item bottom-tab" data-page="vocab" href="#vocab" aria-label="词汇卡"><span class="bottom-tab-ico" aria-hidden="true">📇</span><span class="bottom-tab-label">词汇</span></a>
+      <button type="button" class="bottom-tab bottom-more" id="btn-more-nav" aria-label="更多页面" aria-expanded="false" aria-controls="more-sheet"><span class="bottom-tab-ico" aria-hidden="true">⋯</span><span class="bottom-tab-label">更多</span></button>
+    </nav>
+    <div class="more-sheet-mask" id="more-sheet-mask" hidden></div>
+    <div class="more-sheet" id="more-sheet" role="dialog" aria-label="更多页面" aria-modal="false" hidden>
+      <button type="button" class="nav-item more-item" data-page="wordbook" title="生词本"><span aria-hidden="true">📖</span>&nbsp;生词本</button>
+      <button type="button" class="nav-item more-item" data-page="settings" title="设置"><span aria-hidden="true">⚙️</span>&nbsp;设置</button>
+      <button type="button" class="nav-item more-item" data-page="history" title="历史会话"><span aria-hidden="true">🕘</span>&nbsp;历史会话</button>
+      <button type="button" class="nav-item more-item" data-page="backend" title="后台"><span aria-hidden="true">🖥️</span>&nbsp;后台</button>
+    </div>
 </div>
 
 <!-- FIX-16：入口不带 query——各模块 import './../main.js'（无 query）必须解析到同一 URL，

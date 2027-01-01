@@ -96,7 +96,10 @@ const GATE_CSS = `
 #auth-gate .gate-section{font-size:12px;color:var(--muted,#666);margin:10px 0 8px;letter-spacing:.5px}
 #auth-gate .gate-user{display:flex;align-items:center;gap:12px;
   padding:10px 14px;border:1px solid var(--line,#ddd);border-radius:12px;margin-bottom:8px;cursor:pointer;
-  transition:border-color .15s,background .15s,transform .15s}
+  transition:border-color .15s,background .15s,transform .15s;
+  /* R8 补修（评审 P1-08）：行改为原生 button——补字体/背景/对齐复位，保证与旧 div 外观一致 */
+  font:inherit;text-align:left;background:var(--panel,#fff);color:inherit;width:100%}
+#auth-gate button.gate-user:focus-visible{outline:2px solid var(--accent,#4f79ff);outline-offset:2px}
 #auth-gate .gate-user:hover{border-color:var(--accent,#2a7);background:rgba(108,140,255,.08);transform:translateY(-1px)}
 #auth-gate .gate-avatar{width:34px;height:34px;border-radius:50%;flex:none;
   background:linear-gradient(135deg,#7c9bff,#4f79ff);display:grid;place-items:center;
@@ -121,6 +124,10 @@ function ensureGateShell() {
   if (document.getElementById('auth-gate')) return document.getElementById('auth-gate');
   const gate = document.createElement('div');
   gate.id = 'auth-gate';
+  // R8 补修（评审 P1-08/F-03）：登录门是模态对话框——补 dialog 语义
+  gate.setAttribute('role', 'dialog');
+  gate.setAttribute('aria-modal', 'true');
+  gate.setAttribute('aria-label', '登录或创建用户');
   const style = document.createElement('style');
   style.textContent = GATE_CSS;
   gate.appendChild(style);
@@ -150,7 +157,7 @@ function ensureGateShell() {
         <input class="text-input" id="gate-name" maxlength="20" placeholder="用户名（1~20 字）">
         <button class="btn btn-primary btn-sm" id="gate-create">创建并登录</button>
       </div>
-      <div class="gate-err" id="gate-err"></div>
+      <div class="gate-err" id="gate-err" role="alert"></div>
     </div>
     <div class="gate-foot">每个用户的学习数据独立保存，互不干扰。</div>`;
   gate.appendChild(card);
@@ -217,8 +224,11 @@ function populateGateUsers(users) {
   if (!box) return;
   box.innerHTML = '';
   (users || []).forEach(u => {
-    const row = document.createElement('div');
+    // R8 补修（评审 P1-08/F-02）：改为原生 button——键盘 Tab 可达、读屏有按钮语义
+    const row = document.createElement('button');
+    row.type = 'button';
     row.className = 'gate-user';
+    row.setAttribute('aria-label', `登录为 ${u.name || u.id}`);
     const nm = _escGate(u.name || u.id);
     const initial = _escGate((u.name || u.id || '?').charAt(0).toUpperCase());
     const tag = u.isDefault ? '<span class="gate-tag">默认</span>' : '';
@@ -236,6 +246,14 @@ function populateGateUsers(users) {
     tip.className = 'gate-sub';
     tip.textContent = '还没有用户——在下方输入用户名，创建并登录。';
     box.appendChild(tip);
+  }
+  // R8 补修（评审 P1-08）：门打开后焦点落到第一个用户行（没有用户则用户名输入框）；
+  // 用户已在门内操作（聚焦输入框等）时不打断
+  const active = document.activeElement;
+  const inGate = active && document.getElementById('auth-gate') && document.getElementById('auth-gate').contains(active);
+  if (!inGate) {
+    const first = box.querySelector('button.gate-user') || document.getElementById('gate-name');
+    if (first && typeof first.focus === 'function') first.focus();
   }
 }
 
