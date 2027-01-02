@@ -79,7 +79,11 @@ export function lemmaCandidates(w) {
 }
 // 查词缓存（localStorage，简单 LRU：满 200 条删最早写入的）
 // FIX-04：键按当前用户命名空间动态取（切用户不再共用缓存——B 查词不会命中 A 的缓存）
-export function dictCacheKey() { return userStorageKey('dict-cache'); }
+// R10-WP3 §4.6：三阶段排序修复后必须升级缓存键版本——否则老用户浏览器里已缓存的
+// relieve 抢占结果不会重新请求。旧版本键（dict-cache）首次用到时顺手清掉。
+export const DICT_CACHE_VERSION = 'r10-v2';
+export function dictCacheKey() { return userStorageKey(`dict-cache-${DICT_CACHE_VERSION}`); }
+try { localStorage.removeItem(userStorageKey('dict-cache')); } catch (_) {}
 export const DICT_CACHE_MAX = 200;
 export function dictCacheGet(word) {
   try { return JSON.parse(localStorage.getItem(dictCacheKey()) || '{}')[String(word).toLowerCase()] || null; }
@@ -136,11 +140,22 @@ export async function showDictPopover(word, sentence, rect) {
   closeDictPop();
   const clean = String(word || '').replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''); // FIX-R6-03（v0.7.13）：\p{L} 保留重音字母（café/résumé/fiancé 不再被剥成 caf）
   const lower = (clean || String(word || '')).toLowerCase();
+  // R10-WP3 §4.2 三阶段排序（前端部分）：① 原词精确 → ③ lemma/词形还原候选。
+  // 旧版把原词与全部 lemma 候选混在一个循环里，relieved 会先命中 relieve 的词库义；
+  // 现在只有原词查不到才使用还原候选。（② 短语变体阶段由后端 /api/llm/define 承担——
+  // tokenizeWords 只切单 token，前端拿不到多词短语。）
   const cands = [...new Set([lower, ...lemmaCandidates(lower), lemma(lower)])].filter(Boolean); // FIX-R6-03：多候选原形都过词库
   let entry = null;
-  for (const c of cands) {
-    const v = findVocab(c);
-    if (v) { entry = { word: v.w || c, phonetic: v.p || '', meaning: v.m || '', example: v.e || '', source: '词库' }; break; }
+  const v0 = findVocab(lower);
+  if (v0) entry = { word: clean || lower, matchedWord: v0.w || lower, phonetic: v0.p || '', meaning: v0.m || '', example: v0.e || '', source: '词库' };
+  if (!entry) {
+    for (const c of cands.slice(1)) {
+      const v = findVocab(c);
+      if (v) {
+        entry = { word: clean || lower, matchedWord: v.w || c, lemma: c !== lower ? c : '', phonetic: v.p || '', meaning: v.m || '', example: v.e || '', source: '词库' };
+        break;
+      }
+    }
   }
   if (!entry) entry = dictCacheGet(lower);
   if (entry && entry.source !== '词库') {
@@ -222,9 +237,15 @@ export async function showDictPopover(word, sentence, rect) {
   const aiNote = entry.source === 'AI' ? '<span class="dict-ai-note">（AI 生成，仅供参考）</span>' : '';
   // FIX-R6-03/R6-10（v0.7.13）：来源标签——AI 条目二查仍显示 AI 身份（「AI · 缓存」），不再变「缓存」
   const srcLabel = entry.source === 'AI' ? (entry.cached ? 'AI · 缓存' : 'AI') : (entry.source || '词库');
+  // R10-WP3 §4.3：大标题始终显示用户点击的原词（entry.word 即查询词）；
+  // 后端若返回 lemma 且与原词不同，加一行小字「原形：relieve」，
+  // 释义按匹配词性展示——不把 relieve 的动词义伪装成 relieved 的唯一释义。
+  const lemmaNote = entry.lemma && String(entry.lemma).toLowerCase() !== String(entry.word).toLowerCase()
+    ? `<div class="dict-row dim">原形：${esc(entry.lemma)}</div>` : '';
   pop.innerHTML =
     `<div><span class="dict-word">${esc(entry.word)}</span>${entry.phonetic ? `<span class="dict-phonetic">${esc(entry.phonetic)}</span>` : ''}<span class="dict-src">来源：${esc(srcLabel)}</span>${aiNote}</div>` +
     (entry.meaning ? `<div class="dict-row">${esc(entry.meaning)}</div>` : '<div class="dict-row dim">未查到可靠释义</div>') +
+    lemmaNote +
     (entry.example ? `<div class="dict-row"><i>${esc(entry.example)}</i></div>` : '') +
     `<div class="dict-actions">
       <button class="btn btn-ghost btn-sm" data-d-copy title="复制这个词的释义到剪贴板">📋 复制释义</button>

@@ -27,6 +27,7 @@ import { resetVoiceSettings, applySettingsToUI } from '../services/settings/voic
 import { renderDataOverview, renderUserMgr } from '../services/settings/data.js'; // F4：data pane 条件渲染随 settings 壳走
 import { getAuth } from '../core/auth.js';
 import { esc, toast } from '../core/dom.js'; // R8 WP7：关于页许可说明渲染 + 读取失败提示
+import { userDataDir, userDataLabel } from '../core/paths.js'; // R10-WP4：关于页路径/标签统一走 paths.js
 
 // 2026-12-30 修复（用户反馈）：设置页 Tab 切到「数据」时原先不触发渲染——
 // user-mgr / data-stats 永远停在「⬇ 读取中…」，用户看不到用户管理（含切换用户）与数据概览。
@@ -34,10 +35,14 @@ import { esc, toast } from '../core/dom.js'; // R8 WP7：关于页许可说明�
 // 「关于」页：回填当前用户 chip。
 export function renderAboutInfo() {
   bindAboutExtras(); // R8 WP7：许可/快捷键入口只挂一次
+  const a = getAuth();
+  // R10-WP4：路径展示走 paths.js（稳定 UID），昵称只作标签；
+  // 登录恢复后（每次进关于页）刷新，不再停留在 <你的用户名> 占位符
+  const locEl = document.getElementById('about-data-loc');
+  if (locEl) locEl.textContent = userDataDir(a);
   const chip = document.querySelector('#about-user-row .chip');
   if (!chip) return;
-  const a = getAuth();
-  chip.textContent = a ? `${a.name || a.id}` : '未登录（单机降级模式）';
+  chip.textContent = a ? userDataLabel(a) : '未登录（单机降级模式）';
   // FIX-R3-08：版本号单一来源——静态 chip 只是兜底，启动后用 /api/health.version 回填
   fetch('/api/health', { signal: AbortSignal.timeout(3000) }).then(r => r.ok ? r.json() : null).then(h => {
     const v = h && h.version;
@@ -52,6 +57,17 @@ let _aboutExtrasBound = false;
 function bindAboutExtras() {
   if (_aboutExtrasBound) return;
   _aboutExtrasBound = true;
+  // R10-WP4：「复制数据路径」——clipboard 失败时提示手动选择（离线/权限受限场景）
+  const btnC = document.getElementById('btn-copy-data-loc');
+  if (btnC) btnC.addEventListener('click', async () => {
+    const p = userDataDir(getAuth());
+    try {
+      await navigator.clipboard.writeText(p);
+      toast(`📋 已复制：${p}`, 'success');
+    } catch (_) {
+      toast(`⚠️ 复制失败，请手动选择路径：${p}`, 'warn');
+    }
+  });
   const btnN = document.getElementById('btn-notices');
   const body = document.getElementById('notices-body');
   if (btnN && body) btnN.addEventListener('click', async () => {

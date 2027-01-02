@@ -27,10 +27,31 @@ if (SR) {
     micHint.textContent = '🎙️ 正在聆听…请说英语';
     micHint.classList.add('rec');
   };
+  // 修复（BUG-stt1）：浏览器内置识别器是一次性的——onend 后再 start() 抛 InvalidStateError，
+  // 而 start 调用被 try{}catch(_){} 静默吞掉 → 「浏览器内置」STT 只有第一次能用，
+  // 之后点麦克风毫无反应。识别结束立即重建一个全新识别器（保留用户设置的
+  // lang/interimResults，settings/voice.js 的 toggleSttInterim 依赖 recog 这个 export 绑定）。
+  const freshRecog = () => {
+    const n = new SR();
+    const lang = recog ? recog.lang : 'en-US';
+    const interim = recog ? recog.interimResults : true;
+    n.lang = lang; n.interimResults = interim; n.continuous = false;
+    n.onstart = recog.onstart;
+    n.onend = () => {
+      listening = false;
+      micBtn.classList.remove('listening');
+      micRestore(); // S-02：识别结束后复位按钮状态与提示
+      if (recog === n) recog = freshRecog(); // 一次性用完 → 换新实例，下次录音可用
+    };
+    n.onresult = recog.onresult;
+    n.onerror = recog.onerror;
+    return n;
+  };
   recog.onend = () => {
     listening = false;
     micBtn.classList.remove('listening');
     micRestore(); // S-02：识别结束后复位按钮状态与提示
+    if (recog) recog = freshRecog();
   };
   recog.onresult = e => {
     let finalText = '';
@@ -88,7 +109,12 @@ micBtn.addEventListener('click', () => {
   const route = sttRoute();
   if (route) { recordAndTranscribe(); return; }
   if (!recog) return;
-  try { recog.start(); } catch (_) { recog.stop(); }
+  // 修复（BUG-stt1 收尾）：start 失败不再静默——重建识别器再试一次，仍失败则给可见提示
+  try { recog.start(); } catch (_) {
+    try { recog = freshRecog(); recog.start(); } catch (_) {
+      micHint.textContent = '⚠️ 语音识别启动失败，请改用文字输入或切换「Whisper 本地」。';
+    }
+  }
 });
 
 // ---------- 本地 Whisper 识别（录音 → base64 → /api/stt/transcribe）----------

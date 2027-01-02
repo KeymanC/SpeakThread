@@ -69,9 +69,13 @@ def expected_llm_bytes(m):
                 n = int(resp.headers.get("Content-Length") or 0) or None
         except Exception:
             n = None
+        if not n:
+            # 修复：HEAD 失败/不给长度时回落标称 size 再入缓存——原实现缓存 None，
+            # TTL 内后续调用 `return hit[1]` 直接返回 None，绕过标称回落链，
+            # 90% 完整性校验被静默禁用（半截文件误判 usable）
+            n = parse_size_bytes(m.get("size", "")) or None
         _HEAD_CACHE[m["id"]] = (now + _HEAD_CACHE_LOCK_TTL, n)
-        if n:
-            return n
+        return n
     n = parse_size_bytes(m.get("size", ""))
     return n or None
 
@@ -110,9 +114,11 @@ def assess_model(m):
         return ModelAssessment(mid, kind, "usable", True, "", actual_dest, exp)
     if kind == "tts":
         main = model_local_path(mid)
-        meta = main.with_name(main.name + ".json")  # xxx.onnx.json
+        # 修复：先判空再派生 meta 路径——原实现 main.with_name() 在 None 检查之前
+        # 执行，model_local_path 返回 None 时直接 AttributeError（判空形同虚设）
         if main is None or not main.exists() or _size(main) == 0:
             return ModelAssessment(mid, kind, "missing", False, "未下载", 0, None)
+        meta = main.with_name(main.name + ".json")  # xxx.onnx.json
         floor = int(m.get("min_bytes", 0)) or 1024 * 1024
         size = _size(main)
         if size < floor:

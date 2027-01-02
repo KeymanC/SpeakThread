@@ -122,7 +122,7 @@ class DefineLemmaHttpTest(unittest.TestCase):
     def test_lemma_hits_vocab_no_llm(self):
         from api import routes_post as rp
         def boom(*a, **k):
-            raise AssertionError("词形还原命中词库不得调用 LLM")
+            raise AssertionError("词形还原命中不得调用 LLM")
         with patch.object(rp, "llm_chat", boom):
             d1, c1 = _req(self.base, "POST", "/api/llm/define",
                           {"word": "books", "endpoint": "http://127.0.0.1:8080"}, token=self.token)
@@ -130,10 +130,18 @@ class DefineLemmaHttpTest(unittest.TestCase):
                           {"word": "went", "endpoint": "http://127.0.0.1:8080"}, token=self.token)
         self.assertEqual(c1, 200, d1)
         self.assertEqual(c2, 200, d2)
-        self.assertEqual(d1.get("source"), "vocab")
-        self.assertEqual(d1.get("word"), "book")
-        self.assertEqual(d2.get("source"), "vocab")
-        self.assertEqual(d2.get("word"), "go")
+        self.assertTrue(d1.get("found"))
+        self.assertTrue(d2.get("found"))
+        # R10-WP3 §4.2：三阶段匹配——离线词典原词/词形还原优先于 vocab 的 lemma 模糊命中
+        # （旧契约 d1.word=="book"/source=vocab 在新排序下变为 offline_dict + 词形标注）
+        self.assertEqual(d1.get("source"), "offline_dict")
+        self.assertEqual(d1.get("word"), "books")
+        self.assertEqual(d1.get("matchedWord"), "book")
+        self.assertEqual(d1.get("lemma"), "book")
+        self.assertEqual(d2.get("source"), "offline_dict")
+        self.assertEqual(d2.get("word"), "went")
+        self.assertEqual(d2.get("matchedWord"), "go")
+        self.assertEqual(d2.get("lemma"), "go")
 
     def test_feedback_same_limit(self):
         d, c = _req(self.base, "POST", "/api/llm/define/feedback",

@@ -38,9 +38,10 @@ test('查词卡片宽度上限与动作区栅格（WP6）', () => {
   assert.match(pop, /grid-template-columns/, '动作区须为两列栅格');
 });
 
-test('版本号 0.7.16（R9）', () => {
+test('版本号单一来源（升版时同步 version.py 与 index.html chip）', () => {
   const ver = rd('backend/version.py');
-  assert.match(ver, /APP_VERSION = "0\.7\.16"/);
+  const m = ver.match(/APP_VERSION = "(0\.\d+\.\d+)"/);
+  assert.ok(m, 'version.py 须定义 APP_VERSION');
   const html = rd('index.html');
-  assert.match(html, /v0\.7\.16/);
+  assert.ok(html.includes('v' + m[1]), `index.html 版本 chip 须与 APP_VERSION 一致（当前 ${m[1]}）`);
 });

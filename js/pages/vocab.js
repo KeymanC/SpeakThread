@@ -341,12 +341,16 @@ export function finishReview() {
   // D-01：学习分钟按真实耗时上报（不再按每词 0.5 分钟虚估）
   // 评审BUG-07：起点缺失时按卡片数折算（每词 ≈0.3 分钟），不再固定 +1 分钟
   const cards = (reviewDeck || []).length;
+  const secs = reviewStartAt
+    ? Math.max(30, +((Date.now() - reviewStartAt) / 1000).toFixed(2)) // 复习真实耗时（秒，R10 起计时口径）
+    : Math.max(60, +(cards * 18).toFixed(2)); // 起点缺失：按词折算秒数（每词 ≈0.3 分钟）
   const mins = reviewStartAt
-    ? Math.max(0.5, +((Date.now() - reviewStartAt) / 60000).toFixed(2))
+    ? Math.max(0.5, +(secs / 60).toFixed(2))
     : Math.max(1, +(cards * 0.3).toFixed(2));
   // F-01：本轮过卡词数已按词即时上报（FIX-17：每卡评分即 words_reviewed/words_new +1），
   // 这里只上报轮数 sets 与真实耗时——不再重复报 reviewed（避免与按词口径双计）
-  reportProgress('vocab', { sets: 1, mins });
+  // R10 WP1（A1-2）：secs 与 mins 同源上报，后端校验后并入累计
+  reportProgress('vocab', { sets: 1, mins, secs });
   // R8 WP2（评审 P1-02 / AC-WP2-05）：完成一组真实复习 → drill_done(vocab_lapse) 入账 +
   // 自动点亮今日重点「复习到期单词」（eventId 按日+序号幂等，重复入账不重复计）
   try {
@@ -533,10 +537,14 @@ export async function openMistakesModal(opts = {}) {
           }
         }
         // 统计行同步（本地推算，不必重新拉列表）
+        // 修复（2027-01-02 bug 狩猎）：旧版只取「已掌握」一个数，把「待巩固」也按它推算
+        // （待巩固 = 已掌握-1）——待巩固与已掌握不等时统计行必错（如 待巩固5/已掌握2 →
+        // 答对后显示「待巩固 1 条」，实为 4 条）。现两个数都取：待巩固-1（该条已掌握移出）、已掌握+1。
         if (statsEl && res.mastered) {
-          const m = statsEl.textContent.match(/已掌握 (\d+) 条/);
+          const m = statsEl.textContent.match(/待巩固 (\d+) 条 · 已掌握 (\d+) 条/);
           if (m) statsEl.textContent = statsEl.textContent.replace(
-            /待巩固 \d+ 条 · 已掌握 \d+ 条/, `待巩固 ${Number(m[1]) - 1} 条 · 已掌握 ${Number(m[1]) + 1} 条`);
+            /待巩固 \d+ 条 · 已掌握 \d+ 条/,
+            `待巩固 ${Math.max(0, Number(m[1]) - 1)} 条 · 已掌握 ${Number(m[2]) + 1} 条`);
         }
         toast(res.correct ? (res.mastered ? '🎉 这条错题已掌握' : '✓ 答对了，SRS 升级') : '✗ 没答对，今天再练一次', res.correct ? 'success' : 'error');
         // FEAT-R5-03：完成一次错题重练 → drill_done 事件（弱点画像降权；eventId 按 天+tag+条数 幂等）

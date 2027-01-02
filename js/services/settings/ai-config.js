@@ -72,16 +72,22 @@ if (voiceSelEl) voiceSelEl.addEventListener('change', () => {
 export function setTts(on) {
   voiceSettings.tts = on;
   saveVoiceSettings();
-  document.getElementById('sw-tts').classList.toggle('on', on);
-  document.querySelector('[data-switch="tts"]').classList.toggle('on', on);
+// 修复（BUG-ai2）：同样加守卫——applySettingsToUI 也被 voice.js 调用，
+// 元素缺失时不能炸掉整个设置流程
+if (swTts) swTts.classList.toggle('on', on);
+if (swTtsAlt) swTtsAlt.classList.toggle('on', on);
 }
 // P1-2：用「有效状态」取反——voiceSettings.tts === false 才算关闭，
 // 否则未存过设置时 !undefined 会得到 true（开关点了不变化）
-document.getElementById('sw-tts').addEventListener('click', () => {
+// 修复（BUG-ai1）：这两个开关元素可能不存在（DOM 变体/加载顺序），原来无守卫直接
+// addEventListener → TypeError 中断本模块求值，其后所有接线（保存/连接测试/切换模型）全失效。
+const swTts = document.getElementById('sw-tts');
+const swTtsAlt = document.querySelector('[data-switch="tts"]');
+if (swTts) swTts.addEventListener('click', () => {
   const cur = voiceSettings.tts !== false;
   setTts(!cur);
 });
-document.querySelector('[data-switch="tts"]').addEventListener('click', () => {
+if (swTtsAlt) swTtsAlt.addEventListener('click', () => {
   const cur = voiceSettings.tts !== false;
   setTts(!cur);
 });
@@ -306,8 +312,11 @@ export function testConnection(kind, btnId, statusId) {
   // 后端会精确加载所选模型/音色并返回真实可用性，不再拿别的顶替
   if (!endpoint || endpoint === 'local') {
     startTest();
+// 修复（BUG-ai3）：原写法里 `|| {}` 包的是 getElementById 的返回值（元素不存在时
+// 对 {} 读 .value 得 undefined），不是取 .value 的兜底——stt-model/tts-voice 输入框
+// 缺失时 ping 请求会带 model=undefined / voice=undefined 字面量。改为可选链 + 空串兜底。
     if (kind === 'stt') {
-      const model = (document.getElementById('stt-model') || {}).value || '';
+      const model = document.getElementById('stt-model')?.value?.trim() || '';
       // SET-06：首次加载 Whisper 冷启动可能远超 8 秒，给 30 秒
       fetch(`/api/stt/ping?endpoint=local&model=${encodeURIComponent(model)}`, { signal: AbortSignal.timeout(TIMEOUT.tts) })
         .then(r => r.json())
@@ -317,7 +326,7 @@ export function testConnection(kind, btnId, statusId) {
           : '未连接：' + (d.error || '模型未就绪')))
         .catch(e => finish(false, errText(e)));
     } else {
-      const voice = (document.getElementById('tts-voice') || {}).value || '';
+      const voice = document.getElementById('tts-voice')?.value?.trim() || '';
       fetch(`/api/tts/ping?endpoint=local&voice=${encodeURIComponent(voice)}`, { signal: AbortSignal.timeout(TIMEOUT.tts) })
         .then(r => r.json())
         .then(d => finish(!!d.ok, d.ok ? '已连接（音色 ' + voice + ' 可用）' : '未连接：' + (d.error || '模型未就绪')))
@@ -328,7 +337,7 @@ export function testConnection(kind, btnId, statusId) {
   startTest();
   // 统一走后端代理 ping，避免浏览器跨域误判
   if (kind === 'llm') {
-    const model = (document.getElementById('llm-model') || {}).value || '';
+    const model = document.getElementById('llm-model')?.value?.trim() || '';
     // 2026-12-31（P1-4）：后端已把「连不上」和「连上了但模型没加载」分开给完整句子，
     // 前端不再统一加「未连接：」前缀（旧版会拼出「未连接：已连接，但模型…」这种自相矛盾的文案）
     fetch('/api/llm/tags?endpoint=' + encodeURIComponent(endpoint) +
@@ -349,8 +358,8 @@ export function testConnection(kind, btnId, statusId) {
     // STT/TTS 走后端 /api/{kind}/ping：后端按文件校验所选模型/音色的安装状态
     // （P1#12 修复后不再加载整个模型，探活秒级完成），必须带上 model/voice 参数
     const extra = kind === 'stt'
-      ? '&model=' + encodeURIComponent((document.getElementById('stt-model') || {}).value || '')
-      : '&voice=' + encodeURIComponent((document.getElementById('tts-voice') || {}).value || '');
+      ? '&model=' + encodeURIComponent(document.getElementById('stt-model')?.value?.trim() || '')
+      : '&voice=' + encodeURIComponent(document.getElementById('tts-voice')?.value?.trim() || '');
     // SET-06：local 冷启动同样给 30 秒
     fetch(`/api/${kind}/ping?endpoint=` + encodeURIComponent(endpoint) + extra, { signal: AbortSignal.timeout(TIMEOUT.tts) })
       .then(r => r.json())

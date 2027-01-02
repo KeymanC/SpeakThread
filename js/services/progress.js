@@ -67,18 +67,23 @@ export function dailyTarget() {
 }
 
 export async function reportProgress(activity, opts = {}) {
-  // opts: {mins, rounds, sets, real_reply, reviewed, listen_rounds, words_reviewed, words_new, quiet}
+  // opts: {mins, rounds, sets, real_reply, reviewed, listen_rounds, words_reviewed, words_new, quiet, secs}
   // F-01：reviewed=今日复习词数、listen_rounds=今日听读跟读句数（今日任务清单数据源）
   // FIX-17：words_reviewed/words_new=按词口径（每卡评分即上报，今日任务 done 数据源）；
   //        quiet=true 跳过首页进度重渲染（复习中每卡上报会连环触发 GET+重渲染，只小结时刷）
   // FIX-03（评审 F-3）：listen_best/listen_done/listen_cat 透传后端（听读掌握度/日计数同源）
+  // R10 WP1（A1-2）：secs=本次学习秒数（练习计时单一来源）——后端校验后并入
+  //        progress.secs 累计；客户端不再自己折算分钟口径的秒数
   const mins = opts.mins || 0, rounds = opts.rounds || 0, sets = opts.sets || 0;
   const reviewed = opts.reviewed || 0, listen_rounds = opts.listen_rounds || 0;
-  // FIX-R5-10（v0.7.12）：听写单独计 dictation_rounds（与 listen_rounds「跟读」拆分，口径与后端 _post_progress 一致）
   const dictation_rounds = opts.dictation_rounds || 0;
   const words_reviewed = opts.words_reviewed || 0, words_new = opts.words_new || 0;
   const real_reply = opts.real_reply || false;
   const quiet = !!opts.quiet;
+  const secs = opts.secs || 0;
+  // 约定：带 secs 时 mins 与 secs 同源且都带——只传 secs 的调用方在此折算 mins=secs/60，
+  // 后端上报、暂存队列、本地降级三条路径统一用这个「有效 mins」（口径一致，不漂移）。
+  const effMins = (secs > 0 && !opts.mins) ? +(secs / 60).toFixed(2) : mins;
   const listenPayload = {
     ...(opts.listen_best ? { listen_best: opts.listen_best } : {}),
     ...(opts.listen_best_map ? { listen_best_map: opts.listen_best_map } : {}),
@@ -101,6 +106,11 @@ export async function reportProgress(activity, opts = {}) {
         ...(words_new ? { words_new } : {}),
         // FIX-03：听读掌握度/日计数/分类计数（后端 listenBest/listenDone/listenCats）
         ...listenPayload,
+        // R10 WP1（A1-2）：本次学习秒数（服务端校验后并入 progress.secs 累计）
+        // 修复（BUG-prog1·约定）：/api/progress 上报须 mins 与 secs 同源且都带——
+        // 原来 secs>0 但调用方没传 mins（如复习只报 words_reviewed）时后端收不到 secs 的伴生 mins，
+        // 口径漂移。这里统一用 effMins（只传 secs 时折算 mins=secs/60），且两者永远一起发。
+        ...(secs > 0 ? { secs: Number(secs.toFixed(2)), ...(opts.mins ? {} : { mins: effMins }) } : {}),
         // K-02：带上 course_idx/lesson_idx（此前被丢掉，后端永远收不到课时下标）
         ...(opts.course_idx != null ? { course_idx: Number(opts.course_idx) } : {}),
         ...(opts.lesson_idx != null ? { lesson_idx: Number(opts.lesson_idx) } : {}),
@@ -119,7 +129,8 @@ export async function reportProgress(activity, opts = {}) {
   const obj = loadLocalProgress();
   const day = obj.day || { mins: 0, rounds: 0, sets: 0 };
   // 评审BUG-07：mins 可为小数（真实耗时折算），累计后保留两位
-  day.mins = +((day.mins || 0) + mins).toFixed(2);
+  // 修复（BUG-prog1·约定）：本地降级也用 effMins——与后端/暂存队列同口径（只传 secs 时不再记 0 分钟）
+  day.mins = +((day.mins || 0) + effMins).toFixed(2);
   day.rounds = (day.rounds || 0) + rounds;
   day.sets = (day.sets || 0) + sets;
   // F-01 本地降级口径与后端一致：reviewed / listen_rounds 也累加
@@ -141,7 +152,7 @@ export async function reportProgress(activity, opts = {}) {
     day.lessons[ck] = cm;
   }
   obj.day = day;
-  obj.mins = +((obj.mins || 0) + mins).toFixed(2);
+  obj.mins = +((obj.mins || 0) + effMins).toFixed(2);
   obj.sets = (obj.sets || 0) + sets;
   obj.rounds = (obj.rounds || 0) + rounds;
   saveLocalProgress(obj);
@@ -163,6 +174,9 @@ export async function reportProgress(activity, opts = {}) {
       // FIX-17：按词口径字段也入暂存队列，重发时一并恢复
       ...(words_reviewed ? { words_reviewed } : {}),
       ...(words_new ? { words_new } : {}),
+      // R10 WP1（A1-2）：secs 也入暂存队列，重发时一并恢复
+      // 修复（BUG-prog1·约定）：与后端上报同口径——用 effMins，mins 与 secs 同源且都带
+      ...(secs > 0 ? { secs: Number(secs.toFixed(2)), ...(opts.mins ? {} : { mins: effMins }) } : {}),
       ...listenPayload, // FIX-03：听读统计字段也入暂存队列，重发时一并恢复
       ...(opts.course_idx != null ? { course_idx: String(opts.course_idx) } : {}),
       ...(opts.lesson_idx != null ? { lesson_idx: String(opts.lesson_idx) } : {}),

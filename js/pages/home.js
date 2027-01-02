@@ -14,6 +14,7 @@ import { loadWb, wbAddWord } from '././wordbook.js';
 import { attachScorePanel, recordAndScore } from './../services/practice.js';
 import { ttsSpeakBtn } from './../services/tts.js';
 import { refreshFocus } from './../services/learnerProfile.js'; // FEAT-02：今日重点（弱点画像）卡片
+import { userDataDir } from './../core/paths.js'; // R10-WP4：数据目录展示统一走 paths.js（稳定 UID）
 
 // 2026-12-29 round2 需求：「今日三件事」已按用户要求删除（renderTodayTasks 移除）。
 // 首页问候语按当前时间显示（写死的 "Good evening" 不再固定）
@@ -33,10 +34,17 @@ export function applyUserToUI() {
   const editBtn = document.getElementById('btn-edit-user');
   if (name && nameEl) nameEl.textContent = name;
   if (name && avatarEl) avatarEl.textContent = name[0].toUpperCase();
-  // 设置页「数据保存在本机 data/users/<当前用户>/」占位符同步替换为真实用户名
-  //（2026-12-31 用户反馈：<当前用户> 以字面量显示，未替换为实际用户）
-  const curUserEls = document.querySelectorAll('#cur-user-name, #cur-user-backup, #cur-user-about');
-  curUserEls.forEach(el => { el.textContent = name || '当前用户'; });
+  // R10-WP4：路径一律用稳定 UID（js/core/paths.js），昵称只作展示标签——
+  // 改名不迁移目录，路径不回退为 <当前用户> / <你的用户名> 占位符
+  const uid = a && a.id ? a.id : 'u_default'; // 无登录态时后端落盘目录即 u_default
+  ['cur-user-dir', 'cur-user-backup', 'cur-user-about'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = uid;
+  });
+  const labelEl = document.getElementById('cur-user-label');
+  if (labelEl) labelEl.textContent = name ? `（昵称：${name}）` : '';
+  const locEl = document.getElementById('about-data-loc');
+  if (locEl) locEl.textContent = userDataDir(a);
 }
 // 产品建议 3.5：改名走统一弹窗组件（不再用原生 prompt），两个入口共用
 export function openRenameModal() {

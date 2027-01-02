@@ -144,12 +144,19 @@ function refreshAll() {
 export function renderBackendPage() {
   refreshAll();
   // 日志 tab 切换
-  document.querySelectorAll('#page-backend .backend-log-tabs .tab-chip').forEach(b =>
+  // 修复（2027-01-02 bug 狩猎）：旧版每次进后台页都重新 addEventListener——箭头函数
+  // 每次是新引用，监听器会随进页次数线性堆积（进 3 次页后点一次 tab 发 3 个并发
+  // /api/backend/logs 请求，旧响应晚到还会覆盖新结果）。tab-chip 与下方按钮一致，
+  // 用一次性 _bound 标记防止重复绑定。
+  document.querySelectorAll('#page-backend .backend-log-tabs .tab-chip').forEach(b => {
+    if (b._bound) return;
+    b._bound = true;
     b.addEventListener('click', () => {
       document.querySelectorAll('#page-backend .backend-log-tabs .tab-chip').forEach(c => c.classList.remove('active'));
       b.classList.add('active');
       loadLog(b.dataset.log);
-    }));
+    });
+  });
   // 手动刷新按钮（重复绑定无碍：同一 handler 引用不会叠加，但这里每次进页都重新绑——
   // 用一次性标记防止监听器堆积）
   const btn = document.getElementById('btn-backend-refresh');

@@ -146,10 +146,16 @@ def _expand_num_token(tok):
     m = re.fullmatch(r"(\d{1,2})(st|nd|rd|th)", t)
     if m:
         n = int(m.group(1))
+        if n < 1:
+            return None                    # 0th 无真实读法 → 宁漏勿错
         if n < 10:
             return [_NUM_ORD[n]]
-        tens, unit = divmod(n, 10)
-        return [_NUM_TENS[tens]] + ([_NUM_ORD[unit]] if unit else [])
+        if n >= 20:                        # 20th/21st/99th：十位词 + 个位序数
+            tens, unit = divmod(n, 10)
+            return [_NUM_TENS[tens]] + ([_NUM_ORD[unit]] if unit else [])
+        if n == 12:
+            return None                    # twelfth 不规则（非 twelveth）→ 宁漏勿错
+        return [_NUM_ONES[n] + "th"]       # eleventh / thirteenth … nineteenth
     # 千分位整数（1,000 / 1,000,000）
     m = re.fullmatch(r"\d{1,3}(?:,\d{3})+", t)
     if m:
@@ -221,6 +227,8 @@ def normalize_spoken_numbers(text):
 def score_pronunciation(target, transcript):
     """逐词对齐打分 → {score, exact, words:[{w,status,heard?}], extra:[...], numberNormalized}。
     status: ok=读对 / wrong=读成别的词 / missing=漏读。extra=多说的词。
+    R10 WP1（A1-1）：score 口径统一为 0–100、保留 1 位小数（旧 100*int 截断
+    与文档「精确 0 分」冲突）；exact=True 时恒为 100.0。
     评审BUG-09：分母取两侧较大值——旧公式 (ok+wrong)/len(tw) 让「多说一整句」
     也能拿高分；现在 base=ok/max(|tw|,|hw|)，多词按比例扣 extra 分（封顶 50%）。
     FIX-01（Step A）：新增 basis/advisory/confidence——口径是「转写匹配」而非
@@ -231,7 +239,7 @@ def score_pronunciation(target, transcript):
     raw_t = [w for w in target.split() if _norm_word(w)]
     raw_h = [w for w in transcript.split() if _norm_word(w)]
     if not raw_t:
-        return {"score": 0, "exact": False, "target": target,
+        return {"score": 0.0, "exact": False, "target": target,
                 "transcript": transcript.strip(), "words": [], "extra": [],
                 "basis": "asr_transcript_alignment", "advisory": True,
                 "confidence": _confidence(0, False), "numberNormalized": False}
@@ -270,7 +278,9 @@ def _score_expanded(target, transcript, year_cardinal=False):
     h_exp, h_map = _expand_with_year(raw_h)
     # and 可选丢弃（两侧都做；目标侧同步裁剪映射表）
     t_exp, t_map = _drop_optional_and(t_exp, t_map)
-    h_exp = _drop_optional_and(h_exp)
+    # BUG 修复：转写侧丢弃 "and" 后映射表必须同步裁剪——旧版 h_map 不裁剪，
+    # insert 区按旧下标回映原词，extra 会把被丢弃的 "and"/错位的词报成多说词。
+    h_exp, h_map = _drop_optional_and(h_exp, h_map)
     base_t = [_norm_word(w) for w in raw_t]
     base_h = [_norm_word(w) for w in raw_h]
     number_normalized = (t_exp != base_t) or (h_exp != base_h)
@@ -332,8 +342,8 @@ def _score_expanded(target, transcript, year_cardinal=False):
         exact = (ok == len(raw_t) and not extra)
     base = ok / denom
     extra_pen = min(0.5, len(extra) / max(len(raw_t), 1) * 0.5)
-    score = int(round(100 * max(0.0, base - extra_pen)))
-    score = max(0, min(100, score))
+    score = round(100 * max(0.0, base - extra_pen), 1)   # R10 WP1（A1-1）：0–100、保留 1 位小数
+    score = max(0.0, min(100.0, score))
     conf = _confidence(score, exact)
     return {"score": score, "exact": exact, "target": target,
             "transcript": transcript.strip(), "words": statuses, "extra": extra,
@@ -407,8 +417,18 @@ def _gerund(v):
     return v + "ing"
 
 
+# 感官/使役动词（后接宾语 + 动词原形为正确语法，三单/G1 规则均不得改）
+_PERCEPTION_CAUSATIVE = {"see", "saw", "hear", "heard", "watch", "watched",
+                         "make", "made", "let", "help", "helped"}
+
+
 def _third_person_skip(m):
     if _TP_AUX_GUARD.search(m.string[:m.start()]):
+        return True
+    # 感官/使役动词 + 宾语 + 动词原形是正确语法（We watched it fall yesterday /
+    # I saw him go）——三单规则不得加 -s，宁漏勿错
+    pre = m.string[:m.start()].split()
+    if pre and pre[-1].lower() in _PERCEPTION_CAUSATIVE:
         return True
     verb = m.group(2).lower()
     if verb in _WANT_VERBS.split("|"):
@@ -570,6 +590,8 @@ def _g1_fix(m):
     if _G1_AUX_GUARD.search(pre) or _G1_FAR_GUARD.search(pre):
         return None
     prev = m.group(1).lower()
+    if prev in ("me", "him", "her", "us", "them"):
+        return None   # 宾格代词（I saw him leave yesterday）——G1 假设主语位，宁漏勿错
     if prev in _G1_VERB_SET or prev in ("there", "please", "let", "very") \
             or prev in ("a", "an", "the", "my", "your", "his", "her", "its",
                         "our", "their", "this", "that", "these", "those"):
@@ -577,6 +599,8 @@ def _g1_fix(m):
     words = pre.split()
     if words:
         last = words[-1]
+        if last.lower() in _PERCEPTION_CAUSATIVE:
+            return None   # 感官/使役动词后原形正确（I saw it fall yesterday），宁漏勿错
         if last.endswith("n't") or last.endswith("n\u2019t") or "'" in last \
                 or "\u2019" in last or last in ("t", "s", "m", "re", "ve", "ll"):
             return None   # 缩写残片（didn't 的 't）不是主语
@@ -593,10 +617,79 @@ def _g1_fix(m):
 
 
 def _g2_fix(m):
-    """G2：have/has + 错误过去式 → 过去分词（to/情态/否定后的 have 不动）。"""
+    """G2：have/has + 错误过去式 → 过去分词（to/情态/否定后的 have 不动）。
+    R10-WP2（评审 R10-P1-02）：句内有确定过去时间状语时让位给 G9——
+    G2 只修分词（have went→have gone），「I have gone … last year」的
+    时间冲突仍在，改由 G9 直接收敛到一般过去时。"""
     if _G2_AUX_GUARD.search(m.string[:m.start()]):
         return None
+    if _PAST_STRICT_TIME.search(m.string):
+        return None
     return f"{m.group(1)} {_PP[m.group(2).lower()]}"
+
+
+# ------------------------------------------------------------------
+# R10-WP2（v0.7.18，评审 R10-P1-02）：G9 现在完成时 + 确定过去时间 → 一般过去时
+# 「I have gone to Beijing last year.」→「I went to Beijing last year.」
+# 高精度时间标记：yesterday / last night|week|… / N minutes…ago / in 19xx|20xx / just now。
+# this morning、this week 等仍可处于当前时间区间的表达一律不判（宁缺毋错）。
+# ------------------------------------------------------------------
+_PAST_STRICT_TIME = re.compile(
+    r"\b(?:yesterday|last\s+(?:night|week|month|year|summer|winter|spring|"
+    r"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)|"
+    r"(?:\d+|a\s+few|several|two|three|half\s+an?)\s+(?:minutes?|hours?|days?|"
+    r"weeks?|months?|years?)\s+ago|just\s+now|(?:in|during|from)\s+(?:19|20)\d{2})\b",
+    re.IGNORECASE)
+# 过去分词 / 不规则过去式（双重错误 have went）→ 一般过去式；
+# 规则动词的过去式与过去分词同形，在 _g9_fix 里单独处理（-ed 原样）。
+_G9_PAST_FORM = {
+    "gone": "went", "seen": "saw", "done": "did", "come": "came",
+    "eaten": "ate", "taken": "took", "written": "wrote", "known": "knew",
+    "given": "gave", "found": "found", "made": "made", "said": "said",
+    "told": "told", "thought": "thought", "left": "left", "felt": "felt",
+    "met": "met", "held": "held", "kept": "kept", "lost": "lost",
+    "built": "built", "caught": "caught", "brought": "brought",
+    "taught": "taught", "spent": "spent", "sent": "sent", "heard": "heard",
+    "sold": "sold", "worn": "wore", "won": "won", "bought": "bought",
+    # 不规则过去式本身（have went 类双重错误收敛到过去式）
+    "went": "went", "ate": "ate", "saw": "saw", "came": "came", "got": "got",
+    "took": "took", "had": "had", "did": "did", "ran": "ran", "drank": "drank",
+    "sang": "sang", "swam": "swam", "began": "began", "drove": "drove",
+    "broke": "broke", "chose": "chose", "spoke": "spoke", "fell": "fell",
+    "flew": "flew", "lay": "lay", "rose": "rose",
+}
+# 无法可靠变位（been 要看主语、risen/flown… 语境复杂）→ 规则不修，交给 LLM/人工；
+# indeed 是 -ed 结尾的副词而非分词（have indeed finished…），G9 的 [a-z]+ed 分支
+# 若命中它会删掉 have/has（错改）→ 一并跳过。
+_G9_SKIP = {"been", "risen", "flown", "driven", "ridden", "stolen", "thrown",
+            "grown", "shaken", "woken", "frozen", "hidden", "sunken", "indeed"}
+# 情态/to/否定后的「should have gone yesterday」是正确的（modal + 完成时）→ 不动
+# （m.group(1) 就是 have/has，前缀以情态词结尾即可判定）
+_G9_MODAL_GUARD = re.compile(
+    r"(?:^|\s)(?:should|would|could|must|may|might|can|to|not|never|"
+    r"hardly|barely|only)\s+$", re.IGNORECASE)
+
+
+def _g9_fix(m):
+    """G9：现在完成时 + 确定过去时间状语 → 一般过去式。护栏：情态/to/否定后不动、
+    句内无确定过去时间不动、been 等无法可靠变位不动（宁缺毋错）。"""
+    if _G9_MODAL_GUARD.search(m.string[:m.start()]):
+        return None
+    if not _PAST_STRICT_TIME.search(m.string):
+        return None
+    part = m.group(2).lower()
+    if part in _G9_SKIP:
+        return None
+    if part.endswith("ed"):
+        return part   # 规则动词：过去式 = 过去分词（have watched … yesterday → watched）
+    return _G9_PAST_FORM.get(part)
+
+
+def temporal_conflict(text):
+    """R10-WP2：句子是否仍存在「现在完成时 + 确定过去时间」冲突（纯函数）。
+    规则路径修正后的上下文校验用：仍有冲突 → 不得标 high 置信 / verified=true。"""
+    t = text or ""
+    return bool(PERFECT.search(t) and _PAST_STRICT_TIME.search(t))
 
 
 def _g3_first_fix(m):
@@ -826,6 +919,15 @@ GRAMMAR_RULES = [
     (r"\bmost\s+(" + "|".join(_G8_SUPER) + r")\b",
      _g8_fix,
      "最高级直接用 -est/best/worst：easiest，不说 most easiest", "comparison"),
+    # ---- R10-WP2（v0.7.18，评审 R10-P1-02）：现在完成时 + 确定过去时间 → 一般过去时 ----
+    # 「I have gone to Beijing last year.」→「I went …」；双重错误 have went 也在此收敛
+    # （G2 在句内有确定过去时间时让位）；been/复杂分词不硬改（宁缺毋错，交给 LLM）。
+    # 反例语料零命中验证：I have been to Beijing before. / I have just finished my
+    # homework. / I should have gone yesterday. / I have finished this morning.
+    (r"\b(have|has)\s+(" + "|".join(sorted(_G9_PAST_FORM, key=len, reverse=True))
+     + r"|[a-z]+ed)\b",
+     _g9_fix,
+     "确定过去时间（yesterday/last…/…ago）不能配现在完成时，改用一般过去时：I went to Beijing last year", "tense"),
 ]
 
 # ---------- STT 转写预处理（确定性，不占 issues） ----------
@@ -976,6 +1078,20 @@ PERFECT = re.compile(r"\b(have|has|had)\s+(?:\w+\s+)?(?:" + IRREG_ALT + r"|\w+(?
 PAST_TIME = re.compile(r"\b(last\s+(?:night|week|month|year|time)|yesterday|ago|in\s+(?:19|20)\d\d)\b",
                        re.IGNORECASE)
 
+# R10-WP2（评审 R10-P1-02）：时间事实保持——LLM 修正不得无理由替换/删除原句的时间引用
+# （yesterday→today 是靠改事实来「改对」句子，语法纠错应改时态/介词/语序，不改事实）。
+_TIME_MARKER_RE = re.compile(
+    r"\b(?:yesterday|last\s+(?:night|week|month|year|summer|winter|spring|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"(?:\d+|a\s+few|several|two|three|half\s+an?)\s+(?:minutes?|hours?|days?|"
+    r"weeks?|months?|years?)\s+ago|just\s+now|(?:in|during|from)\s+(?:19|20)\d{2})\b",
+    re.IGNORECASE)
+
+
+def _time_markers(t):
+    """提取句中的确定时间引用（小写集合），供 post_check_correction 的事实保持检查。"""
+    return {m.group(0).lower() for m in _TIME_MARKER_RE.finditer(t or "")}
+
 # ---------- FIX-R7-04（v0.7.14）：后校验 v3 —— 三类新拒绝 ----------
 _INDEF_SUBJ_BAD = re.compile(
     r"\b(everyone|everybody|someone|somebody|anyone|anybody|nobody|no\s+one|each|neither|either|"
@@ -1052,6 +1168,12 @@ def post_check_correction(orig, corrected, detail=None):
     ok3, why3 = _post_check_v3(orig, corrected)
     if not ok3:
         return False, why3
+    # ⑦ R10-WP2（评审 R10-P1-02）：时间事实保持——原句的确定时间引用（yesterday/last year/…ago）
+    #    在修正句里完全消失 → 拒（time_reference_changed）。LLM 靠把 yesterday 改成
+    #    today 来消除时态冲突是「改事实」，不是语法修正。
+    om, cm = _time_markers(o), _time_markers(c)
+    if om and not (om & cm):
+        return False, "time_reference_changed"
     return True, ""
 
 

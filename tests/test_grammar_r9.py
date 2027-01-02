@@ -81,7 +81,9 @@ class TestG2HavePastParticiple(unittest.TestCase):
 
     def test_g2_positive(self):
         cases = [
-            ("I have went to Beijing last year.", "have gone"),
+            # R10：句内有确定过去时间（last year）时由时间护栏 G9 处理，G2 让位；
+            # 此处用无时间状语的句子验证 G2 本身
+            ("I have went to Beijing twice.", "have gone"),
             ("She has ate lunch.", "has eaten"),
             ("They have took the bus.", "have taken"),
         ]

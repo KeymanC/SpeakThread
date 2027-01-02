@@ -2,7 +2,7 @@
 
 > 完全本地运行的 AI 英语口语练习工具：语音对话、语法纠错、听读练习、情景课程、词汇卡与复习都在本机完成，不依赖云端 API。
 >
-> 当前版本：**0.7.16**（版本唯一来源：`backend/version.py`）
+> 当前版本：**0.7.18**（版本唯一来源：`version.py`）
 
 ---
 
@@ -24,7 +24,22 @@
 
 ---
 
-## v0.7.16 更新内容（R9 修复与新增）
+## v0.7.18 更新内容（全面找 bug 修复轮）
+
+- 修复：后端异常请求处理、语法纠错与查词误判、语音缓存与模型校验、前端草稿 / 弹窗 / 统计等多处缺陷，并统一了学习时长上报口径。
+
+---
+
+## v0.7.17 更新内容（信任修复包）
+
+- 修复：跟读评分口径统一（满分 100.0、时钟 `7:30`/`8.30` 识别，数字读对不再误判低分）；练习计时改用服务端时钟（分钟与秒同源上报）。
+- 修复：语法纠错新增「现在完成时 + 确定过去时间」护栏——`last year`/`yesterday` 等冲突时优先建议一般过去时，AI 建议不得把 `yesterday` 改成 `today` 这类替换时间事实的「改对」方式。
+- 修复：查词精确形优先（`relieved` 先命中形容词义项不再先出 `relieve`）、卡片标注原形词、补充 `go off`/`make up` 等常用短语义项。
+- 改进：设置/关于页数据路径统一显示稳定用户 UID（昵称只作标签），新增「复制数据路径」按钮；用户运行数据移出版本库（本机文件不受影响）。
+
+---
+
+## v0.7.16 更新内容
 
 - 修复：跑测试会误删语音识别模型、小测成绩接口未登录可读写；跟读评分对金额、时间、电话号码误判；查词改为内置离线词典（命中率与词性更准），语法纠错补齐 8 类高频错误并提示 “没把握”。
 - 改进：重写 216 道模板小测题；对话更贴场景并主动追问；修复查词按钮挤压、听读空卡、首页四步卡占满首屏等问题。
@@ -131,7 +146,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File env\setup.ps1
 当前从零开始版只包含以下带 ✓ 的内容；带 ★ 的目录和文件会在首次启动或使用过程中自动生成，初始并不存在。
 
 ```text
-SpeakThread 0.7.15/
+SpeakThread-<version>/
 ├── ✓ start.bat / stop.bat         一键启动（新机器自动安装环境）/ 停止全部服务
 ├── ✓ dev_start.ps1                开发版启动，附带接口探测报告
 ├── ✓ index.html                   前端单页应用入口
@@ -146,7 +161,7 @@ SpeakThread 0.7.15/
 │   ├── ai.py / lingo.py / store.py / users.py / weakness.py
 │   ├── models.py / model_integrity.py / download_manager.py
 │   ├── runtime_manager.py / model_runtime.py / env_check.py
-│   └── version.py                 版本号唯一来源（APP_VERSION = "0.7.15"）
+│   └── version.py                 版本号唯一来源（APP_VERSION = "<version>"，勿写死字面量）
 ├── ✓ data/                        随包分发的内容题库
 │   ├── courses.json               19 门情景课程
 │   ├── vocab.json                 929 个词条（词与短语）
@@ -242,7 +257,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\smoke_release.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\precommit.ps1
 ```
 
-当前基线（v0.7.16 实测）：后端 `527 passed + 3 skipped（33 subtests）`、前端 `node --test` `108 pass` 全绿、内容真值审计 0 错 0 警、路由鉴权审计 0 漏网、语法 golden 全部通过；发布门禁 `tools\smoke_release.ps1` 支持 `-Quick` 快速模式，发布必须跑完整模式（含 LLM 回放、工作区干净检查、真机质量探针；E2E R8 在后端未启动时 WARN 跳过）。
+当前基线（v0.7.18 实测）：后端 `593 passed + 3 skipped（33 subtests）`、前端 `node --test` `150 pass` 全绿、内容真值审计 0 错 0 警、路由鉴权审计 0 漏网、版本一致性检查通过、语法 golden 全部通过；发布门禁 `tools\smoke_release.ps1` 支持 `-Quick` 快速模式，发布必须跑完整模式（含 LLM 回放、工作区干净检查、版本一致性、真机质量探针；E2E R8 在后端未启动时 WARN 跳过）。
 
 测试隔离：`tests\conftest.py` 会把数据目录重定向到临时目录并复制题库文件，不会修改真实 `data\`。
 

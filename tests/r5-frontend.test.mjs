@@ -72,5 +72,5 @@ test('静态守卫：草稿 / 确认制 / 查词 / 听写 / 版本', () => {
   const practice = rd('js/services/practice.js');
   assert.match(practice, /score-rewrite/, '听写面板须有重写按钮');
   const ver = rd('backend/version.py');
-  assert.match(ver, /APP_VERSION = "0\.7\.16"/); // v0.7.16 发布（R9 全部落地）
+  assert.match(ver, /APP_VERSION = "0\.\d+\.\d+"/); // 版本号断言见 tests/r10-frontend.test.mjs（每次升版只改一处）
 });

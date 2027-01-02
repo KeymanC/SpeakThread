@@ -148,6 +148,19 @@ html[data-theme="light"] .rec-hint .rec-stop { color: #c62a2a; }
 .listen-empty { color: var(--text-dim); font-size: var(--fs-sm); padding: var(--sp-3) 0; }
 /* FIX-R9-WP9#9：句子未揭示时的占位提示（居中、低对比度） */
 .listen-placeholder { color: var(--text-dim); font-size: var(--fs-sm); text-align: center; padding: var(--sp-4) var(--sp-3); opacity: 0.75; }
+/* R10-WP6 §7.1：首次空态——醒目圆形播放按钮 + 快捷键提示（减少大面积空白） */
+.listen-placeholder .listen-bigplay {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--fs-base); padding: 12px 22px; border-radius: 999px;
+  margin-bottom: var(--sp-2);
+}
+.listen-placeholder-hint { font-size: var(--fs-xs, 0.8rem); line-height: 1.7; }
+.listen-placeholder-hint kbd { font-size: var(--fs-xs, 0.8rem); }
+@media (max-width: 480px) {
+  /* 移动端：空态占位收窄内边距，按钮占满一行更易点 */
+  .listen-placeholder { padding: var(--sp-3) var(--sp-2); }
+  .listen-placeholder .listen-bigplay { width: 100%; justify-content: center; }
+}
 .listen-foot { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); color: var(--text-dim); font-size: var(--fs-sm); }
 /* ===== NEW-01（评审 N-1）：听写模式输入区 ===== */
 .listen-dict { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-3); }

@@ -217,7 +217,9 @@ function selectSentence(it) {
   // 重置 UI：隐藏句子/提示/评分/空提示，收起跟读按钮；
   // NEW-01：听写模式隐藏「揭示」（防止提前看答案）、显示输入区；跟读模式相反
   // FIX-R9-WP9#9：句子未揭示 → 显示占位提示（避免首屏大面积空白）
+  // R10-WP6 §7.1：每题重置时空态提示回默认文案（上一题播放失败的红字不残留）
   if (placeholderEl) placeholderEl.hidden = false;
+  if (hintEl) hintEl.innerHTML = HINT_DEFAULT;
   emptyEl.hidden = true; btnRetry.hidden = true;
   sentenceEl.hidden = true; sentenceEl.textContent = '';
   zhEl.hidden = true; zhEl.textContent = '';
@@ -303,12 +305,14 @@ function submitDictation() {
   const typed = dictInput.value.trim();
   if (!typed) { toast('请先写出你听到的句子再提交', 'info'); dictInput.focus(); return; }
   const d = diffSentence(cur.en, typed);
-  const mins = +((Math.max(1000, Date.now() - pickT0) / 60000 + 0.1).toFixed(2)); // 听+写耗时折算分钟
+  const secs = +((Math.max(1000, Date.now() - pickT0) / 1000).toFixed(2)); // 听+写真实耗时（秒，R10 起计时口径）
+  const mins = +(secs / 60 + 0.1).toFixed(2); // 听+写耗时折算分钟（mins/secs 同源，避免口径漂移）
   const sid = String(cur.id ?? cur.en ?? '').slice(0, 80); // FIX-R6-07：句子 id（与错题本 dictation_sentence_id 同值）
   // 与跟读同口径（FIX-R5-10，v0.7.12）：听写单独计 dictation_rounds（不再混进 listen_rounds「跟读句数」）；
   // 今日任务「完成 3 句听读练习（跟读或听写）」= listen_rounds + dictation_rounds。
   // FIX-R6-07：带 dictation_sentence_id——后端按句子聚合「反复错同一句」
-  reportProgress('listen', { mins, dictation_rounds: 1, listen_rounds: 0, dictation_sentence_id: sid,
+  // R10 WP1（A1-2）：secs 与 mins 同源上报，后端校验后并入累计
+  reportProgress('listen', { mins, secs, dictation_rounds: 1, listen_rounds: 0, dictation_sentence_id: sid,
     listen_best: { id: cur.id, score: d.score }, listen_done: 1, listen_cat: cur.cat });
   // 错题本归档：写错/漏词/多写（不满分）时，把听写原文→正确句子存进易错点
   // FIX-R5-12（v0.7.12）：0 命中（score==0）不收进错题本——多半是误触/噪声，只记一次失败（进度照旧上报）
@@ -437,10 +441,22 @@ if (btnBestReset) btnBestReset.addEventListener('click', () => {
 // ---------- 按钮 ----------
 // FE-12/FE-13（pm-round3 M0/M1）：播放/慢速走 ttsSpeakBtn——
 // 合成中按钮显示「合成中…」，播放时挂 .speaking 三根跳动条，失败/被取代回落
-if (btnPlay) btnPlay.addEventListener('click', () => {
+// R10-WP6 §7.1：空态大播放按钮（btn-listen-bigplay）与 🔊 播放共用同一处理函数
+const hintEl = $('listen-placeholder-hint');
+const HINT_DEFAULT = '快捷键：<kbd>R</kbd> 重播 · <kbd>N</kbd> 换一题 · 听后可「👀 揭示句子」对照文本';
+function playCurrent(btn) {
   if (!cur) { toast(loaded ? '没有可练的句子' : '题库还没加载好，稍后再试', 'info'); return; }
-  ttsSpeakBtn(btnPlay, cur.en); // 用户主动发起 → 强制播放，不受「AI 自动朗读」开关限制
-});
+  ttsSpeakBtn(btn, cur.en, {
+    onFail: (e, info) => {
+      // R10-WP6 §7.1：播放失败/被浏览器拦截 → 空态提示给出可点的重新开始入口
+      if (info && info.superseded) return;
+      if (hintEl) hintEl.innerHTML = '⚠️ 播放未成功（语音引擎未就绪或被浏览器拦截）——点上面的 ▶ 按钮重新开始。';
+    },
+  });
+}
+if (btnPlay) btnPlay.addEventListener('click', () => playCurrent(btnPlay)); // 用户主动发起 → 强制播放，不受「AI 自动朗读」开关限制
+const btnBigPlay = $('btn-listen-bigplay');
+if (btnBigPlay) btnBigPlay.addEventListener('click', () => playCurrent(btnBigPlay));
 if (btnSlow) btnSlow.addEventListener('click', () => {
   if (!cur) { toast(loaded ? '没有可练的句子' : '题库还没加载好，稍后再试', 'info'); return; }
   ttsSpeakBtn(btnSlow, cur.en, { rate: slowPlaybackRate() }); // 慢速：倍率随「慢速播放速度」设置（听清连读和弱读）
@@ -463,11 +479,13 @@ if (btnShadow) btnShadow.addEventListener('click', () => {
   // 评审BUG-07（P1-2）：跟读真实耗时（录音+评分）折算分钟计入学习进度
   const t0 = Date.now();
   const shadowRender = d => {
-    const mins = +((Math.max(1000, Date.now() - t0) / 60000) + 0.2).toFixed(2); // 录音耗时 + 0.2 基准
+    const secs = +((Math.max(1000, Date.now() - t0) / 1000).toFixed(2)); // 录音真实耗时（秒，R10 起计时口径）
+    const mins = +((secs / 60) + 0.2).toFixed(2); // 录音耗时 + 0.2 基准折算分钟（mins/secs 同源）
     // F-01：听读跟读计 listen_rounds（今日任务清单口径），不再冒充「对话轮数」rounds
     // FIX-03：掌握度/今日计数/分类计数同一次上报透传后端（多标签页同源）；
     // 下方 noteBest/markDone/noteCats 仍写本地镜像，后端离线时兜底
-    reportProgress('listen', { mins, listen_rounds: 1,
+    // R10 WP1（A1-2）：secs 与 mins 同源上报，后端校验后并入累计
+    reportProgress('listen', { mins, secs, listen_rounds: 1,
       listen_best: { id: cur.id, score: d.score }, listen_done: 1, listen_cat: cur.cat });
     // 评分面板挂在卡片底部；顺带揭示句子对照 + 记今日完成数 + 记掌握度
     reveal();

@@ -355,7 +355,10 @@ def expected_download_bytes(m):
     if not url:
         return None
     try:
-        req = urllib.request.Request(url, method="HEAD")
+        # FIX-03 同口径：hf-mirror 对无 UA 的请求回 403（见 download_file 注释），
+        # 不带 UA 会让 HEAD 探测必失败 → 期望字节数永远为 None、精确校验被静默跳过
+        req = urllib.request.Request(url, method="HEAD",
+                                     headers={"User-Agent": "SpeakThread/1.0 (Python urllib)"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             n = int(resp.headers.get("Content-Length") or 0)
             return n or None

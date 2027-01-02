@@ -578,6 +578,10 @@ export function fillLessonRecapBadges(c, container) {
   (async () => {
     try {
       const runs = await fetchLessonRuns({ courseId: cid, limit: 50 });
+      // BUGFIX(R12)：异步竞态守卫——fetch 期间用户又打开了另一门课的抽屉时，
+      // drawerBody 已换成新课的课时行，旧课的 runs 会把「最近一次」徽章错挂到新课上。
+      // openCourseKey 在 showCourseDetail 里同步写为 courseKeyOf(c)，不等则放弃回填。
+      if (openCourseKey !== cid) return;
       if (!runs.length) return;
       const byIdx = new Map();
       for (const r of runs) {
@@ -649,7 +653,10 @@ export function renderLessonQuiz(course, lesson, container) {
   }
   const lessonNo = course && Array.isArray(course.lessons) ? course.lessons.indexOf(lesson) + 1 : 0;
   const lessonIdx = course && Array.isArray(course.lessons) ? course.lessons.indexOf(lesson) : -1;
-  const courseId = course && course.id != null ? String(course.id) : '';
+  // BUGFIX(R12)：courseId 口径与 courseKeyOf/syncFinishGate/buildLessonRun 统一——
+  // 原「无 id 则空串」导致 submitQuizAttempt 直接 return（无 id 课程小测永不提交/永不入账），
+  // 且与 syncFinishGate 的查找键 String(c.idx) 对不上（即使入账也查不到）。现退回课程下标。
+  const courseId = course ? (course.id != null ? String(course.id) : String(course.idx)) : '';
   // R8 WP2：带原题索引再乱序渲染（NF-07 保留；answer 是题内选项下标，不受影响）
   const items = qs.map((q, i) => ({ q, oi: i }));
   if (items.length > 1) {

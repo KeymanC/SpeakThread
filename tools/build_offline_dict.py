@@ -117,11 +117,46 @@ def _build_meaning(translation, is_phrasal=False):
         return None
     return s
 
+def _normalize_ipa(p):
+    """R10-WP3 §4.5 音标保守规范化（构建期）：去首尾多余 '.'、ә 统一为 ə、
+    元音长号 ':' 统一为 'ː'；保留 ECDICT 重音位置，不做高风险重排。"""
+    p = (p or "").strip().strip(".")
+    return p.replace("ә", "ə").replace(":", "ː")
+
 def _clean_phonetic(p):
-    p = (p or "").strip().lstrip(",/ ").strip()
+    p = _normalize_ipa(p).strip().lstrip(",/ ").strip()
     if not p or "/" in p or len(p) > 60:
         return ""
     return "/" + p + "/"
+
+# R10-WP3 §4.4 合并顺序：ECDICT 裁剪结果 → 项目高频短语补丁 → 人工审校覆盖。
+# 补丁与 backend/dict_store.py 共用同一份数据（import 回来），避免两个数据源长期重复；
+# 补丁只补「gz 未收录」的词，不改写 ECDICT 原有释义；overrides.json 逐词覆盖（最高优先级）。
+def _merge_patch_and_overrides(entries):
+    sys.path.insert(0, os.path.join(ROOT, "backend"))
+    try:
+        from dict_store import _PHRASE_PATCHES
+    except Exception:
+        _PHRASE_PATCHES = {}
+    added = 0
+    for w, m in _PHRASE_PATCHES.items():
+        if w not in entries:
+            entries[w] = {"p": "", "m": m, "e": "", "_r": (0, 0)}   # 排序键：补丁词排词频榜之后
+            added += 1
+    ov_path = os.path.join(ROOT, "data", "dict", "overrides.json")
+    over = 0
+    if os.path.exists(ov_path):
+        try:
+            payload = json.load(open(ov_path, encoding="utf-8"))
+            for w, v in (payload.get("overrides") or {}).items():
+                if isinstance(v, dict):
+                    prev = entries.get(str(w).lower()) or {}
+                    entries[str(w).lower()] = {"p": v.get("p") or "", "m": v.get("m") or "",
+                                               "e": v.get("e") or "", "_r": prev.get("_r") or (0, 0)}
+                    over += 1
+        except (OSError, json.JSONDecodeError) as e:
+            print(f"  ⚠ overrides.json 解析失败（{e}）→ 本次构建跳过人工覆盖")
+    return added, over
 
 def run(src=None, max_rank=25000, verbose=True):
     src = src or DEFAULT_SRC
@@ -159,6 +194,7 @@ def run(src=None, max_rank=25000, verbose=True):
                           "_r": (frq, bnc)}
             stats["kept_phrasal" if in_ph else "kept_rank"] += 1
     # 排序 + 去掉临时排序键
+    p_added, o_over = _merge_patch_and_overrides(entries)
     ordered = dict(sorted(entries.items(),
                           key=lambda kv: (-kv[1]["_r"][0], -kv[1]["_r"][1], kv[0])))
     payload = {
@@ -176,7 +212,8 @@ def run(src=None, max_rank=25000, verbose=True):
         gz.write(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
     size_mb = os.path.getsize(OUT_GZ) / 1048576
     n = len(ordered)
-    print(f"  扫描 {stats['rows']} 行 · 保留 {n} 条（词频榜 {stats['kept_rank']} + 短语动词 {stats['kept_phrasal']}）"
+    print(f"  扫描 {stats['rows']} 行 · 保留 {n} 条（词频榜 {stats['kept_rank']} + 短语动词 {stats['kept_phrasal']}"
+          f" + 补丁补录 {p_added} + 人工覆盖 {o_over}）"
           f" · 剔除：无合格义项 {stats['dropped_no_pos']} / 词形不合格 {stats['dropped_word']}")
     print(f"  产物 {OUT_GZ}：{size_mb:.2f} MB")
     ok = True

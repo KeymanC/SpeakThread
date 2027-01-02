@@ -131,7 +131,10 @@ def get_whisper(model_id=None):
         cached = _STT_CACHE.get(key)
         if cached is not None:
             # BE-12：命中即移到队尾（dict 保序）——缓存语义从 FIFO 升级为 LRU，
-            # 常用模型不再被「最早插入」规则误淘汰
+            # 常用模型不再被「最早插入」规则误淘汰。
+            # 修复：dict 对已存在键直接赋值【不会】改变顺序（位置保持插入序），
+            # 必须先 pop 再插才能真的移到队尾，否则 LRU 语义名存实亡。
+            _STT_CACHE.pop(key)
             _STT_CACHE[key] = cached
             _STT["model"], _STT["path"] = cached, key
             return cached
@@ -294,6 +297,7 @@ def prewarm_models():
 def reset_warm(kind=None):
     """清掉某类（或全部）模型的已加载缓存 + 预热状态——删除模型文件后调用，
     避免继续用着已删除的内存副本，也让 /api/health 如实反映「未就绪」。"""
+    global _TTS_WAV_BYTES   # 清空缓存必须同步清零字节计数（否则残留计数会让后续 put 立刻淘汰）
     kinds = (kind,) if kind else ("stt", "tts")
     if "stt" in kinds:
         with _STT_LOCK:
@@ -306,6 +310,7 @@ def reset_warm(kind=None):
             _TTS["model"], _TTS["path"] = None, None
         with _TTS_WAV_LOCK:
             _TTS_WAV_CACHE.clear()
+            _TTS_WAV_BYTES = 0
         with _WARM_LOCK:
             WARM["tts"] = {"state": "idle", "detail": "音色已删除，等待重新下载", "ms": 0}
 
@@ -321,10 +326,12 @@ def rearm_model(kind):
             WARM["stt"] = {"state": "idle", "detail": "检测到新下载的模型，准备预热 …", "ms": 0}
         warm_stt_async()
     elif kind == "tts":
+        global _TTS_WAV_BYTES   # 同上：清缓存同步清零字节计数
         with _TTS_LOCK:
             _TTS["model"], _TTS["path"] = None, None
         with _TTS_WAV_LOCK:
             _TTS_WAV_CACHE.clear()
+            _TTS_WAV_BYTES = 0
         with _WARM_LOCK:
             WARM["tts"] = {"state": "idle", "detail": "检测到新下载的音色，准备预热 …", "ms": 0}
         warm_tts_async()

@@ -3,7 +3,7 @@
  * 可变状态（history/aiBusy/llmAbort/grammarAbort/requestId/lessonPrompt）与其
  * 重赋值函数全部收在本模块——ESM import 绑定只读，跨模块写入走导出的 setter。 */
 import { TIMEOUT, apiPost } from '../../core/api.js';
-import { esc, openModal, setNotice, toast } from '../../core/dom.js';
+import { esc, nowTime, openModal, setNotice, toast } from '../../core/dom.js'; // BUGFIX(R12)：collectDraftMessages 用 nowTime()，原缺 import → flushDraft 每次 ReferenceError 被 try 吞掉，草稿自动保存全程失效
 import { clearActiveLesson, activeCourse, activeLesson, drawer, lessonStartAt, renderCoursesPage, showCourseDetail, isLessonOfCourse, startLessonPractice, getLastQuizAttempt } from '../courses.js';
 import { isLessonActive, isLessonCompleted, isLessonEngaged, completeLesson, exitLesson as smExit,
          noteRealReply, noteMinsReported, lessonStats } from '../../services/lessonMode.js'; // NEW-01：课程练习单一状态机；FIX-03：真实轮次门槛 + 计时拆分
@@ -15,7 +15,7 @@ import { SESSION_STOPWORDS, archiveCurrentSession, chatKey, clearDraft, lastArch
 // 注：history 数组就在本模块第 47 行定义并导出，不能再 import 同名绑定（ESM 会报
 // Identifier 'history' has already been declared，整个模块解析失败）。
 import { markVisited } from '../home.js';
-import { guessCatFromFix, recordAcceptedFix, summarizeSession, fixKeyOf, pushIdempotent, dedupeFixes } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）；FIX-R7-07：幂等入账 + 按词去重
+import { guessCatFromFix, recordAcceptedFix, summarizeSession, fixKeyOf, pushIdempotent, dedupeByWord } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）；FIX-R7-07：幂等入账 + 按词去重（BUGFIX R12：按词去重改用 dedupeByWord，原 dedupeFixes 签名不符恒返回空）
 import { tokenizeWords } from './dict.js'; // R8 补修（评审 P1-12）：纠错面板原文/建议也可点词查词
 // FIX-R7-07：会话级「按词去重」账本——同词只保留最新一条（Map 保插入序，set 即更新为最新）
 const sessionFixDedup = new Map();
@@ -366,6 +366,8 @@ export async function send(text, source) {
       // 评审BUG-07：本轮耗时折算分钟（下限 0.2 / 上限 2，两位小数），
       // 仅真实回复计入——演示回复不算学习时长
       const roundMins = realReply ? +Math.min(2, Math.max(0.2, (Date.now() - t0) / 60000)).toFixed(2) : 0;
+      // R10 WP1（A1-2）：secs 与 mins 同源（本轮真实耗时秒数，服务端校验后并入累计）
+      const roundSecs = realReply ? Number(((Date.now() - t0) / 1000).toFixed(2)) : 0;
       // BUG-01：课时练习中的每轮真实回复写回后端 progress（标记该课时完成），
       // 聊满全部课时自动触发「完成本课」闭环；非练习场景照旧只计轮数
       // FIX-05/07：必须同时满足「在课程练习中」且课时归属校验通过才记课时，否则只计轮数
@@ -373,7 +375,7 @@ export async function send(text, source) {
       // 串课/残留课时一律拒绝记课时，假入口消失
       const inLesson = realReply && isLessonActive();
       if (inLesson) lessonRoundDone(roundMins);
-      else reportProgress('chat', { mins: roundMins, rounds: realReply ? 1 : 0, real_reply: realReply });
+      else reportProgress('chat', { mins: roundMins, secs: roundSecs, rounds: realReply ? 1 : 0, real_reply: realReply });
     }
   }
 }
@@ -412,7 +414,7 @@ export function attachCorrectionPanel(div, f) {
         if (!prev || fixKeyOf(prev) !== fixKeyOf(it)) byWord.set(w, it);
       }
       const list = Array.from(byWord.values());
-      const kept = dedupeFixes(sessionFixDedup, list, 50);
+      const kept = dedupeByWord(sessionFixDedup, list, 50);
       return pushIdempotent(sessionFixes, kept, 50);
     };
     const unpushSessionFixes = (pushed) => {
@@ -724,17 +726,19 @@ function reportLessonTargets(run) {
 // R8 WP2（§2.3）：activity=chat 不再自动记课时完成——完成必须由「完成课时」按钮
 // 带学习证据走 activity=lesson_complete（服务端复核证据，不足 422）。本函数只写统计
 // 与刷新界面，完成态由 syncFinishGate 按证据门槛重新评估。
-export async function lessonRoundDone(roundMins) {
+export async function lessonRoundDone(roundMins, roundSecs) {
   const c = activeCourse, l = activeLesson;
   // NEW-01：归属判定只读状态机 isLessonActive()——状态机已退出的残留态不再记课时
   if (!isLessonActive() || !c || !l) return;
   // FIX-03：真实轮次 +1，本轮耗时计入「已上报分钟」（收尾只补差值，不重复计时）
   const rm = roundMins || 0.2;
+  // R10 WP1（A1-2）：secs 同源秒数（后端以 secs 为准校验累计）；未传时按 mins 折算
+  const secs = roundSecs != null ? Math.max(1, Number(roundSecs)) : Math.max(1, Number((rm * 60).toFixed(2)));
   noteRealReply();
   noteMinsReported(rm);
   // 写回本轮统计（时长/轮数）+ 刷新首页/课程卡
   // 评审BUG-07：带上本轮真实耗时（分钟），课时练习也计入学习时长
-  await reportProgress('chat', { mins: rm, rounds: 1, real_reply: true, course_idx: c.idx, lesson_idx: l.idx });
+  await reportProgress('chat', { mins: rm, secs, rounds: 1, real_reply: true, course_idx: c.idx, lesson_idx: l.idx });
   renderCoursesPage(); // 课程页卡片进度条/已完成徽章同步（day.lessons 同源）
   if (drawer.classList.contains('open')) showCourseDetail(c.idx); // 抽屉开着：刷新勾与 meta
   // 完成按钮门槛按证据重新评估（目标句练习/小测缓存可能已变化）

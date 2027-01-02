@@ -341,7 +341,12 @@ def record_event(rules, payload, cache, log):
     tag = str(payload.get("weakness") or "").strip()
     known = {r.get("id") for r in rules.get("rules") or []}
     known |= set((rules.get("special") or {}).keys())
-    known |= set((cache.get("scoreCache") or {}).keys())
+    # scoreCache 可能缺键/非 dict（损坏数据）→ 归一化后再取 keys，避免 AttributeError
+    sc = cache.get("scoreCache")
+    if not isinstance(sc, dict):
+        sc = {}
+        cache["scoreCache"] = sc
+    known |= set(sc.keys())
     if tag not in known:
         return {"error": f"未知弱点标签 {tag}", "code": "INVALID_FIELD", "field": "weakness"}, 400
     correct = bool(payload.get("correct"))
@@ -355,7 +360,10 @@ def record_event(rules, payload, cache, log):
     log["events"].append(ev)
     if len(log["events"]) > WEAKNESS_LOG_MAX:
         log["events"] = log["events"][-WEAKNESS_LOG_MAX:]
-    c = (cache.get("scoreCache") or {}).setdefault(tag, {})
+    # 修复：cache 缺 scoreCache 键（或值为非 dict）时，原实现 `(cache.get(...) or {})`
+    # 把更新写进临时字典即丢——drills/streak/decay 不落盘（调用方保存的 cache 里没有）；
+    # 值为非 dict 时还会 AttributeError。sc 已在上方归一化并写回 cache。
+    c = sc.setdefault(tag, {})
     c.setdefault("drills", 0)
     c.setdefault("streak", 0)
     c.setdefault("decay", 1.0)
@@ -371,7 +379,7 @@ def record_event(rules, payload, cache, log):
         c["streak"] = 0
     cache["updatedAt"] = _now_iso()
     return {"ok": True, "eventId": eid, "weakness": tag,
-            "scoreCache": cache.get("scoreCache", {}).get(tag, {})}, 200
+            "scoreCache": sc.get(tag, {})}, 200
 
 
 def save_weakness(cache):

@@ -6,12 +6,22 @@ import { DELAY } from './api.js';
 export let hlQuery = '';
 export function setHlQuery(q) { hlQuery = String(q || ''); }
 export function hl(text) {
-  const safe = esc(text);
-  if (!hlQuery) return safe;
-  const q = esc(hlQuery).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // 转义两侧后再建正则
+  // 修复（2027-01-02 bug 狩猎）：旧版在 esc() 之后的文本上跑高亮正则——搜索词若恰好是
+  // HTML 实体子串（如文本含 & → &amp;，搜 "a"/"amp"），高亮会套在不可见的实体字符上，
+  // 产生假阳性并把实体拆断。现改为：在原文上匹配，逐段 esc 后再拼 <mark>。
+  const raw = String(text == null ? '' : text);
+  if (!hlQuery) return esc(raw);
+  const q = hlQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // 查询词做正则转义（不再做 HTML 转义）
   try {
-    return safe.replace(new RegExp(q, 'gi'), m => `<mark class="search-hl">${m}</mark>`);
-  } catch (_) { return safe; }
+    const re = new RegExp(q, 'gi');
+    let out = '', last = 0, m;
+    while ((m = re.exec(raw))) {
+      if (!m[0]) { re.lastIndex += 1; continue; } // 空匹配防护（双保险）
+      out += esc(raw.slice(last, m.index)) + `<mark class="search-hl">${esc(m[0])}</mark>`;
+      last = m.index + m[0].length;
+    }
+    return out + esc(raw.slice(last));
+  } catch (_) { return esc(raw); }
 }
 // 不再单独维护「连续失败计数」，避免误判。
 
@@ -142,7 +152,14 @@ export function openModal(opts) {
     if (opts.danger) okBtn.classList.add('danger'); // 删除类操作：红色确认按钮
     // FEAT-08：onConfirm 支持 async——返回 Promise 时等结果再决定关闭；
     // 期间禁用确认按钮防连点；返回 false 时弹窗保持打开并提示 invalidMsg
-    const finish = ok => { if (ok) close(); else if (opts.invalidMsg !== false) toast(opts.invalidMsg || '输入不合法', 'error'); };
+    // 修复（2027-01-02 bug 狩猎）：旧版只在 promise reject 时恢复按钮——async onConfirm
+    // resolve 为 false（服务端校验不通过、弹窗应保持打开）时 okBtn 永远 disabled，
+    // 用户无法重试修正输入。finish(false) 分支统一恢复按钮。
+    const finish = ok => {
+      if (ok) { close(); return; }
+      okBtn.disabled = false;
+      if (opts.invalidMsg !== false) toast(opts.invalidMsg || '输入不合法', 'error');
+    };
     okBtn.addEventListener('click', () => {
       const v = input ? input.value.trim() : null;
       const r = opts.onConfirm(v);

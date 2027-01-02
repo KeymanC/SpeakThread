@@ -83,6 +83,24 @@ export function pushIdempotent(ledger, items, limit = 20) {
   }
   return pushed;
 }
+// BUGFIX(R12)：会话级「按词去重」——session.js pushSessionFixes 原来调 dedupeFixes(map, list, 50)，
+// 但 dedupeFixes 只认数组（Map 不是数组 → 恒返回 []），规则纠错永远进不了 sessionFixes（小结恒 0 处）。
+// 新纯函数：同词只保留最新一条（后出现的替换先出现的），账本 map 记录每词最新条目，limit 封顶。
+export function dedupeByWord(map, items, limit = 50) {
+  const arr = Array.isArray(items) ? items : [];
+  const out = [];
+  const wordOf = x => String((x && x.before) || '').split(/\s+/)[0].toLowerCase();
+  for (const it of arr) {
+    if (!it) continue;
+    const w = wordOf(it);
+    const i = out.findIndex(x => wordOf(x) === w);
+    if (i >= 0) out[i] = it; // 同词：更新为最新一条
+    else out.push(it);
+    if (map instanceof Map) map.set(w, it);
+  }
+  while (out.length > limit) out.shift();
+  return out;
+}
 // 归档前稳定去重（FIX-R7-07 兜底）：保留首次出现顺序
 export function dedupeFixes(list) {
   const seen = new Set(); const out = [];

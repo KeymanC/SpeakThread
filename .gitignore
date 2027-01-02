@@ -7,7 +7,12 @@ __pycache__/
 *.mp3
 runtime_bak/
 data/backups/
-data/users/*/backups/
+# SpeakThread local runtime user data（R10-WP5：运行数据不入版本库，磁盘文件保留）
+/data/users/*/
+/data/users/*.json
+/data/users/*.jsonl
+!/data/users/.gitkeep
+!/data/users/README.md
 models/
 llama.cpp/
 runtime/
@@ -18,6 +23,8 @@ tools/.chrome-*
 tools/chrome-lesson-*
 tools/.precommit-data/
 tools/.debug-data/
+tools/_tmp/
+docs/
 tools/lesson_out.txt
 tools/shots/
 *.png

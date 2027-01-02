@@ -169,25 +169,30 @@ document.getElementById('btn-data-clear').addEventListener('click', () => {
       + `<input class="text-input" id="clear-confirm" placeholder="输入：清空" maxlength="10">`,
     okText: '清空',
     invalidMsg: '请输入「清空」两个字',
-    onConfirm: v => {
+    // 修复（BUG-data1·竞态）：原实现 fire-and-forget——onConfirm 立即返回 true，
+    // 弹窗当场关闭；后端 /api/data/reset 还在途时用户可再次操作/页面被刷新，
+    // reload 先于 clearLocalForScope 执行 → 后端已清、本地键残留，新旧数据混杂。
+    // 改为 async：等后端成功 → 清本地键 → 再 reload；失败保持弹窗可重试。
+    onConfirm: async v => {
       if (String(v || '').trim() !== '清空') return false;
       if (!backendOnline) { toast('后端未连接，无法清空。', 'error'); return false; }
-      fetch('/api/data/reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirm: '清空', scope }),
-        signal: AbortSignal.timeout(TIMEOUT.progress),
-      }).then(async r => {
+      try {
+        const r = await fetch('/api/data/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm: '清空', scope }),
+          signal: AbortSignal.timeout(TIMEOUT.progress),
+        });
         const d = await r.json().catch(() => ({}));
         if (r.ok && d.ok) {
           clearLocalForScope(scope); // 评审BUG-05：按范围清对应本地键，前后端口径一致
           toast(`✅ 已清空（${SCOPE_LABELS[scope] || scope}），正在刷新页面…`, 'success');
           setTimeout(() => location.reload(), 1200);
-        } else {
-          toast('⚠️ ' + (d.error || `清空失败（${r.status}）`), 'error');
+          return true;
         }
-      }).catch(e => toast('⚠️ ' + e.message, 'error'));
-      return true;
+        toast('⚠️ ' + (d.error || `清空失败（${r.status}）`), 'error');
+        return false; // 后端拒绝 → 弹窗保持打开，用户可重试
+      } catch (e) { toast('⚠️ ' + e.message, 'error'); return false; }
     },
   });
 });

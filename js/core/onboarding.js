@@ -210,6 +210,10 @@ export async function maybeShowOnboarding() {
   if (isOnboarded()) return;
   let items = null;
   try { items = await fetchChecks(); } catch (_) { return; }   // 后端离线 → 不弹（降级模式不打扰）
+  // 修复（2027-01-02 bug 狩猎）：fetchChecks 可达 1~10 秒——期间用户可能已通过
+  // 手动「体检向导」完成/跳过体检（markOnboarded 已写标记）。旧版只在 fetch 前查一次，
+  // 迟到的自动弹窗会再次打扰已完成的体验。fetch 回来后须复检标记。
+  if (isOnboarded()) return;
   if (!items.length) return;
   await renderWizard(items);
 }

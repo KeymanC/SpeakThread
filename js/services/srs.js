@@ -105,9 +105,25 @@ export async function replaySrsQueue() {
   const remain = [];
   for (const item of q) {
     const ok = await srsRecord(item.word, item.result);
+    // 修复（BUG-srs1·竞态）：重放期间（await 让出事件循环）用户新复习失败会经
+    // queueSrs 把新条目写进 localStorage——原来结尾 setItem(remain) 会把这些新条目
+    // 整体覆盖掉（丢记录）。改为：重放结束后重新读当前队列，把重放期间新增的条目
+    // （不在本次快照 q 里、也不在 remain 里）追加回来再落盘。
     if (!ok) { item.attempts -= 1; remain.push(item); } // srsRecord 失败会自动入队，这里减掉避免重复计数
   }
-  localStorage.setItem(SRS_QUEUE_KEY, JSON.stringify(remain));
+  const cur = safeParse(SRS_QUEUE_KEY, []);
+  const snapshotKeys = new Set(q.map(x => `${x.word}|${x.result}`));
+  const remainKeys = new Set(remain.map(x => `${x.word}|${x.result}`));
+  const added = cur.filter(x => !snapshotKeys.has(`${x.word}|${x.result}`) && !remainKeys.has(`${x.word}|${x.result}`));
+  const out = [...remain, ...added];
+  // 去重（同词同结果只留一条，attempts 取最大）
+  const seen = new Map();
+  for (const x of out) {
+    const k = `${x.word}|${x.result}`;
+    const prev = seen.get(k);
+    if (!prev || (x.attempts || 0) > (prev.attempts || 0)) seen.set(k, x);
+  }
+  localStorage.setItem(SRS_QUEUE_KEY, JSON.stringify([...seen.values()]));
 }
 // srsReset(w)：删除该词的 SRS 记录（生词本「同时重置复习记录」用；后端 DELETE /api/reviews/{word}）
 export async function srsReset(w) {

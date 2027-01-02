@@ -104,6 +104,11 @@ Step '路由鉴权审计（api_auth_audit.py）' {
     & $py tools\api_auth_audit.py
 }
 
+# 4.8) 版本一致性（R10 WP5，§6.4：version.py / index.html chip / README 当前版本 单一来源核对）
+Step '版本一致性（check_version_consistency.py）' {
+    & $py tools\check_version_consistency.py
+}
+
 # 4.6) E2E 可见性/移动/键盘（R8 WP7）：后端未启动（exit 2）→ WARN 跳过，不阻塞离线自检
 Write-Host "`n=== E2E R8（e2e_r8.py） ===" -ForegroundColor Cyan
 $e2eExit = 0

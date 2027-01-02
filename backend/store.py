@@ -134,19 +134,25 @@ def today_sentence(sentences, day=None, offset=0):
 BACKUP_KEEP = 7                               # 每日备份保留天数
 BACKUP_LOCK = threading.Lock()                # BE-09：每日备份串行化（多线程不再同时复制/清理备份目录）
 
-def today_date():
-    """当前日期字符串（YYYY-MM-DD），用于 day 字段的按天重置判定。"""
-    return time.strftime("%Y-%m-%d")
+def today_date(now=None):
+    """当前日期字符串（YYYY-MM-DD），用于 day 字段的按天重置判定。
+    R10 WP1（A1-2）：now 参数（datetime 对象）仅供测试注入服务端时钟；
+    生产恒为 None → 系统本地时间。客户端上报的日期一律不可信，
+    跨天判定只认服务端时钟。"""
+    return (now or datetime.datetime.now()).strftime("%Y-%m-%d")
 
-def load_progress(default=None):
+def load_progress(default=None, now=None):
     """BE-15（pm-round3）：progress.json 统一读取入口——原本 4 处散落的
     read_text(utf-8-sig)+exists 判断收敛到这里，编码口径/缺省值只维护一份。
     调用方须持有 user_lock("progress.json")；文件损坏由调用方的统一出口兜住。
-    MU-2：路径按当前用户解析。"""
+    MU-2：路径按当前用户解析。
+    R10 WP1（A1-2）：读取时同步做「按服务端时钟跨天清零」——reset_day_if_stale
+    只读不写（GET 侧），写路径（_post_progress）随后再调一次（幂等）。
+    now 参数仅供测试注入服务端时钟。"""
     f = current_file("progress.json")
     if not f.exists():
         return dict(default) if default is not None else {}
-    return json.loads(f.read_text(encoding="utf-8-sig"))
+    return reset_day_if_stale(json.loads(f.read_text(encoding="utf-8-sig")), now=now)
 
 
 def migrate_progress(data):
@@ -326,18 +332,20 @@ def backup_current_set(dirname):
                 print(f"[backup] {name} 备份复制失败：{e}")
     return str(d)
 
-def reset_day_if_stale(data):
+def reset_day_if_stale(data, now=None):
     """若 data['day']['date'] 不是今天 → 清零 day 计数并写新日期。
     FIX-01（BUG-01）：先读旧 streak 再替换 day 字典——原实现先把 day 指向新
-    空字典再 day.get('streak')，读到的永远是空 → 打卡天数跨天清零。"""
+    空字典再 day.get('streak')，读到的永远是空 → 打卡天数跨天清零。
+    R10 WP1（A1-2）：now 参数仅供测试注入服务端时钟（见 today_date）。"""
     day = data.get('day') or {}
-    if (day.get('date') or '') != today_date():
+    today = today_date(now)
+    if (day.get('date') or '') != today:
         prev_streak = day.get('streak') or {}            # ★ 先读旧 streak
         prev_days = [d for d in (prev_streak.get('days') or []) if isinstance(d, str)]
         day = {
             'mins': 0, 'rounds': 0, 'sets': 0, 'reviewed': 0, 'listen_rounds': 0,
             'dictation_rounds': 0,   # FIX-R5-10（v0.7.12）：听写计数与跟读 listen_rounds 分开
-            'date': today_date(),
+            'date': today,
             'activity': day.get('activity', ''),
             'lessons': day.get('lessons', {}),          # 课程完成标记累计保留（不随 day 计数重置）
             'streak': {'days': prev_days, 'lastDate': prev_streak.get('lastDate', ''),
@@ -347,16 +355,17 @@ def reset_day_if_stale(data):
     return data
 
 
-def _touch_streak(day):
+def _touch_streak(day, now=None):
     """今日确有学习行为时调用：维护打卡日期列表（去重 + 断签重置 + 上限 366 天）。
-    FIX-01（BUG-01）：从 do_POST 内联逻辑抽出，口径与 reset_day_if_stale 一致。"""
-    today = today_date()
+    FIX-01（BUG-01）：从 do_POST 内联逻辑抽出，口径与 reset_day_if_stale 一致。
+    R10 WP1（A1-2）：now 参数仅供测试注入服务端时钟（见 today_date）。"""
+    today = today_date(now)
     st = day.get('streak') or {}
     days = [d for d in (st.get('days') or []) if isinstance(d, str)]
     last = st.get('lastDate') or (days[-1] if days else '')
     if today not in days:
         # H-02 断档修正：上次打卡是昨天才算连续；隔了多天则从今天重新计
-        yesterday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+        yesterday = (datetime.datetime.strptime(today, "%Y-%m-%d") - datetime.timedelta(days=1)).isoformat()
         days = days + [today] if last == yesterday or last == today else [today]
     days = sorted(set(days))[-366:]
     day['streak'] = {'days': days, 'lastDate': today, 'count': len(days)}

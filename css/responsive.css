@@ -130,4 +130,10 @@
   }
   .more-sheet .more-item:focus-visible { outline: 2px solid var(--accent); }
 }
+/* R10-WP6 §7.3：窄屏（≤480px）聊天页三个练习开关改为两行布局——
+   每项占半行、标签与开关两端对齐，降低 390px 下的拥挤感 */
+@media (max-width: 480px) {
+  .chat-pref-bar { flex-wrap: wrap; gap: 8px 16px; }
+  .chat-pref-bar .pref-item { flex: 1 1 calc(50% - 16px); justify-content: space-between; min-height: 32px; }
+}
 

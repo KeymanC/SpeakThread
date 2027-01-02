@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "purpose": "R10-WP3 §4.4 人工审校覆盖层（可审计，随仓库发布）。合并优先级：ECDICT 裁剪结果（en_zh.mini.json.gz）→ 项目短语补丁（backend/dict_store.py 的 _PHRASE_PATCHES）→ 本文件（最高）。",
+    "schema": "overrides: { \"词条(小写)\": { \"p\": \"/…/ 音标\", \"m\": \"词性. 中文义项\", \"e\": \"例句(可空)\" } }",
+    "note": "常用短语义项已收录在 _PHRASE_PATCHES（与运行时共用同一份，避免两个数据源长期重复）；本文件仅用于后续人工审校的逐词覆盖。",
+    "updated": "2027-01-02"
+  },
+  "overrides": {}
+}

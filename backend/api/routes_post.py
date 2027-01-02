@@ -27,7 +27,7 @@ from pathlib import Path
 from common import SRS_INTERVALS, SSE_TOTAL_TIMEOUT, DOWNLOAD_STALE_SECONDS, write_json_atomic, safe_unlink, check_endpoint, ApiError, DownloadCorruptError, DownloadCancelledError, parse_int, parse_num, require_endpoint, validate_chat_payload, infer_backend, DATA_DIR  # noqa: F401,F403
 from users import get_user, create_user, current_uid, current_file, user_lock, uid_for_token, rename_user, UsernameTakenError, DEFAULT_UID  # noqa: F401,F403
 from store import load_vocab, load_reviews, MISTAKES_MAX, load_mistakes, _mistakes_due_date, today_date, load_progress, migrate_progress, backup_daily, load_chats, load_custom, validate_custom, backup_current_set, reset_day_if_stale, _touch_streak, load_lesson_runs, LESSON_RUNS_MAX, load_daily  # noqa: F401,F403
-from lingo import _norm_sentence, score_pronunciation, clean_transcript, grammar_rules, normalize_sentence, apply_grammar_fixes, llm_correction_reasonable, merge_grammar, build_issue_lines, synthesize_detail_from_better, build_template_tips, canonical_why, GRAMMAR_MAX_CHARS, correction_is_copy_paste, fix_is_noop_copy, close_rules, post_check_correction, guard_chat_reply, _CHAT_GUARD_ON, _CHAT_GUARD_METRICS  # noqa: F401,F403  （FIX-R6-01/02：规则收敛 + 确定性后校验；FIX-R7-08：对话护栏；FIX-R9-WP7：护栏计数）
+from lingo import _norm_sentence, score_pronunciation, clean_transcript, grammar_rules, normalize_sentence, apply_grammar_fixes, llm_correction_reasonable, merge_grammar, build_issue_lines, synthesize_detail_from_better, build_template_tips, canonical_why, GRAMMAR_MAX_CHARS, correction_is_copy_paste, fix_is_noop_copy, close_rules, post_check_correction, guard_chat_reply, _CHAT_GUARD_ON, _CHAT_GUARD_METRICS, temporal_conflict  # noqa: F401,F403  （FIX-R6-01/02：规则收敛 + 确定性后校验；FIX-R7-08：对话护栏；FIX-R9-WP7：护栏计数；R10-WP2：时间冲突上下文校验）
 from jsonutil import extract_json_object  # FIX-R3-01/02：宽容 JSON 提取
 from models import MODELS, DOWNLOADS, DOWNLOADS_LOCK, STT_FW_NAMES, stt_dir, stt_model_ready, model_local_path, parse_size_bytes, download_space_guard, expected_download_bytes, http_forward, download_file, hf_mirror, tts_voice_urls, find_tts_voice, TTS_VOICE_FILES  # noqa: F401,F403
 from ai import llm_chat, _STT_INFER_LOCK, get_whisper, _tts_cache_key, tts_cache_get, tts_cache_put, get_piper  # noqa: F401,F403
@@ -355,6 +355,8 @@ def _post_progress(self, path, raw):
             # FIX-12：schema v2 迁移（幂等），必须在跨天清零之前
             data = migrate_progress(data)
             # 按日期重置：跨天则 day 计数归零（累计值保留）
+            # R10 WP1（A1-2）：load_progress 读时已按服务端时钟重置（只读），
+            # 这里再跑一次（幂等），保证写路径的日期判定与服务端时钟一致
             data = reset_day_if_stale(data)
             # 累加当日统计（rounds 只在真实回复时计入；mins 保留两位小数）
             day = data.get("day") or {}
@@ -452,6 +454,18 @@ def _post_progress(self, path, raw):
             if not isinstance(cats_map, dict):
                 cats_map = {}
             today_k = today_date()
+            # R10 WP1（A1-2）：secs 秒级累计（练习计时单一来源=服务端）；
+            # 拒绝未来值与单次 >1h 的异常上报（客户端时钟快/脏数据）
+            secs = payload.get("secs")
+            if secs is not None:
+                if not isinstance(secs, (int, float)) or isinstance(secs, bool):
+                    raise ApiError("INVALID_FIELD", 400, "secs 须为数值（秒）", field="secs")
+                secs = float(secs)
+                if secs < -5:
+                    raise ApiError("INVALID_FIELD", 400, "secs 不能为未来时间", field="secs")
+                if secs > 3600:
+                    raise ApiError("INVALID_FIELD", 400, "secs 单次不能超过 3600 秒", field="secs")
+                data["secs"] = round(data.get("secs", 0) + max(secs, 0.0), 2)
             if listen_reset_best:
                 best = {}
             def _lb_upsert(sid, score):
@@ -581,6 +595,12 @@ def _post_llm_grammar(self, path, raw):
                 "Rules: at most 3 issues; correct=true 时 issues 给空数组 []，不要夹 "
                 "null 或空字符串; why 用简短中文，不要用英文长句; 只列出真正错误的短语，"
                 "语法正确的短语（如 going to、I am）不许『修正』。\n"
+                # R10-WP2（评审 R10-P1-02）：时间事实保持——纠错改结构，不改用户表达的事实
+                "Preserve the user's intended time, place, participants, polarity "
+                "and quantity. Prefer repairing grammar structure over replacing "
+                "factual expressions. If a definite past time (yesterday / last "
+                "year / ... ago) conflicts with the present perfect, change the "
+                "verb tense, not the time expression. "
                 # FIX-02：两条硬约束——正确句必须干净返回；大小写交给应用层规范化
                 "If the sentence is grammatically fine, return "
                 "{\"correct\": true, \"issues\": [], \"better\": \"\"}.\n"
@@ -655,9 +675,13 @@ def _post_llm_grammar(self, path, raw):
 
     guard_ok = True
     verified_llm = None      # FIX-R5-02：纯 LLM 单条改法的二段核验结论（None=不适用）
+    # R10-WP2（评审 R10-P1-02）：规则修正后的上下文校验——改句仍有「现在完成时 +
+    # 确定过去时间」冲突（如 been 类无法可靠变位）→ 不得标 high 置信/已核验
+    temporal_flag = False
     if merged:
         # FIX-R6-01：规则命中时 corrected 用收敛结果 rule_corrected（多轮规则修完、不依赖替换顺序）
         corrected = rule_corrected if rule_detail else apply_grammar_fixes(text, merged)
+        temporal_flag = bool(rule_detail) and temporal_conflict(corrected)
         if not rule_detail and not from_better:
             guard_ok = llm_correction_reasonable(text, corrected, merged)
             # 真机案例：LLM 把「he is a doctor」替换成「he is a a doctor」（插入重复词）→ 不纠
@@ -714,7 +738,8 @@ def _post_llm_grammar(self, path, raw):
     # 评审BUG-11（P1-6）：detail 非空时 issues 只放「无法结构化」的补充条目
     strs = str_raw if (llm_ok and merged and not rule_detail and guard_ok and not whole_sentence) else []
     # FIX-R6-01（v0.7.13）：置信度——规则收敛=high，规则不收敛/LLM 单条/整句=medium，其余不给
-    if rule_detail and stable:
+    # R10-WP2（评审 R10-P1-02）：改句仍有「现在完成时 + 确定过去时间」冲突 → 不给 high
+    if rule_detail and stable and not temporal_flag:
         confidence = "high"
     elif rule_detail or whole_sentence or (merged and len(merged) == 1 and llm_ok):
         confidence = "medium"
@@ -725,8 +750,9 @@ def _post_llm_grammar(self, path, raw):
     # FIX-R6-02（v0.7.13）：verified 语义统一——只给两种来源：
     #   ① 规则命中且收敛（stable）；② 纯 LLM 单条过「后校验 + 二段核验」。
     #   整句 from_better/whole_sentence 一律 False（前端标「未经复核」）。
+    # R10-WP2：规则改法仍带时间冲突时同样不得标 verified（不把不确定包装成「已核验」）
     if rule_detail:
-        verified = bool(stable)
+        verified = bool(stable) and not temporal_flag
     elif merged:
         verified = bool(verified_llm)
     else:
@@ -760,6 +786,9 @@ def _post_llm_grammar(self, path, raw):
             resp["hint"] = "这句话可能有小问题，但我没把握给改法（不自动修改）"
         else:
             resp["hint"] = "这句话我没把握判对错——可能没问题，也可能有小错（不自动修改）"
+    # R10-WP2（评审 R10-P1-02）：规则改法仍带时间冲突 → 中性提示，不承诺对错
+    elif temporal_flag and verdict == "issue":
+        resp["hint"] = "这句话的时间表达和时态可能有冲突，建议改用一般过去时。"
     if not llm_ok:
         # 兼容旧前端：LLM 不可用/坏帧 → 标 llmAvailable=false（前端降级回内置正则）
         resp["llmAvailable"] = False
@@ -1986,7 +2015,24 @@ _DEFINE_WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\- ]{0,38}")
 
 # FIX-R9-WP4（v0.7.16）：词形还原表/函数挪到 backend/dict_store.py（离线词典共用），
 # 这里 import 回来保持模块命名空间不变（tests/test_define_lemma_r7.py 经 self.rp 访问）。
-from dict_store import DICT_STORE_ENABLED as _DICT_STORE_ENABLED, lookup as _dict_lookup, _lemma_candidates  # noqa: E402,F401
+from dict_store import DICT_STORE_ENABLED as _DICT_STORE_ENABLED, lookup as _dict_lookup, _lemma_candidates, _morphology  # noqa: E402,F401  （R10-WP3：morphology 供 define 返回词形标注）
+
+# R10-WP3 §4.2：vocab.json 精确索引（原词命中阶段）。首次用到时懒建；
+# DATA_DIR 由 users.py 按请求解析（pytest 会话隔离重定向到临时目录），
+# 不能把索引固化在模块级——每次查词现读（load_vocab 自身有缓存，开销可忽略）。
+def _vocab_idx():
+    idx = {}
+    for it in load_vocab():
+        if not it.get("w"):
+            continue
+        k = _fold_word(it.get("w"))
+        # 同一折叠键多个词头（cafe/café）时优先保留带重音的原词形（define 回显用）：
+        # 仅当新条目带重音且旧条目已是折叠形时才替换；两者都带/都不带重音则先到先得
+        prev = idx.get(k)
+        w = it.get("w")
+        if prev is None or (_fold_word(w) != w and _fold_word(prev.get("w", "")) == prev.get("w")):
+            idx[k] = it
+    return idx
 
 def _looks_like_ipa(s):
     return bool(re.fullmatch(r"/[^/]{2,60}/", (s or "").strip()))
@@ -2019,37 +2065,62 @@ def _post_llm_define(self, path, raw):
     if not _DEFINE_WORD_RE.fullmatch(folded) or len(folded.split()) > 6:
         return self.send_json({"error": "只能查英文单词或短语（≤6 个词）",
                                "code": "INVALID_FIELD", "field": "word"}, 400)
-    # 1) vocab.json 命中 → 直接返回，不打 LLM（快、稳、零成本）；大小写/重音不敏感（café → cafe）
-    # FIX-R7-06：词形还原候选（ate→eat、went→go、bought→buy…）也要命中词库
-    for _cand in _lemma_candidates(folded):
-        for it in load_vocab():
-            if _fold_word(it.get("w", "")) == _cand:
-                return self.send_json({
-                    "found": True,
-                    "word": it.get("w"), "phonetic": it.get("p", ""),
-                    "meaning": it.get("m", ""), "example": it.get("e", ""),
-                    "source": "vocab",
-                })
-    # 1.5) FIX-R5-01（v0.7.12，评审 P0-1）：场景短语 glossary.json 命中（for here / to go / flat white …）
+    # R10-WP3 §4.2 三阶段查词（修复「relieved 先命中 relieve 的动词义」）：
+    #   ① 原词精确（vocab 词条 / glossary 短语 / 离线词典原词条 + 项目短语补丁）
+    #   ② 短语变体（goes off→go off、making up→make up）
+    #   ③ lemma 还原（ate→eat、went→go）——仅在①②无结果时使用
+    # 人工词库的精确词条仍优先于离线词典；lemma 模糊命中不得覆盖离线词典的原词形条目
+    # （离线词典命中由 dict_store.lookup 内部三阶段保证，这里只负责 vocab/glossary 两级）
+    _vi = _vocab_idx()
+    _exact = _vi.get(folded)
+    if _exact:
+        # R10-WP3：word 回显人工词库原词形。折叠键可能对应多个词头（cafe/café），
+        # 取「折叠后与原词一致」的原词形（保留重音/大小写），不一致时退回折叠键。
+        _raw = _exact.get("w") or folded
+        return self.send_json({
+            "found": True,
+            "word": _raw,
+            "phonetic": _exact.get("p", ""),
+            "meaning": _exact.get("m", ""), "example": _exact.get("e", ""),
+            "lemma": "", "morphology": "",
+            "source": "vocab",
+        })
+    # 1.5) FIX-R5-01（v0.7.12，评审 P0-1）：场景短语 glossary.json 精确命中（for here / to go / break a leg …）
     #      人工译法直接出卡——旧版把 for here 丢给 3B → 「prep. 为了, 凭…」
     _g = glossary().get("en_zh") or {}
     if folded in _g:
         return self.send_json({"found": True, "word": word, "phonetic": "",
                                "meaning": "（场景短语）" + _g[folded], "example": "",
+                               "lemma": "", "morphology": "",
                                "source": "glossary"})
     # 1.7) FIX-R9-WP4（v0.7.16，评审 R9-P1-2）：内置离线词典（ECDICT 裁剪版，46k 条）命中
     #      → 直接出卡，不再落到 3B（LLM 只做未收录词的兜底 + 词性护栏）。
     #      词形还原/短语动词还原（went→go、goes off→go off）由 dict_store.lookup 处理；
+    #      R10-WP3 §4.3：命中词≠查询词时回传 matchedWord/lemma/morphology（前端显示「原形：xxx」）；
     #      回滚开关 _DICT_STORE_ENABLED=False 时跳过本层（回到 v0.7.15 行为）。
     if _DICT_STORE_ENABLED:
         _hit = _dict_lookup(folded)
         if _hit:
             return self.send_json({"found": True, "word": word,
+                                   "matchedWord": _hit.get("matchedWord", word),
+                                   "lemma": _hit.get("lemma", ""),
+                                   "morphology": _hit.get("morphology", ""),
                                    "phonetic": _hit["phonetic"],
                                    "meaning": _hit["meaning"],
                                    "example": _hit.get("example", ""),
                                    "source": "offline_dict"})
-    # 1.6) FIX-R5-01：进程内负缓存（10 分钟，按用户+词）——只缓存「3B 死循环复读 / 超时」类失败，
+    # 1.8) R10-WP3 §4.2 ③：vocab 词形还原候选（ate→eat、bought→buy…）仅在精确命中
+    #      全部落空后才使用（旧版候选混在①里 → relieved 被 relieve 的动词义抢占）
+    for _cand in _lemma_candidates(folded):
+        _vi2 = _vocab_idx().get(_cand)
+        if _vi2 and _cand != folded:
+            return self.send_json({
+                "found": True,
+                "word": _vi2.get("w"), "phonetic": _vi2.get("p", ""),
+                "meaning": _vi2.get("m", ""), "example": _vi2.get("e", ""),
+                "lemma": _cand, "morphology": _morphology(folded, _cand),
+                "source": "vocab",
+            })    # 1.6) FIX-R5-01：进程内负缓存（10 分钟，按用户+词）——只缓存「3B 死循环复读 / 超时」类失败，
     #      让 light/work/nuance 这类词第二次点击 <1ms 返回，不再每次再卡 50 秒
     _nk = str(current_uid() or "") + "|" + folded
     _neg = _DEFINE_NEG.get(_nk)

@@ -40,6 +40,10 @@ export function ttsSpeak(text, { force = false, rate = null, onLoading = null, o
   // 前端先拦截：文本含 CJK 字符时直接给提示，不请求后端。
   if (/[\u4e00-\u9fff\u3400-\u4dbf]/.test(text)) {
     setNotice('<div>ℹ️ 这条提示是中文内容，本地语音模型只支持英文朗读，已跳过。</div>');
+    // 修复（BUG-tts1）：中文拦截发生在「收尾上一次合成」之前——上一条合成的音频还在播，
+    // 且 ttsAbort/ttsSeq 未推进，随后任何英文合成会把这条被拦下的「跳过」误判成 superseded。
+    // 拦截同样是一次新的朗读动作：先停旧音频再报告跳过。
+    ttsStop();
     if (onFail) onFail(null, { skipped: true });
     return;
   }

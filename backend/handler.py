@@ -123,7 +123,9 @@ class Handler(BaseHTTPRequestHandler):
     # ---------- 基础 ----------
     def log_message(self, fmt, *args):
         # 日志治理：只记录关键请求路径，过滤噪音（反复探测/OPTIONS）
-        path = self.path
+        # 修复：畸形请求行时 parse_request 尚未给 self.path 赋值，直接访问会
+        # AttributeError——send_error 回响应途中 log_request 崩掉、错误响应发不出去。
+        path = getattr(self, "path", "") or ""
         if path.startswith("/api/") or path.endswith((".html", ".js", ".css", ".json")):
             print(f"[{time.strftime('%H:%M:%S')}] {self.address_string()} {fmt % args}")
 
@@ -149,19 +151,23 @@ class Handler(BaseHTTPRequestHandler):
         同机任意网页/扩展都可能触达 8766，「本机」不等于「只允许我们的页面」。"""
         try:
             op = urllib.parse.urlparse(origin)
+            port_ok = op.port == self._server_port()  # urlparse.port 对畸形端口（如 :abc）抛 ValueError
         except Exception:
             return False
         if op.scheme != "http":
             return False
         if (op.hostname or "") not in ("127.0.0.1", "localhost", "::1"):
             return False
-        return op.port == self._server_port()   # 浏览器同源 Origin 必带端口；缺端口视为非法
+        return port_ok   # 浏览器同源 Origin 必带端口；缺端口视为非法
 
     def _cors_headers(self):
         """CORS 收紧：只回显精确同源 Origin；其它来源不发头。
         前端与探针都跑在本服务同源上，不依赖 CORS 头；收紧后外部网页的 JS
-        无法读取本机 API 响应（防恶意页面读学习数据 / 删模型 / 驱动本地 LLM）。"""
-        origin = self.headers.get("Origin") or ""
+        无法读取本机 API 响应（防恶意页面读学习数据 / 删模型 / 驱动本地 LLM）。
+        修复：畸形请求行时 parse_request 尚未读头部，self.headers 不存在——
+        send_error 回错误响应途中这里 AttributeError，错误响应发不出去。"""
+        headers = getattr(self, "headers", None)
+        origin = (headers.get("Origin") if headers else "") or ""
         if origin and self._origin_allowed(origin):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
@@ -283,7 +289,19 @@ class Handler(BaseHTTPRequestHandler):
     def send_error(self, exc, status=500, code="INTERNAL"):
         """BE-01：统一错误出口——所有异常最终都走这里，响应恒为 {error, code} 契约。
         ApiError 自带 status/code/field；若响应已开始（如 SSE 流中出错），不能再发
-        一份 HTTP 头，改为向流里推一条错误帧（推不动 → 静默）。"""
+        一份 HTTP 头，改为向流里推一条错误帧（推不动 → 静默）。
+        兼容基类位置调用：http.server 内部（畸形请求行 / 不支持的方法 / 超长
+        URL / 头部过多等）会以 send_error(HTTPStatus.X, "msg") 位置参数调用本方法，
+        此时 status 收到的是字符串——不转换则下面 `status >= 500` 比较抛 TypeError，
+        工作线程死亡、不发任何响应直接断连（浏览器/探测端只看到连接被 reset）。"""
+        if isinstance(exc, int) and not isinstance(exc, BaseException):
+            detail = status if isinstance(status, str) else ""
+            exc = ApiError("INVALID_REQUEST", int(exc), detail or "请求无效")
+            # 请求行解析失败时 request_version 仍是类默认 'HTTP/0.9'：基类
+            # send_response_only / end_headers 会按它跳过状态行与头部 flush，
+            # 结果只发一段裸 JSON body（非法 HTTP 响应）。强制 HTTP/1.1 + 关连接。
+            self.request_version = "HTTP/1.1"
+            self.close_connection = True
         if isinstance(exc, ApiError):
             payload, status = exc.to_dict(), exc.status
         elif isinstance(exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)) and status >= 500:
@@ -406,13 +424,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
-        # FIX-09：读请求体（DELETE /api/users/{id} 需要 {"confirmName": ...}）；
-        # 无 body / 非法 Content-Length → 空 body（各路由自行处理缺确认信息）
+        # FIX-09：读请求体（DELETE /api/users/{id} 需要 {"confirmName": ...}）。
+        # 修复：畸形/超限 Content-Length 旧写法静默按空 body 继续，请求体残字节
+        # 留在 rfile 里污染同一条 keep-alive 连接的下一个请求帧（协议错乱）。
+        # 现在与 POST/PATCH 同口径：拒绝 400 并关闭连接，不再复用。
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except (TypeError, ValueError):
-            length = 0
-        raw = self.rfile.read(length) if 0 < length <= 64 * 1024 else b""
+            self.close_connection = True
+            return self.send_json({"error": "bad Content-Length", "code": "INVALID_BODY"}, 400)
+        if length < 0 or length > 64 * 1024:
+            self.close_connection = True
+            return self.send_json({"error": "请求体过大", "code": "INVALID_BODY"}, 400)
+        raw = self.rfile.read(length) if length else b""
         # MU-1：私有接口须带有效 X-User-Token，否则 401
         if not self._auth_gate(path, "DELETE"):
             return

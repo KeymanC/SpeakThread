@@ -75,7 +75,9 @@ class DictDataTest(unittest.TestCase):
     def test_4_lemma_and_phrase(self):
         s = dict_store.lookup("studies")
         self.assertIsNotNone(s)
-        self.assertEqual(s["word"], "study", "屈折变形必须归一到基础形")
+        # R10-WP3 §4.2：word 回显查询词、matchedWord 是实际命中词条（原词精确 > 还原）
+        self.assertEqual(s["word"], "studies")
+        self.assertEqual(s["matchedWord"], "study", "屈折变形必须归一到基础形")
         g = dict_store.lookup("goes off")
         self.assertIsNotNone(g)
         self.assertIn("phr.", g["meaning"])
@@ -114,11 +116,11 @@ class DictDataTest(unittest.TestCase):
         self.assertIn("用完", dict_store.lookup("run out of")["meaning"])
 
     def test_5e_lookup_lemma(self):
-        # docs §2.4.5：不规则/规则变形归一
-        self.assertEqual(dict_store.lookup("went")["word"], "go")
-        self.assertEqual(dict_store.lookup("studies")["word"], "study")
+        # docs §2.4.5：不规则/规则变形归一（R10-WP3：断言移到 matchedWord，word 回显查询词）
+        self.assertEqual(dict_store.lookup("went")["matchedWord"], "go")
+        self.assertEqual(dict_store.lookup("studies")["matchedWord"], "study")
         self.assertEqual(dict_store.lookup("running")["word"], "running")  # 原词本身收录，优先原词
-        self.assertEqual(dict_store.lookup("took")["word"], "take")
+        self.assertEqual(dict_store.lookup("took")["matchedWord"], "take")
         self.assertEqual(dict_store.lookup("children")["word"], "children")  # 原词收录，优先原词
 
     def test_5f_ed_word_prefers_direct_entry(self):
@@ -128,6 +130,24 @@ class DictDataTest(unittest.TestCase):
             r = dict_store.lookup("relieved")
             self.assertIsNotNone(r)
             self.assertTrue(r["meaning"].startswith("adj."), r["meaning"])
+            self.assertEqual(r["matchedWord"], "relieved", "原词精确命中，不得走 lemma 还原")
+            self.assertEqual(r["morphology"], "", "精确命中无词形标注")
+
+    def test_5g_phrase_patch_fallback_r10(self):
+        # R10-WP3 §4.4：gz 未收录的补丁短语走 _PHRASE_PATCHES（值是纯义项字符串，
+        # 旧版直接 .get 会 AttributeError 崩溃）；overrides.json 缺失/坏文件不阻断
+        r = dict_store.lookup("hit the sack")
+        self.assertIsNotNone(r, "补丁短语未收录 gz 时必须由 _PHRASE_PATCHES 兜底")
+        self.assertIn("睡觉", r["meaning"])
+        self.assertEqual(r["matchedWord"], "hit the sack")
+        # 短语变体阶段：goes off → go off（gz 收录），带词形标注
+        g = dict_store.lookup("goes off")
+        self.assertIsNotNone(g)
+        self.assertEqual(g["matchedWord"], "go off")
+        self.assertTrue(g["lemma"])
+        # 人工覆盖层文件在位且结构合法（可为空）
+        ov = json.loads((ROOT / "data" / "dict" / "overrides.json").read_text(encoding="utf-8"))
+        self.assertIsInstance(ov.get("overrides"), dict)
 
     def test_6_pos_guard(self):
         # 名词词只允许 n./phr.——拒绝编造词性（宁缺毋错）

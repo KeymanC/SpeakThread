@@ -394,8 +394,12 @@
             placeholder="先听音频（可慢速），把这句英文写出来…" aria-label="听写答案">
           <button class="btn btn-primary btn-sm" id="btn-listen-dict-submit" title="提交听写答案并逐词判分">✅ 提交判分</button>
         </div>
-        <!-- FIX-R9-WP9#9（v0.7.16）：句子未揭示前的占位提示（原首屏大面积空白） -->
-        <div class="listen-placeholder" id="listen-placeholder" hidden>🎧 点击「🔊 播放音频」听这一句…听后可「👀 揭示句子」对照文本</div>
+        <!-- FIX-R9-WP9#9（v0.7.16）+ R10-WP6 §7.1：句子未揭示前的空态——
+             醒目播放按钮 + 快捷键提示（原单行占位，首屏大面积空白） -->
+        <div class="listen-placeholder" id="listen-placeholder" hidden>
+          <button class="btn listen-bigplay" id="btn-listen-bigplay" type="button" title="播放这句的英文音频">▶ 点击播放这一句</button>
+          <div class="listen-placeholder-hint" id="listen-placeholder-hint">快捷键：<kbd>R</kbd> 重播 · <kbd>N</kbd> 换一题 · 听后可「👀 揭示句子」对照文本</div>
+        </div>
         <div class="listen-sentence" id="listen-sentence" hidden></div>
         <div class="listen-zh" id="listen-zh" hidden></div>
         <div class="listen-tip" id="listen-tip" hidden></div>
@@ -505,7 +509,7 @@
       <header class="page-head">
         <div>
           <h1>设置</h1>
-          <p class="page-sub">本机多用户档案 · 数据保存在本机 data/users/<span id="cur-user-name"></span>/</p>
+          <p class="page-sub">本机多用户档案 · 数据保存在本机 <code>data/users/<span id="cur-user-dir">u_default</span>/</code> <span id="cur-user-label"></span></p>
         </div>
       </header>
       <!-- P0-3：设置页分 4 个 tab（学习设置 / 模型服务 / 模型库 / 数据），一次只展示一组，降低滚动成本 -->
@@ -768,7 +772,7 @@
       <div class="settings-card" id="users-card">
         <div class="settings-head">
           <h3>👥 用户管理</h3>
-          <div class="settings-head-sub">每个用户的学习数据独立保存（data/users/&lt;用户&gt;/）；切换用户会重新加载页面并使用该用户的数据。</div>
+          <div class="settings-head-sub">每个用户的学习数据独立保存（<code>data/users/&lt;用户UID&gt;/</code>，目录名是注册时分配的稳定 UID，与昵称无关）；切换用户会重新加载页面并使用该用户的数据。</div>
         </div>
         <div class="goal-chips" id="user-mgr-status"><span class="chip">⬇ 读取中…</span></div>
         <div id="user-mgr-list"></div>
@@ -806,7 +810,7 @@
       <div class="settings-card">
         <div class="settings-head">
           <h3>🗄️ 自动备份</h3>
-          <div class="settings-head-sub">每日首次写入学习数据时，自动备份到 data/users/<span id="cur-user-backup"></span>/backups/（保留最近 7 天）；导入恢复前也会留一份 pre-restore 备份。</div>
+          <div class="settings-head-sub">每日首次写入学习数据时，自动备份到 <code>data/users/<span id="cur-user-backup">u_default</span>/backups/</code>（保留最近 7 天）；导入恢复前也会留一份 pre-restore 备份。</div>
         </div>
       </div>
       <div class="settings-card">
@@ -843,7 +847,7 @@
         </div>
         <div class="set-row">
           <div><div class="set-name">版本</div><div class="set-sub">本地单机版 · 免注册 · 数据只保存在本机</div></div>
-          <span class="chip" id="about-version">v0.7.16</span>
+          <span class="chip" id="about-version">v0.7.18</span>
         </div>
         <div class="set-row">
           <div><div class="set-name">核心功能</div><div class="set-sub">AI 语音对话 · 情景课程 · 听读练习 · 生词本 / SRS 复习 · 语法纠错 · 学习周报</div></div>
@@ -856,7 +860,7 @@
       <div class="settings-card">
         <div class="settings-head">
           <h3>🔒 隐私与数据</h3>
-          <div class="settings-head-sub">所有学习数据保存在本机 data/users/<span id="cur-user-about"></span>/ 目录；对话生成、语音识别、语音合成均由本地模型完成，内容不会上传到任何服务器。可在「数据」页导出 / 导入 / 清空。</div>
+          <div class="settings-head-sub">所有学习数据保存在本机 <code>data/users/<span id="cur-user-about">u_default</span>/</code> 目录；对话生成、语音识别、语音合成均由本地模型完成，内容不会上传到任何服务器。可在「数据」页导出 / 导入 / 清空。</div>
         </div>
       </div>
       <div class="settings-card">
@@ -876,7 +880,8 @@
       <div class="settings-card">
         <div class="settings-head">
           <h3>📂 数据在哪里</h3>
-          <div class="settings-head-sub">学习记录：本机 <code id="about-data-loc">data/users/&lt;你的用户名&gt;/</code>；词库 / 课程 / 听力题库：本机 <code>data/</code>；模型文件：本机 <code>models/</code>。备份与导入导出都在「设置 → 数据」页完成，清空数据前请先导出备份。</div>
+          <div class="settings-head-sub">学习记录：本机 <code id="about-data-loc">data/users/u_default/</code>；词库 / 课程 / 听力题库：本机 <code>data/</code>；模型文件：本机 <code>models/</code>。备份与导入导出都在「设置 → 数据」页完成，清空数据前请先导出备份。</div>
+        <button class="btn btn-ghost btn-sm" id="btn-copy-data-loc" type="button">📋 复制数据路径</button>
         </div>
       </div>
       <div class="settings-card">
@@ -1002,7 +1007,7 @@
       <a class="nav-item bottom-tab" data-page="listening" href="#listening" aria-label="听读练习"><span class="bottom-tab-ico" aria-hidden="true">🎧</span><span class="bottom-tab-label">听读</span></a>
       <a class="nav-item bottom-tab" data-page="courses" href="#courses" aria-label="情景课程"><span class="bottom-tab-ico" aria-hidden="true">📚</span><span class="bottom-tab-label">课程</span></a>
       <a class="nav-item bottom-tab" data-page="vocab" href="#vocab" aria-label="词汇卡"><span class="bottom-tab-ico" aria-hidden="true">📇</span><span class="bottom-tab-label">词汇</span></a>
-      <button type="button" class="bottom-tab bottom-more" id="btn-more-nav" aria-label="更多页面" aria-expanded="false" aria-controls="more-sheet"><span class="bottom-tab-ico" aria-hidden="true">⋯</span><span class="bottom-tab-label">更多</span></button>
+      <button type="button" class="bottom-tab bottom-more" id="btn-more-nav" aria-label="更多页面" aria-expanded="false" aria-controls="more-sheet"><span class="bottom-tab-ico" aria-hidden="true">☰</span><span class="bottom-tab-label">更多</span></button>
     </nav>
     <div class="more-sheet-mask" id="more-sheet-mask" hidden></div>
     <div class="more-sheet" id="more-sheet" role="dialog" aria-label="更多页面" aria-modal="false" hidden>
