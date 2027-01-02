@@ -2,10 +2,12 @@
 import { TIMEOUT, apiPost } from './../core/api.js';
 import { esc, nowTime, openModal, setNotice, toast } from './../core/dom.js';
 import { CHAT_KEY } from './../core/store.js';
+import { notifyStateWrite } from './../core/stateSync.js'; // R12（v0.7.24）：草稿写后防抖推服务端
 import { goto } from './../main.js';
 import { abortPendingReply, activeScene, addMsg, chatScroll, greetFor, history, resetLessonPrompt, sceneChips, syncPeerHeader, exitLessonMode } from '././chat.js';
 import { llmConfig, resetReplyIdx } from './../services/llm.js';
 import { dedupeFixes } from '././chat/fixbook.js'; // FIX-R7-07：归档前稳定去重（纯函数，无浏览器依赖）
+import { migrateLocalChats, mergeHistories, upsertLocalChat, LOCAL_SCHEMA_V, reportTipsView } from './historyModel.js'; // R11-WP7：复盘三态判定纯函数 // R11-WP4：历史合并纯函数
 import { backendOnline } from './../services/models.js';
 import { fmtLocalDate } from './../services/progress.js';
 import { setMicIdleHint } from './../services/stt.js'; // FIX-R6-05：恢复提示走 micIdleHint，不被 STT 状态提示覆盖
@@ -16,30 +18,72 @@ export const LEGACY_DUMMY_TEXTS = [
   'Hi there! Welcome to my café. What can I get you today?',
   "I'd like a cup of coffee with milk, please.",
 ];
-export function loadChats() {
-  try {
-    const obj = JSON.parse(localStorage.getItem(CHAT_KEY) || '{}');
-    let dirty = false;
-    for (const k of Object.keys(obj)) {
-      // C-03 之前的旧归档没过滤系统消息：迁移时清掉「本课目标 / Hint」这类提示
-      const raw = obj[k] || [];
-      const kept = raw.filter(m =>
-        !LEGACY_DUMMY_TEXTS.includes((m.text || '').trim()) &&
-        !/^(📖 本课目标：|👉 Hint:)/.test((m.text || '').trim()));
-      // 修复：迁移后变空的归档键直接删除，不再留下「0 条消息 ·（无消息内容）」脏卡片
-      if (!kept.length) { delete obj[k]; dirty = true; continue; }
-      // BUG-06：旧归档缺 ts → 从 time 字符串补毫秒时间戳并落盘（排序统一口径）
-      kept.forEach(m => { if (m && !m.ts && m.time) { m.ts = legacyTs(m); dirty = true; } });
-      obj[k] = kept;
-      if (kept.length !== raw.length) dirty = true;
-    }
-    if (dirty) saveChats(obj);
-    return obj;
+// ---------- R11-WP4（评审 R11-P1-03）：服务端 chats.json 为唯一事实来源 ----------
+// 本地存储 v2：{ v: 2, chats: { id: { id, scene, updatedAt, msgs, report? } } }
+// 同场景多条会话按 id 区分、不再互相覆盖；旧格式 {场景名: msgs[]} 首次读取自动迁移。
+// 键名不变（CHAT_KEY）——老用户数据不丢；服务端不可用时 v2 仍是完整兜底数据源。
+export function loadChatsV2() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null'); } catch (_) { raw = null; }
+  if (!raw) return { v: LOCAL_SCHEMA_V, chats: {} };
+  if (raw.v === LOCAL_SCHEMA_V && raw.chats) return raw;
+  // 旧格式 → 清洗（C-03 示例消息/系统消息剔除、BUG-06 ts 补全、空归档丢弃）→ 迁移并立即回写（幂等）
+  const cleaned = {};
+  for (const [scene, msgs] of Object.entries(raw)) {
+    if (!Array.isArray(msgs)) continue;
+    const kept = msgs.filter(m =>
+      !LEGACY_DUMMY_TEXTS.includes((m.text || '').trim()) &&
+      !/^(📖 本课目标：|👉 Hint:)/.test((m.text || '').trim()));
+    kept.forEach(m => { if (m && !m.ts && m.time) m.ts = legacyTs(m); });
+    if (kept.length) cleaned[scene] = kept;
   }
-  catch (_) { return {}; }
+  const v2 = migrateLocalChats(cleaned);
+  saveChatsV2(v2);
+  return v2;
 }
-export function saveChats(obj) {
-  localStorage.setItem(CHAT_KEY, JSON.stringify(obj));
+export function saveChatsV2(v2) {
+  localStorage.setItem(CHAT_KEY, JSON.stringify(v2));
+}
+// 兼容视图（外部/调试用）：{ 场景: 该场景最近一条归档的 msgs }——v2 内部不再按场景存
+export function loadChats() {
+  const v2 = loadChatsV2();
+  const out = {};
+  for (const c of Object.values(v2.chats || {})) {
+    const scene = keyScene(c.scene);
+    const cur = out[scene];
+    if (!cur || (c.updatedAt || 0) > cur.updatedAt) out[scene] = { msgs: c.msgs || [], updatedAt: c.updatedAt || 0 };
+  }
+  const res = {};
+  for (const [k, v] of Object.entries(out)) res[k] = v.msgs;
+  return res;
+}
+// 当前场景最近一条带正文的本地归档（restoreChat 兜底口径 = 旧版 obj[chatKey()]）
+function latestSceneArchive(scene) {
+  const v2 = loadChatsV2();
+  const target = keyScene(scene);
+  let best = null;
+  for (const c of Object.values(v2.chats || {})) {
+    if (!c.msgs || !c.msgs.length) continue;
+    if (keyScene(c.scene) !== target) continue;
+    if (!best || (c.updatedAt || 0) > (best.updatedAt || 0)) best = c;
+  }
+  return best;
+}
+// 服务端单条详情懒加载（瘦身列表不含 messages；点开时才取）——失败静默返回 null
+async function fetchServerMsgs(id) {
+  if (!backendOnline || !id) return null;
+  try {
+    const r = await fetch(`/api/chats/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(TIMEOUT.reviews) });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const c = d.chat || {};
+    // 服务端消息的 extra 可能是 {text} 包装或裸字符串，统一成字符串
+    return (c.messages || []).map(m => ({
+      role: m.role, text: m.text || '',
+      extra: (m.extra && (m.extra.text || m.extra)) || null,
+      time: m.time || '',
+    }));
+  } catch (_) { return null; }
 }
 export function chatKey() {
   const scene = (sceneChips.querySelector('.scene-chip.active') || {}).textContent || '';
@@ -71,15 +115,33 @@ export function resetSessionTracking() {
   sessionRealRounds = 0; // FIX-07：轮次随会话复位
 }
 // 旧 localStorage 归档一次性迁移到后端（成功后原 key 改名 .migrated，幂等）
+// R11-WP4：本地存储已是 v2（服务端为源、本地仅缓存）时不再做「旧归档一次性迁移」——
+// 直接置标记跳过，避免误删 v2 缓存键
 export async function migrateChatsOnce() {
   try {
     if (!backendOnline) return;
     const flagKey = 'lingoleap-chats-migrated-v1';
     if (localStorage.getItem(flagKey)) return;
-    const obj = loadChats();
-    const keys = Object.keys(obj).filter(k => Array.isArray(obj[k]) && obj[k].length);
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null'); } catch (_) { raw = null; }
+    if (!raw || raw.v === LOCAL_SCHEMA_V) {
+      // 无本地归档 or 已是 v2 → 置标记即可
+      localStorage.setItem(flagKey, '1');
+      return;
+    }
+    // 旧格式 {场景名: msgs[]}：清洗后 POST /api/chats/migrate（后端按场景 upsert）
+    const obj = {};
+    for (const [scene, msgs] of Object.entries(raw)) {
+      if (!Array.isArray(msgs)) continue;
+      const kept = msgs.filter(m =>
+        !LEGACY_DUMMY_TEXTS.includes((m.text || '').trim()) &&
+        !/^(📖 本课目标：|👉 Hint:)/.test((m.text || '').trim()));
+      kept.forEach(m => { if (m && !m.ts && m.time) m.ts = legacyTs(m); });
+      if (kept.length) obj[scene] = kept;
+    }
+    const keys = Object.keys(obj);
     if (!keys.length) {
-      // FIX-R4-04（v0.7.12）：本地没有可迁移归档 → 也把旧键清走并置标记（否则每次启动都重复读一遍 loadChats）
+      // FIX-R4-04（v0.7.12）：本地没有可迁移归档 → 也把旧键清走并置标记（否则每次启动都重复读一遍）
       localStorage.removeItem(CHAT_KEY);
       localStorage.setItem(flagKey, '1');
       return;
@@ -155,8 +217,9 @@ export function restoreChat() {
     setMicIdleHint(`已恢复未结束的对话（${draft.messages.length} 条）· 草稿自动保存`);
     return true;
   }
-  const obj = loadChats();
-  const msgs = obj[chatKey()] || [];
+  // R11-WP4：恢复口径 = 当前场景最近一条带正文的归档（v2 存储；旧版 obj[chatKey()] 的等价物）
+  const rec = latestSceneArchive(chatKey());
+  const msgs = (rec && rec.msgs) || [];
   if (msgs.length) {
     // 重放上次对话（含 AI 问候），并恢复 LLM 上下文
     // 归档消息里的 time 字段回放原始时间；noTrans 消息不触发翻译占位
@@ -208,6 +271,7 @@ export function saveDraft(d) {
       s = JSON.stringify(body);
     }
     localStorage.setItem(DRAFT_KEY, s);
+    notifyStateWrite(); // R12（v0.7.24）：草稿入 /api/state 同步
     return true;
   } catch (_) { return false; }     // 配额满静默：绝不阻塞聊天
 }
@@ -239,9 +303,13 @@ export function archiveCurrentSession() {
   // （没聊过 / 0 轮 → 「✨ 已开始新对话」，不再谎称「已归档到历史会话」）
   if (msgs.length === 1 && msgs[0].role === 'assistant' && msgs[0].text === greetFor(activeScene())) return false;
   if (msgs.length) {
-    const obj = loadChats();
-    obj[chatKey()] = msgs;
-    saveChats(obj);
+    // R11-WP4：归档 id = s_<startedAt>（与服务端记录同 id，merge 时 source=both）；
+    // 未置 startedAt 时兜底最后消息 ts/当前时间——同场景多次会话各占一条，不再互相覆盖
+    const lastTs = Number((msgs[msgs.length - 1] || {}).ts) || 0;
+    const id = 's_' + (sessionStartedAt || lastTs || Date.now());
+    saveChatsV2(upsertLocalChat(loadChatsV2(), {
+      id, scene: chatKey(), msgs, updatedAt: lastTs || Date.now(),
+    }));
     // FEAT-02（M3）：同步归档到后端 data/chats.json（按 id upsert；失败静默，
     // localStorage 归档仍是兜底数据源）
     if (backendOnline && sessionStartedAt) {
@@ -276,7 +344,6 @@ export function archiveCurrentSession() {
 // 重构时丢失的定义在这里补回：renderHistory 曾在 227 行抛 ReferenceError，
 // 导致其后全部按钮绑定不执行（整页交互瘫痪）
 export let backendChats = [];
-let backendChatsLoaded = false;
 export async function refreshBackendChats() {
   if (!backendOnline) return false;
   try {
@@ -284,80 +351,86 @@ export async function refreshBackendChats() {
     if (!r.ok) return false;
     const d = await r.json();
     backendChats = Array.isArray(d.chats) ? d.chats : [];
-    backendChatsLoaded = true;
     return true;
   } catch (_) { return false; } // 失败静默：保留上次结果
 }
 export let historyList = null; // G-01：延迟获取（renderHistory 可能在本行解析前被调用，避免 TDZ）
-// 评审BUG-10：本地归档卡片 ↔ 服务端归档 id 匹配（同场景且 startedAt 最接近本地
-// 最后一条消息 ts 的那条）——复盘/查看/删除都按这个 id 走后端，不再按场景猜
-function fillChatIds() {
-  if (!backendChats.length || !historyList) return;
-  const obj = loadChats();
-  historyList.querySelectorAll('.history-card').forEach(card => {
-    if (card.dataset.chatId) return;
-    const key = decodeURIComponent(card.dataset.key);
-    const scene = keyScene(key);
-    const lastTs = Number(((obj[key] || []).slice(-1)[0] || {}).ts || 0);
-    let best = null, bestDiff = Infinity;
-    for (const c of backendChats) {
-      if (c.scene !== scene) continue;
-      const diff = Math.abs((c.startedAt || 0) - lastTs);
-      if (diff < bestDiff) { best = c; bestDiff = diff; }
-    }
-    if (best) card.dataset.chatId = best.id;
-  });
-}
+export let localCacheCount = 0; // 渲染时统计：v2 缓存里的记录数（空态文案用）
+// R11-WP4：卡片↔记录按 id 定位（data-chat-id），不再按场景猜
 // 评审BUG-10：复盘弹窗——summary + strengths + tips 渲染成持久弹层（不再是 10 秒 notice）
 // FIX-08：分层展示——📊 确定性实录（factSummary，旧归档回退 summary）永远先显示，
 // 💡 LLM 建议单独一块；降级/空 tips 时明确提示"不影响上方实录"
-function showReportModal(rep, scene) {
+// R11-WP7（评审 R11-P2-02）：三态标题 + 降级时「🔁 再生成一次」（force:true 重调后端）
+function showReportModal(rep, scene, onRetry) {
   const tips = (rep.tips || []).map(t => `<li>${esc(t)}</li>`).join('');
   const strengths = (rep.strengths || []).map(t => `<li>${esc(t)}</li>`).join('');
   const stamp = rep.generatedAt || rep.createdAt ? new Date(rep.generatedAt || rep.createdAt).toLocaleString() : '';
   const fact = esc(rep.factSummary || rep.summary || '');
-  // FIX-R3-02：标题随 tipsSource 切换——模型失败时由本次纠错生成的「复习要点」不再冒充 AI 建议
-  const isTpl = rep.tipsSource === 'template';
-  const tipsHead = isTpl ? '💡 复习要点（来自本次纠错 · 模板生成）' : '💡 AI 建议（仅供参考）';
+  // FIX-R3-02 + R11-WP7：标题随 tipsSource/degraded 三态切换（判定收敛到 historyModel.reportTipsView 纯函数）
+  const { head: tipsHead, showRetry } = reportTipsView(rep);
+  // 仅 showRetry（template+degraded）且有 onRetry 回调时显示重试按钮（文档 8.2.5）
+  const retryBtn = (showRetry && typeof onRetry === 'function')
+    ? '<button class="btn btn-ghost btn-sm report-retry-btn" id="report-retry-btn">🔁 再生成一次</button>'
+    : '';
   const body = `<div class="report-modal">` +
     (fact ? `<p class="report-summary">📊 本次实录：${fact}</p>` : '') +
     (strengths ? `<h4>亮点</h4><ul class="help-list">${strengths}</ul>` : '') +
     (tips ? `<h4>${tipsHead}</h4><ul class="help-list">${tips}</ul>`
           : (rep.factSummary ? `<p class="score-note">本次没有可提炼的建议（不影响上方实录）</p>` : '')) +
     (stamp ? `<p class="score-note">生成时间：${esc(stamp)}</p>` : '') +
+    (retryBtn ? `<p class="score-note">${retryBtn}</p>` : '') +
     `</div>`;
   openModal({ title: `📋 会话回顾 · ${scene}`, bodyHtml: body });
+  // 重试按钮挂接：点击后带 force:true 重调后端，成功后用新 report 刷新弹窗
+  const retryBtnEl = document.getElementById('report-retry-btn');
+  if (retryBtnEl && typeof onRetry === 'function') {
+    retryBtnEl.addEventListener('click', () => {
+      retryBtnEl.disabled = true;
+      retryBtnEl.textContent = '⏳ 重新生成中…';
+      Promise.resolve(onRetry()).then(ok => {
+        if (ok) { retryBtnEl.disabled = false; retryBtnEl.textContent = '🔁 再生成一次'; }
+      });
+    });
+  }
 }
 export function renderHistory() {
   if (!historyList) historyList = document.getElementById('history-list');
-  const obj = loadChats();
-  // 防御：即使 localStorage 里残留空数组归档键，也不渲染空卡片
-  const keys = Object.keys(obj).filter(k => Array.isArray(obj[k]) && obj[k].length);
-  if (!keys.length) {
+  // R11-WP4：渲染数据源 = 服务端记录 ∪ 本地缓存（同 id 合并，服务端优先；离线时本地兜底）
+  const cache = loadChatsV2();
+  const map = new Map();
+  for (const rec of Object.values(cache.chats || {})) map.set(rec.id, { ...rec, source: 'local' });
+  for (const rec of backendChats) {
+    const prev = map.get(rec.id);
+    map.set(rec.id, { ...rec, msgs: prev && prev.msgs ? prev.msgs : undefined, source: prev ? 'both' : 'server' });
+  }
+  // 按 updatedAt 倒序（服务端 startedAt/endedAt 兜底）
+  const recs = [...map.values()].sort((a, b) => recUpdatedAtMs(b) - recUpdatedAtMs(a));
+  localCacheCount = Object.keys(cache.chats || {}).length;
+  if (!recs.length) {
     historyList.innerHTML = '<div class="empty-tip">暂无历史会话。结束一次会话后会自动归档到这里。</div>';
     return;
   }
-  // P1-6：按最近时间排序——最后一条消息的时间戳大的排前面。
-  // BUG-06：统一毫秒 ts 口径——loadChats 迁移已给旧归档补 ts；渲染时再兜底
-  // legacyTs（防止迁移前渲染），不再回落 "HH:mm"/日期字符串比较（跨天/跨月不可靠）
-  const sorted = keys.map(k => {
-    const last = (obj[k] || []).slice(-1)[0] || {};
-    return { k, msgs: obj[k], ts: last.ts || legacyTs(last) || 0, t: last.time || '' };
-  }).sort((a, b) => (b.ts - a.ts) || b.t.localeCompare(a.t));
-  historyList.innerHTML = sorted.map(({ k, msgs }) => {
-    const scene = keyScene(k); // 2026-12-29：卡片按场景展示（旧 persona::scene 键取场景段）
-    // FIX-R7-15（v0.7.14）：标题去前导 emoji（原整串输出 → 「☕ | ☕ 咖啡馆」重复图标）
-    const sceneName = String(scene || '').replace(/^[^\p{L}\p{N}]+/u, '').trim() || '自由对话';
-    const emoji = (String(scene || '').match(/^[^\p{L}\p{N}]+/) || ['💬'])[0].trim() || '💬';
+  // BUG-06：统一毫秒 ts 口径——卡片时间统一 fmtTime，不再用字符串比较
+  historyList.innerHTML = recs.map(rec => {
+    const scene = String(rec.scene || '').replace(/^[^\p{L}\p{N}]+/u, '').trim() || '自由对话';
+    const emoji = (String(rec.scene || '').match(/^[^\p{L}\p{N}]+/) || ['💬'])[0].trim() || '💬';
     // 审查修复（XSS）：归档文本来自用户输入/LLM 回复，插入 innerHTML 前必须转义
-    const preview = esc(msgs.slice(-2).map(m => m.text).join(' · '));
-    const lastTime = esc(((msgs.slice(-1)[0] || {}).time || ''));
-    return `<div class="history-card" data-key="${encodeURIComponent(k)}" data-last-time="${lastTime}">
+    // R12（v0.7.24，审计 §3.24.3/F2）：仅服务端条目（无本地 msgs）用服务端摘要
+    // preview/lastTime 兜底——历史卡片不再出现「（无消息内容）」
+    const preview = esc(rec.msgs
+      ? (rec.msgs || []).slice(-2).map(m => m.text).join(' · ')
+      : (rec.preview || ''));
+    const nMsgs = Number(rec.turns) || (rec.msgs || []).length || 0;
+    const lastTime = rec.msgs && rec.msgs.length
+      ? esc(((rec.msgs.slice(-1)[0] || {}).time || ''))
+      : (rec.lastTime ? esc(String(rec.lastTime)) : fmtMsTime(recUpdatedAtMs(rec)));
+    const synced = rec.source !== 'local'; // 服务端有这条 → 删除/复盘走后端
+    return `<div class="history-card" data-chat-id="${esc(rec.id)}" data-synced="${synced ? '1' : '0'}" data-last-time="${lastTime}">
       <div class="history-head">
         <span class="history-emoji">${esc(emoji)}</span>
         <div>
-          <div class="history-title">${esc(sceneName)}</div>
-          <div class="history-meta">${msgs.length} 条消息 · ${lastTime}</div>
+          <div class="history-title">${esc(scene)}</div>
+          <div class="history-meta">${nMsgs} 条消息 · ${lastTime}${synced ? '' : ' · 仅本地'}</div>
         </div>
       </div>
       <p class="history-preview">${preview || '（无消息内容）'}</p>
@@ -367,203 +440,244 @@ export function renderHistory() {
         <!-- FEAT-02：对话导出（JSON / Markdown） -->
         <button class="btn btn-ghost btn-sm" data-action="export-json" title="导出为 JSON 文件">⬇️ JSON</button>
         <button class="btn btn-ghost btn-sm" data-action="export-md" title="导出为 Markdown 文件">⬇️ Markdown</button>
-        <!-- FEAT-02（M3）：AI 复盘（后端 LLM，找同角色+场景的服务端归档） -->
+        <!-- FEAT-02（M3）：AI 复盘（后端 LLM，按归档 id 走后端） -->
         <button class="btn btn-ghost btn-sm" data-action="report" title="用 LLM 生成本会话复盘">🤖 复盘</button>
         <button class="btn btn-ghost btn-sm" data-action="delete">🗑️ 删除归档</button>
       </div>
     </div>`;
   }).join('');
-  // 评审BUG-01：异步刷新挪到所有事件绑定之后——原先放在绑定前，
-  // 一旦抛错（未定义函数）后面 querySelectorAll 绑定全部不执行
-  historyList.querySelectorAll('[data-action="resume"]').forEach(btn =>
-    btn.addEventListener('click', () => {
-      const key = decodeURIComponent(btn.closest('.history-card').dataset.key);
-      // P0-1：先在旧 chatKey() 下归档当前面板，再切换场景。
-      // 原顺序（先切换再归档）时 chatKey() 已是目标场景，当前会话被写进目标
-      // 归档 → 覆盖丢失用户想恢复的记录；且 greetFor(目标) 比对失效，旧问候也会覆盖。
-      abortPendingReply();
-      archiveCurrentSession();
-      // 评审BUG-02：回到会话后当前面板将换新会话——复位统计起点，
-      // 避免新会话沿用旧 startedAt 作归档 id 覆盖刚才归档的那条
-      resetSessionTracking();
-      // 回到聊天页并恢复该场景的会话
-      goto('chat');
-      const scene = keyScene(key);
-      const chip = [...sceneChips.children].find(s => s.textContent === scene);
-      if (chip) {
-        sceneChips.querySelectorAll('.scene-chip').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-pressed', 'false'); });
-        chip.classList.add('active');
-        chip.setAttribute('aria-pressed', 'true');
-        syncPeerHeader(); // 聊天头部随场景同步
+  // 评审BUG-01：事件委托绑在容器上（一次绑定，重渲染不重复挂）；
+  // 所有按钮按 data-chat-id 定位记录，不再按场景猜
+  bindHistoryEvents();
+  // 评审BUG-01：异步刷新挪到所有事件绑定之后
+  if (backendOnline) refreshBackendChats().then(() => renderHistory());
+}
+function recUpdatedAtMs(rec) {
+  return Number(rec.updatedAt) || Number(rec.endedAt) || Number(rec.startedAt) || 0;
+}
+// 毫秒时间戳 → "HH:mm"（当天）/ "M/D HH:mm"（跨天）——R11-WP4 服务端记录无 time 字符串时的兜底
+function fmtMsTime(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  const today = new Date();
+  const sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+  const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return sameDay ? hh : `${d.getMonth() + 1}/${d.getDate()} ${hh}`;
+}
+let historyEventsBound = false;
+function bindHistoryEvents() {
+  if (historyEventsBound || !historyList) return;
+  historyEventsBound = true;
+  const recOf = btn => {
+    const card = btn.closest('.history-card');
+    const id = card && card.dataset.chatId;
+    if (!id) return null;
+    // 服务端列表里找这条记录（msgs 可能只在本地缓存里）
+    const srv = backendChats.find(c => c.id === id);
+    const loc = v2Loc(id);
+    return { id, rec: srv || loc, hasServer: !!srv, hasLocal: !!loc };
+  };
+  // v2 缓存里按 id 取记录（chats 是 {id: rec} 对象）
+  function v2Loc(id) {
+    const v2 = loadChatsV2();
+    return (v2.chats && v2.chats[id]) || null;
+  }
+  // 🔄 回到会话：先在旧场景下归档当前面板，再切到目标记录的场景并回放
+  historyList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="resume"]');
+    if (!btn) return;
+    const { id, rec } = recOf(btn);
+    if (!rec) return;
+    const scene = rec.scene;
+    abortPendingReply();
+    archiveCurrentSession();
+    resetSessionTracking(); // 评审BUG-02：新会话不复用旧 startedAt 作归档 id
+    goto('chat');
+    const chip = [...sceneChips.children].find(s => s.textContent === scene);
+    if (chip) {
+      sceneChips.querySelectorAll('.scene-chip').forEach(s => { s.classList.remove('active'); s.setAttribute('aria-pressed', 'false'); });
+      chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
+      syncPeerHeader(); // 聊天头部随场景同步
+    }
+    // 清面板并重置会话状态（归档已在切换前完成，见 P0-1）
+    chatScroll.innerHTML = '';
+    history.length = 0;
+    resetReplyIdx();
+    resetLessonPrompt();
+    exitLessonMode(); // FIX-07：回到会话不属于课程练习，清课程态 + 收横幅/按钮
+    // R11-WP4：回放这条归档（服务端为源；离线时本地缓存兜底）
+    const msgs = normalizeArchiveMsgs(rec.msgs);
+    if (msgs.length) {
+      msgs.forEach(m => replayArchivedMsg(m));
+      setMicIdleHint('已恢复上次对话（' + msgs.length + ' 条），点击麦克风继续。');
+    } else {
+      setNotice('⚠️ 这条归档里没有消息');
+    }
+  });
+  // 🤖 复盘：按归档 id 走后端；已有 report 直接展示；离线/未同步 → 提示
+  // R11-WP7：抽出 requestReport（带 force 参数），降级时弹窗内「再生成一次」复用
+  const requestReport = async (id, scene, force) => {
+    const cfg = await llmConfig();
+    const r = await fetch(`/api/chats/${encodeURIComponent(id)}/report`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: cfg.endpoint, backend: cfg.backend, model: cfg.model,
+                             ...(force ? { force: true } : {}) }),
+      signal: AbortSignal.timeout(TIMEOUT.llm),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d.report && d.report.summary) {
+      const srv = backendChats.find(c => c.id === id);
+      if (srv) srv.report = d.report; // 缓存同步：下次直接展示
+      showReportModal(d.report, scene, force ? () => requestReport(id, scene, true) : undefined);
+      return true;
+    }
+    setNotice(`⚠️ 复盘未生成${d.reason ? `：${d.reason}` : ''}`);
+    return false;
+  };
+  historyList.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-action="report"]');
+    if (!btn) return;
+    const { id, rec, hasServer } = recOf(btn);
+    if (!rec || !hasServer) { setNotice('⚠️ 该会话尚未同步到服务端归档，请先结束一次会话再复盘'); return; }
+    const scene = rec.scene;
+    // 评审BUG-10：复盘已存在 → 直接展示，不重复调 LLM
+    // R11-WP7：已存在但降级（template+degraded）→ 仍直接展示，弹窗内给「再生成一次」入口
+    if (rec.report && rec.report.summary) { showReportModal(rec.report, scene, () => requestReport(id, scene, true)); return; }
+    btn.disabled = true; btn.textContent = '⏳ 生成中…';
+    try { await requestReport(id, scene, false); }
+    catch (e2) { setNotice('⚠️ 复盘生成失败'); }
+    btn.disabled = false; btn.textContent = '🤖 复盘';
+  });
+  // 🗑️ 删除：服务端为源——有服务端记录先 DELETE 后端，成功后本地同步删；仅本地记录直接删缓存
+  historyList.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-action="delete"]');
+    if (!btn) return;
+    const { id, rec, hasServer, hasLocal } = recOf(btn);
+    if (!rec) return;
+    const nMsgs = Number(rec.turns) || (rec.msgs || []).length || 0;
+    if (!confirm(`确定删除这条归档吗？\n${rec.scene || '自由对话'}（${nMsgs} 条消息）将永久消失。`)) return;
+    if (hasServer && backendOnline) {
+      btn.disabled = true; btn.textContent = '⏳ 删除中…';
+      try {
+        const r = await fetch(`/api/chats/${encodeURIComponent(id)}`, {
+          method: 'DELETE', signal: AbortSignal.timeout(TIMEOUT.reviews),
+        });
+        // 404 = 服务端已没有这条，视为成功继续删本地；其它失败不删
+        if (!r.ok && r.status !== 404) throw new Error('server');
+        backendChats = backendChats.filter(c => c.id !== id);
+      } catch (e2) {
+        btn.disabled = false; btn.textContent = '🗑️ 删除归档';
+        setNotice('⚠️ 服务端删除失败，请重试（归档未删除）');
+        return;
       }
-      // 清面板并重置会话状态（归档已在切换前完成，见 P0-1）
+      btn.disabled = false; btn.textContent = '🗑️ 删除归档';
+    }
+    if (hasLocal) {
+      const v2 = loadChatsV2();
+      if (v2.chats && v2.chats[id]) {
+        const chats = { ...v2.chats };
+        delete chats[id];
+        saveChatsV2({ v: LOCAL_SCHEMA_V, chats });
+      }
+    }
+    // 若当前聊天面板正显示这条归档，切场景时 archiveCurrentSession
+    // 会把面板内容重新写回本地缓存，刚删的归档立刻复活 —— 同步清掉面板
+    const key = `☕ ${rec.scene || '自由对话'}`;
+    if (chatKey() === key) {
       chatScroll.innerHTML = '';
       history.length = 0;
       resetReplyIdx();
       resetLessonPrompt();
-      exitLessonMode(); // FIX-07：回到会话不属于课程练习，清课程态 + 收横幅/按钮
-      restoreChat(); // P0-1：此时 chatKey() 已指向目标组合，读到的是未被污染的目标归档
-    }));
-  // FEAT-02（M3）：复盘——评审BUG-01/10：按归档 id 定位服务端记录；
-  // 已有 report 直接渲染弹层（不重复调 LLM），新生成后同步更新缓存并弹层展示
-  historyList.querySelectorAll('[data-action="report"]').forEach(btn =>
-    btn.addEventListener('click', async () => {
-      const card = btn.closest('.history-card');
-      const key = decodeURIComponent(card.dataset.key);
-      const scene = keyScene(key);
-      // 服务端列表还没加载就先拉一次（离线失败 → 走下方提示）
-      if (!backendChatsLoaded) await refreshBackendChats();
-      fillChatIds();
-      const id = card.dataset.chatId
-        || (backendChats.find(c => c.scene === scene) || {}).id; // 过渡兜底：同场景最近归档
-      if (!id) { setNotice('⚠️ 该会话尚未同步到服务端归档，请先结束一次会话再复盘'); return; }
-      const rec = backendChats.find(c => c.id === id);
-      // 评审BUG-10：复盘已存在 → 直接展示，不重复调 LLM
-      if (rec && rec.report && rec.report.summary) { showReportModal(rec.report, scene); return; }
-      const cfg = await llmConfig();
-      btn.disabled = true; btn.textContent = '⏳ 生成中…';
+      exitLessonMode(); // FIX-07：清课程态 + 收横幅/按钮
+      addMsg('ai', greetFor(activeScene()), null, { silent: true }); // FIX：不朗读
+    }
+    renderHistory();
+  });
+  // 👀 查看完整对话：服务端为源（GET /api/chats/{id}）；离线/失败回退本地缓存
+  historyList.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-action="view"]');
+    if (!btn) return;
+    const { id, rec, hasServer } = recOf(btn);
+    if (!rec) return;
+    let msgs = normalizeArchiveMsgs(rec.msgs);
+    if (hasServer && backendOnline) {
       try {
-        const r = await fetch(`/api/chats/${encodeURIComponent(id)}/report`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ endpoint: cfg.endpoint, backend: cfg.backend, model: cfg.model }),
-          signal: AbortSignal.timeout(TIMEOUT.llm),
+        const r = await fetch(`/api/chats/${encodeURIComponent(id)}`, {
+          signal: AbortSignal.timeout(TIMEOUT.reviews),
         });
-        const d = await r.json().catch(() => ({}));
-        if (d.report && d.report.summary) {
-          if (rec) rec.report = d.report; // 缓存同步：下次直接展示
-          showReportModal(d.report, scene);
-        } else {
-          setNotice(`⚠️ 复盘未生成${d.reason ? `：${d.reason}` : ''}`);
+        if (r.ok) {
+          const d = await r.json();
+          const c = d.chat || {};
+          msgs = normalizeArchiveMsgs(c.messages); // 服务端消息 extra 可能是 {text} 包装或裸字符串
         }
-      } catch (e) { setNotice('⚠️ 复盘生成失败'); }
-      btn.disabled = false; btn.textContent = '🤖 复盘';
-    }));
-  // P1-6：删除加二次确认（confirm），查看完整对话弹层（逐条角色 + 时间 + 纠错/翻译）
-  // 评审BUG-10：有服务端归档 id 时先 DELETE 后端，失败则不删本地并提示重试
-  historyList.querySelectorAll('[data-action="delete"]').forEach(btn =>
-    btn.addEventListener('click', async () => {
-      const card = btn.closest('.history-card');
-      const key = decodeURIComponent(card.dataset.key);
-      const obj = loadChats();
-      const scene = keyScene(key);
-      if (!confirm(`确定删除这条归档吗？\n${scene}（${(obj[key] || []).length} 条消息）将永久消失。`)) return;
-      const cid = card.dataset.chatId;
-      if (cid && backendOnline) {
-        btn.disabled = true; btn.textContent = '⏳ 删除中…';
-        try {
-          const r = await fetch(`/api/chats/${encodeURIComponent(cid)}`, {
-            method: 'DELETE', signal: AbortSignal.timeout(TIMEOUT.reviews),
-          });
-          // 404 = 服务端已没有这条，视为成功继续删本地；其它失败不删本地
-          if (!r.ok && r.status !== 404) throw new Error('server');
-          backendChats = backendChats.filter(c => c.id !== cid);
-        } catch (e) {
-          btn.disabled = false; btn.textContent = '🗑️ 删除归档';
-          setNotice('⚠️ 服务端删除失败，请重试（本地归档未删除）');
-          return;
-        }
-        btn.disabled = false; btn.textContent = '🗑️ 删除归档';
-      }
-      delete obj[key];
-      saveChats(obj);
-      // 若当前聊天面板正显示这条归档，切场景时 archiveCurrentSession
-      // 会把面板内容重新写回 obj[key]，刚删的归档立刻复活 —— 同步清掉面板
-      if (chatKey() === key) {
-        chatScroll.innerHTML = '';
-        history.length = 0;
-        resetReplyIdx();
-        resetLessonPrompt();
-        exitLessonMode(); // FIX-07：清课程态 + 收横幅/按钮
-        addMsg('ai', greetFor(activeScene()), null, { silent: true }); // FIX：不朗读
-      }
-      renderHistory();
-    }));
-  // 评审BUG-10：查看完整对话优先 GET /api/chats/{id}（服务端为权威源），
-  // 离线/失败再回退本地 localStorage 归档
-  historyList.querySelectorAll('[data-action="view"]').forEach(btn =>
-    btn.addEventListener('click', async () => {
-      const card = btn.closest('.history-card');
-      const key = decodeURIComponent(card.dataset.key);
-      const obj = loadChats();
-      let msgs = obj[key] || [];
-      const cid = card.dataset.chatId;
-      if (cid && backendOnline) {
-        try {
-          const r = await fetch(`/api/chats/${encodeURIComponent(cid)}`, {
-            signal: AbortSignal.timeout(TIMEOUT.reviews),
-          });
-          if (r.ok) {
-            const d = await r.json();
-            const c = d.chat || {};
-            // 服务端消息的 extra 可能是 {text} 包装或裸字符串，统一成字符串
-            msgs = (c.messages || []).map(m => ({
-              role: m.role, text: m.text || '',
-              extra: (m.extra && (m.extra.text || m.extra)) || null,
-              time: m.time || '',
-            }));
-          }
-        } catch (_) { /* 回退本地归档 */ }
-      }
-      if (!msgs.length) { setNotice('⚠️ 这条归档里没有消息'); return; }
-      // 审查修复（低-11）：先移除旧弹层——原实现每次点击都新建同名 id 叠层，
-      // 不关闭再点一次会出现两个 #conv-overlay；样式抽到 style.css（.conv-*）
-      document.querySelectorAll('#conv-overlay').forEach(el => el.remove());
-      const overlay = document.createElement('div');
-      overlay.id = 'conv-overlay';
-      overlay.className = 'conv-overlay';
-      overlay.innerHTML = `
-        <div class="conv-head">
-          <h2>完整对话回放</h2>
-          <button class="btn btn-ghost btn-sm" id="conv-close">✕ 关闭</button>
-        </div>
-        <div id="conv-body" class="conv-body">
-          ${msgs.map(m => {
-            const role = m.role === 'assistant' ? 'AI' : '用户';
-            const cls = m.role === 'assistant' ? 'ai' : 'me';
-            const extra = esc(m.extra || ''); // 审查修复（XSS）：归档文本转义后再插入
-            return `<div class="msg conv-msg ${cls}">
-              <div class="bubble">
-                <p>${esc(m.text)}</p>
-                ${extra ? `<span class="${cls === 'me' ? 'correction' : 'trans'}">${extra}</span>` : ''}
-              </div>
-              <div class="msg-time conv-time">${esc(m.time || '')}</div>
-            </div>`;
-          }).join('')}
-        </div>`;
-      document.body.appendChild(overlay);
-      document.getElementById('conv-close').addEventListener('click', () => overlay.remove());
-      // 点击背景关闭弹层（不在内容区内时）
-      overlay.addEventListener('click', e => {
-        if (e.target === overlay) overlay.remove();
-      });
-    }));
-  // FEAT-02：对话导出——JSON / Markdown 两种格式，Blob 下载
-  historyList.querySelectorAll('[data-action="export-json"], [data-action="export-md"]').forEach(btn =>
-    btn.addEventListener('click', () => {
-      const key = decodeURIComponent(btn.closest('.history-card').dataset.key);
-      const obj = loadChats();
-      const msgs = obj[key] || [];
-      if (!msgs.length) { setNotice('⚠️ 这条归档里没有消息'); return; }
-      const scene = keyScene(key);
-      const fmt = btn.dataset.action === 'export-json' ? 'json' : 'md';
-      const content = fmt === 'json' ? buildArchiveJson(scene, msgs)
-                                     : buildArchiveMd(scene, msgs);
-      const ext = fmt === 'json' ? 'json' : 'md';
-      const stamp = fmtLocalDate(new Date()).replace(/-/g, '');
-      const fname = `lingoleap_${scene.replace(/\s+/g, '_')}_${stamp}.${ext}`;
-      const blob = new Blob([content], { type: fmt === 'json' ? 'application/json' : 'text/markdown;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-      setNotice(`✅ 已导出 ${fname}`);
-    }));
-  // 评审BUG-01：所有绑定完成后再异步拉服务端归档列表（复盘/查看/删除按 id 走后端）
-  fillChatIds(); // 用已缓存的列表先填一轮
-  if (backendOnline) refreshBackendChats().then(() => fillChatIds());
+      } catch (_) { /* 回退本地缓存 */ }
+    }
+    if (!msgs.length) { setNotice('⚠️ 这条归档里没有消息'); return; }
+    // 审查修复（低-11）：先移除旧弹层——原实现每次点击都新建同名 id 叠层
+    document.querySelectorAll('#conv-overlay').forEach(el => el.remove());
+    const overlay = document.createElement('div');
+    overlay.id = 'conv-overlay';
+    overlay.className = 'conv-overlay';
+    overlay.innerHTML = `
+      <div class="conv-head">
+        <h2>完整对话回放</h2>
+        <button class="btn btn-ghost btn-sm" id="conv-close">✕ 关闭</button>
+      </div>
+      <div id="conv-body" class="conv-body">
+        ${msgs.map(m => {
+          const role = m.role === 'assistant' ? 'AI' : '用户';
+          const cls = m.role === 'assistant' ? 'ai' : 'me';
+          const extra = esc(m.extra || ''); // 审查修复（XSS）：归档文本转义后再插入
+          return `<div class="msg conv-msg ${cls}">
+            <div class="bubble">
+              <p>${esc(m.text)}</p>
+              ${extra ? `<span class="${cls === 'me' ? 'correction' : 'trans'}">${extra}</span>` : ''}
+            </div>
+            <div class="msg-time conv-time">${esc(m.time || '')}</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    document.body.appendChild(overlay);
+    document.getElementById('conv-close').addEventListener('click', () => overlay.remove());
+    // 点击背景关闭弹层（不在内容区内时）
+    overlay.addEventListener('click', e2 => {
+      if (e2.target === overlay) overlay.remove();
+    });
+  });
+  // ⬇️ 导出：JSON / Markdown 两种格式，Blob 下载（服务端为源取 msgs，离线用本地）
+  historyList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="export-json"], [data-action="export-md"]');
+    if (!btn) return;
+    const { id, rec } = recOf(btn);
+    if (!rec) return;
+    const msgs = normalizeArchiveMsgs(rec.msgs);
+    if (!msgs.length) { setNotice('⚠️ 这条归档里没有消息'); return; }
+    const scene = rec.scene;
+    const fmt = btn.dataset.action === 'export-json' ? 'json' : 'md';
+    const content = fmt === 'json' ? buildArchiveJson(scene, msgs)
+                                   : buildArchiveMd(scene, msgs);
+    const ext = fmt === 'json' ? 'json' : 'md';
+    const stamp = fmtLocalDate(new Date()).replace(/-/g, '');
+    const fname = `lingoleap_${scene.replace(/\s+/g, '_')}_${stamp}.${ext}`;
+    const blob = new Blob([content], { type: fmt === 'json' ? 'application/json' : 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    setNotice(`✅ 已导出 ${fname}`);
+  });
+}
+// 服务端/本地两种消息形状统一成前端消息（R11-WP4）
+function normalizeArchiveMsgs(list) {
+  return (Array.isArray(list) ? list : []).map(m => ({
+    role: m.role, text: m.text || '',
+    extra: (m.extra && (m.extra.text || m.extra)) || null,
+    time: m.time || '', ts: Number(m.ts) || undefined, demo: !!m.demo,
+  }));
 }
 // FEAT-02：归档 → JSON（结构化，便于备份/分享）
 export function buildArchiveJson(scene, msgs) {

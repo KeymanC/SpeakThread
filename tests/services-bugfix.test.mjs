@@ -57,6 +57,8 @@ function makeProgressEnv({ backendOnline, apiPostImpl }) {
     renderHome: () => {},
     renderWeekDots: () => {},
     backendOnline,
+    // v0.7.24 起 progress.js 写盘后通知服务端状态同步（main.js 注入）；测试桩件记录调用即可
+    notifyStateWrite: () => {},
   };
   vm.createContext(ctx);
   vm.runInContext(strip(read('js/services/progress.js')) + '\n;this.__m={reportProgress,loadLocalProgress};', ctx);
@@ -109,6 +111,8 @@ function makeSrsEnv(fetchImpl) {
     reviewRunning: false,
     vocab: [],
     fmtLocalDate: d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    // v0.7.24 起 srs.js 写盘后通知服务端状态同步（main.js 注入）；测试桩件即可
+    notifyStateWrite: () => {},
   };
   vm.createContext(ctx);
   vm.runInContext(strip(read('js/services/srs.js')) + '\n;this.__m={replaySrsQueue,queueSrs};', ctx);

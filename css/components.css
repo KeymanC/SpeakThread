@@ -201,7 +201,13 @@
 .dict-pop[hidden] { display: none; }
 .dict-pop .dict-word { font-size: var(--fs-base); font-weight: 700; }
 .dict-pop .dict-phonetic { color: var(--fg-dim, #9aa0a6); margin-left: 6px; }
+/* v0.7.20（审计 F3）：「词典音标」小字标注 */
+.dict-pop .dict-ph-label { font-size: var(--fs-xs, 11px); color: var(--text-dim, #9aa0a6); margin-left: 4px; }
 .dict-pop .dict-row { margin-top: 4px; }
+/* R11-WP3 §4.3 Step B：多义项列表——语境命中的义项高亮，其余照常列出（不丢义项） */
+.dict-pop .dict-senses { margin: 4px 0 0; padding-left: 18px; }
+.dict-pop .dict-senses li { margin-top: 2px; }
+.dict-pop .dict-sense-hit { font-weight: 700; }
 /* FIX-R9-WP6：AI 释义 4 按钮原 flex 不换行 → 被压到 50–94px 逐字折行；改 2×2 栅格 */
 .dict-pop .dict-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .dict-pop .dict-actions > button {

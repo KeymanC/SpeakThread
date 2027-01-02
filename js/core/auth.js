@@ -31,6 +31,21 @@ export function userStorageKey(name) { return 'lingoleap:' + currentUid() + ':' 
 export function saveAuth(a) { localStorage.setItem(AUTH_KEY, JSON.stringify(a)); }
 /** 清登录态（切换/失效用户时用） */
 export function clearAuth() { localStorage.removeItem(AUTH_KEY); }
+/** v0.7.20（审计 F1）：创建用户并写登录态——设置页「＋ 新建」与首页切换用户弹窗共用
+ *  同一条链路（POST /api/users → saveAuth），避免两份逻辑漂移。
+ *  不含 toast / location.reload——由调用方决定提示与重载时机。 */
+export async function createUserAndLogin(name) {
+  const n = String(name || '').trim();
+  if (!n) throw new Error('请输入用户名（1~20 字）');
+  const r = await window.fetch('/api/users', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: n }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `创建失败（${r.status}）`);
+  saveAuth({ id: d.id, name: d.name, token: d.token });
+  return d;
+}
 /** 当前用户 id（未登录兜底 u_default——与后端迁移默认用户口径一致） */
 export function authUid() { return currentUid(); }
 
@@ -48,7 +63,9 @@ const PRIVATE_API_PREFIXES = ['/api/progress', '/api/reviews', '/api/chats', '/a
   '/api/custom', '/api/export', '/api/restore', '/api/data/', '/api/today-plan',
   '/api/stats', '/api/whoami', '/api/lesson-runs', '/api/weakness', '/api/grammar/feedback',
   '/api/llm/define/feedback', '/api/backend', '/api/runtime', '/api/env/repair',
-  '/api/quiz/attempts'];
+  '/api/quiz/attempts',
+  // R12（v0.7.24）：与后端 handler.py PRIVATE_API_PREFIXES 同步——state/backups/recovery 须登录
+  '/api/state', '/api/backups', '/api/recovery'];
 window.fetch = async function (input, init) {
   let url = typeof input === 'string' ? input : (input && input.url) || '';
   const isApi = url.startsWith('/api/') || url.startsWith('/api') || /\/api\//.test(url);

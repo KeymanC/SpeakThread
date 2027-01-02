@@ -54,7 +54,7 @@ STATIC_ALLOW_ROOT_FILES = {"index.html"}             # 单页入口
 # data/ 整体不对外静态托管，只放行前端依赖的公开数据文件（须直接位于 data/ 下）；
 # progress.json / reviews.json 等私有学习数据一律拒绝（含 courses.json.bak 等备份）
 STATIC_DATA_PUBLIC = {"courses.json", "vocab.json", "listening.json", "daily_sentences.json",
-                      "glossary.json", "weakness_rules.json"}
+                      "glossary.json", "weakness_rules.json", "numbers.json"}  # v0.7.25（N1）：数字读法专项题库
 # 兜底拒绝的后缀（白名单目录内也不该出现的私有/可执行文件）
 STATIC_BLOCK_SUFFIXES = {".gguf", ".bin", ".onnx", ".dll", ".exe", ".zip", ".log", ".py", ".pyc", ".wav", ".tmp", ".part",
                          ".md", ".ps1", ".bat", ".sh", ".jsonl", ".bak"}
@@ -70,6 +70,8 @@ PRIVATE_API_PREFIXES = ("/api/progress", "/api/reviews", "/api/chats",
                         "/api/grammar/feedback",  # FEAT-R3-04 纠错反馈按用户落盘
                         "/api/llm/define/feedback",  # R8 WP6：查词反馈按用户落盘，不再匿名可写
                         "/api/quiz/attempts",   # FIX-R9-WP2（P0-2）：小测成绩按用户落盘，须登录（原漏网 → 匿名读写 u_default）
+                        # R12（v0.7.24）：学习状态/备份/自愈报告都触及用户私有数据，须登录
+                        "/api/state", "/api/backups", "/api/recovery",
                         "/api/backend",   # R8 WP6：后台日志/运行状态按最小暴露原则要求登录
                         # 注：/api/models/download/* 的 GET（列表/状态/已废弃 410 端点）保持公开；
                         # 下载/取消/激活等写操作由下方 _CONTROL_PLANE_WRITE_RE 要求登录

@@ -1,6 +1,7 @@
 /* SpeakThread — 由 js/app.js 拆分而来（FIX-16，ESM 原生模块）。原 app.js 行区间见 git 历史。 */
 import { TIMEOUT } from './../core/api.js';
 import { safeParse, REVIEW_KEY, SRS_QUEUE_KEY } from './../core/store.js';
+import { notifyStateWrite } from './../core/stateSync.js'; // R12（v0.7.24）：SRS 队列写后防抖推服务端
 import { refreshNavBadges } from './../main.js';
 import { findVocab, refreshReviewBtnLabel, reviewRunning, vocab } from './../pages/vocab.js';
 import { fmtLocalDate } from '././progress.js';
@@ -98,6 +99,7 @@ export function queueSrs(w, result) {
   const hit = q.find(x => x.word === w && x.result === result);
   if (hit) hit.attempts += 1; else q.push({ word: w, result, attempts: 1 });
   localStorage.setItem(SRS_QUEUE_KEY, JSON.stringify(q));
+  notifyStateWrite(); // R12（v0.7.24）：SRS 队列入 /api/state 同步
 }
 export async function replaySrsQueue() {
   const q = safeParse(SRS_QUEUE_KEY, []);
@@ -124,6 +126,7 @@ export async function replaySrsQueue() {
     if (!prev || (x.attempts || 0) > (prev.attempts || 0)) seen.set(k, x);
   }
   localStorage.setItem(SRS_QUEUE_KEY, JSON.stringify([...seen.values()]));
+  notifyStateWrite(); // R12（v0.7.24）：重放收敛后的队列再推服务端
 }
 // srsReset(w)：删除该词的 SRS 记录（生词本「同时重置复习记录」用；后端 DELETE /api/reviews/{word}）
 export async function srsReset(w) {

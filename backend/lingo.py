@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import NamedTuple
 
 
 __all__ = ['_CONTRA_MAP', '_norm_sentence', '_norm_word', 'score_pronunciation', '_BE_AGREE', '_DID_PAST', 'GRAMMAR_RULES', '_STT_FILLER', 'clean_transcript', 'grammar_rules', 'normalize_sentence', 'apply_grammar_fixes', 'PROTECTED_PHRASES', '_protect_ok', 'llm_correction_reasonable', '_VAGUE_WHY', 'sanitize_why', 'merge_grammar', 'build_issue_lines',
@@ -34,7 +35,11 @@ __all__ = ['_CONTRA_MAP', '_norm_sentence', '_norm_word', 'score_pronunciation',
            # FIX-R7-01/02/04/13/14（v0.7.14）：误伤收窄 + 词边界替换 + 后校验 v3 + detail 过滤
            '_post_check_v3', '_gerund', '_boundary_pattern', '_AMBIG_NOUN', '_filter_details',
            # FIX-R9-WP3（v0.7.16）：数字/金额/号码读法归一化（供单测）
-           'normalize_spoken_numbers']
+           'normalize_spoken_numbers',
+           # R11 WP1（v0.7.19）：语义单元评分 v3（供调试/单测）
+           # R11 WP6（v0.7.19）：语法规则扩充（供单测/调试）
+           '_art1_fix', '_art2_fix', '_look_fix', '_rule_embedded_q',
+           'build_units', 'Unit', '_score_units_v3', '_score_legacy']
 
 _CONTRA_MAP = {
     "i'm": "i am", "i've": "i have", "i'll": "i will", "i'd": "i would",
@@ -225,6 +230,17 @@ def normalize_spoken_numbers(text):
 
 
 def score_pronunciation(target, transcript):
+    """跟读评分入口（R11 WP1 / v0.7.19）。
+    默认走语义单元计分 units-v3（_score_units_v3）；环境变量
+    SPEAKTHREAD_SCORE_ENGINE=legacy 回退旧实现（_score_legacy，保留可回退）。
+    返回体与旧版同形（score/exact/words/extra/numberNormalized/basis/
+    advisory/confidence），仅新增可选字段 scoreEngine；不改已有字段名/类型。"""
+    if _SCORE_ENGINE == "legacy":
+        return _score_legacy(target, transcript)
+    return _score_units_v3(target, transcript)
+
+
+def _score_legacy(target, transcript):
     """逐词对齐打分 → {score, exact, words:[{w,status,heard?}], extra:[...], numberNormalized}。
     status: ok=读对 / wrong=读成别的词 / missing=漏读。extra=多说的词。
     R10 WP1（A1-1）：score 口径统一为 0–100、保留 1 位小数（旧 100*int 截断
@@ -350,6 +366,658 @@ def _score_expanded(target, transcript, year_cardinal=False):
             "basis": "asr_transcript_alignment",
             "advisory": conf != "high", "confidence": conf,
             "numberNormalized": number_normalized}
+
+
+# ==================================================================
+# R11 WP1（v0.7.19，评审 R11-P0-01）：跟读评分归一化 v3 —— 语义单元空间对齐
+# ==================================================================
+# 根因：旧实现在「展开 token」空间对齐，分母却混入 raw_h 词数，且
+# _drop_optional_and 破坏性删除 and —— 数字读出时分母必大于命中数，
+# 满分永远拿不到，exact=true 与 85.7 并存。v3 写死以下不变量：
+#   I1 exact ⇒ 100.0（证明：exact ⇒ hit==U_t 且 E==0；若 U_h>U_t 则对齐
+#      必有 ≥1 个 insert ⇒ E>0 矛盾 ⇒ U_h≤U_t ⇒ denom==U_t ⇒ base==1.0
+#      且 extra_pen==0 ⇒ score==100.0 ∎）
+#   I2 读对即满分：目标句与转写互为合法口语读法 ⇒ 100.0 / exact=True
+#   I3 单口径：命中率分母只由 max(U_t, U_h)（两侧语义单元数）决定
+#   I4 防洗白：关键信息读错 ⇒ exact=False 且 score<90；多说无关词有扣分
+#   I5 词表完整：len(words)==len(raw_t)，顺序一致，and 等被单元吸收的词也出现（ok）
+#   I6 非数字零回归：两侧都只有 w: 单元时退化为词级对齐，口径与旧版一致
+# 旧实现保留为 _score_legacy（SPEAKTHREAD_SCORE_ENGINE=legacy 回退）；
+# _expand_num_token/_drop_optional_and/_cardinal_words/_is_year_token 保留不动
+# （旧测试仍引用）。已知不支持（本版范围外，README 限制说明）：
+# half past nine / a quarter to ten / twenty fifteen 混读 / 单位换算读法。
+
+_SCORE_ENGINE = os.environ.get("SPEAKTHREAD_SCORE_ENGINE", "v3").strip().lower()
+
+
+class Unit(NamedTuple):
+    """语义单元：keys=归一化语义键集合（单元间按 keys 是否相交判等）、
+    words=覆盖的原词下标（升序）、text=规范化片段（调试/错误提示/extra）。"""
+    keys: frozenset
+    words: tuple
+    text: str
+
+
+# ---- 词法预处理词表（§2.4.2）----
+_PUNCT_EDGES = ".,!?;:\"'()[]"
+_AMP_MAP = {"a.m": "am", "am": "am", "p.m": "pm", "pm": "pm",
+            "o'clock": "oclock", "oclock": "oclock"}
+# 单位缩写/全称 → 规范词（≤15 条、保守；pound/ounce 全称不映射——避免与金额词冲突）
+_UNIT_CANON = {
+    "ml": "milliliter", "milliliter": "milliliter", "milliliters": "milliliter",
+    "km": "kilometer", "kilometers": "kilometer",
+    "kg": "kilogram", "kilograms": "kilogram",
+    "g": "gram", "grams": "gram",
+    "lb": "pound", "lbs": "pound",
+    "oz": "ounce", "ounces": "ounce",
+    "cm": "centimeter", "centimeters": "centimeter",
+    "mm": "millimeter", "millimeters": "millimeter",
+    "mph": "mph",
+}
+# 数词值表
+_ONES_V = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+           "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+           "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+           "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
+           "nineteen": 19}
+_TENS_V = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+           "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+_SCALE_V = {"hundred": 100, "thousand": 1000, "million": 1000000}
+_ORD_V = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+          "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10,
+          "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+          "fifteenth": 15, "sixteenth": 16, "seventeenth": 17,
+          "eighteenth": 18, "nineteenth": 19}
+_DIGIT_V = {"zero": 0, "oh": 0, "o": 0, "one": 1, "two": 2, "three": 3,
+            "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
+_HOUR_V = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+           "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+           "twelve": 12}
+_MINUTE_V = {**{w: v for w, v in _ONES_V.items() if 10 <= v <= 19}, **_TENS_V}
+_CUR_WORDS = {"dollar": "USD", "dollars": "USD", "pound": "GBP",
+              "pounds": "GBP", "euro": "EUR", "euros": "EUR"}
+# 连字符拆词词表（twenty-two → twenty+two；check-out 不拆）
+_NUMWORD = frozenset(_ONES_V) | frozenset(_TENS_V) | frozenset(_SCALE_V) | \
+    frozenset(_ORD_V) | {"point", "percent", "per", "dollar", "dollars",
+                         "cent", "cents", "oh", "o"}
+# 年份词读法：头词（13–90 作两位前缀）/ 尾词（10–90 两位）
+_YEAR_HEAD_V = {**{w: v for w, v in _ONES_V.items() if 13 <= v <= 19}, **_TENS_V}
+_YEAR_TAIL2_V = {**{w: v for w, v in _ONES_V.items() if 10 <= v <= 19}, **_TENS_V}
+_ORDONES9 = {w: v for w, v in _ORD_V.items() if v <= 9}
+
+
+def _clock_key(h, mm, ampm):
+    """时钟语义键。带 pm 且 H<12 → 换算 24h（7:30 pm → t:19:30，无后缀）；
+    带 am 且 H==12 → t:0:MMam；无 ampm → t:H:MM。"""
+    if ampm == "pm" and h < 12:
+        h += 12
+        return f"t:{h}:{mm}"
+    if ampm == "am" and h == 12:
+        h = 0
+    return f"t:{h}:{mm}" + ("am" if ampm == "am" else "")
+
+
+def _tokenize(text):
+    """原始文本 → (raws, toks, tmap)；tmap[k]=第 k 个 token 属于第几个原词。
+    词法（§2.4.2，两侧一致）：剥首尾标点；a.m./p.m./o'clock 先整体识别；
+    数字-字母混排拆分（5-day→5,day；4B→4,b；A12→a,12）；纯字母连字符不拆
+    （check-out）；数词连字符拆分（twenty-two）；其余整词小写。"""
+    raws, toks, tmap = [], [], []
+    for w in str(text).split():
+        if not _norm_word(w):
+            continue
+        ri = len(raws)
+        raws.append(w)
+        base = w.lower().rstrip(".!?")
+        if base in _AMP_MAP:
+            toks.append(_AMP_MAP[base]); tmap.append(ri)
+            continue
+        t = w.lower().strip(_PUNCT_EDGES)
+        if not t:
+            continue
+        if re.fullmatch(r"\d{1,3}(?:st|nd|rd|th)", t):
+            # 序数后缀整体保留（13th/21st/100th），不参与数字-字母拆分
+            toks.append(t); tmap.append(ri)
+            continue
+        if re.search(r"[a-z]", t) and re.search(r"\d", t):
+            for p in re.findall(r"[a-z]+|\d+", t):
+                toks.append(p); tmap.append(ri)
+        elif "-" in t:
+            parts = [p for p in t.split("-") if p]
+            # v0.7.21：任一段是数词即拆（five-day ↔ 5-day 两侧对齐；
+            # check-out / well-known 等无数词段连字符词保持整词）
+            if len(parts) > 1 and any(p in _NUMWORD for p in parts):
+                for p in parts:
+                    toks.append(p); tmap.append(ri)
+            else:
+                toks.append(t); tmap.append(ri)
+        else:
+            toks.append(t); tmap.append(ri)
+    return raws, toks, tmap
+
+
+# ---- 短语解析器（§2.4.3）：每个返回 (span, keys) 或 None ----
+
+def _parse_section(toks, j, n):
+    """0–99 段解析 → (end, value) 或 None（twenty four=24；one two 非法）。"""
+    if j >= n:
+        return None
+    if toks[j] in _ONES_V:
+        v = _ONES_V[toks[j]]
+        k = j + 1
+        if v <= 9 and k < n and toks[k] in _TENS_V:
+            v += _TENS_V[toks[k]]; k += 1
+        return k, v
+    if toks[j] in _TENS_V:
+        v = _TENS_V[toks[j]]
+        k = j + 1
+        if k < n and toks[k] in _ONES_V and _ONES_V[toks[k]] <= 9:
+            v += _ONES_V[toks[k]]; k += 1
+        return k, v
+    return None
+
+
+def _parse_cardinal_words(toks, i, n, implicit_one=False):
+    """基数词短语 → (end, value) 或 None。允许 hundred/thousand/million
+    与数字语境 and（four hundred and twenty / two thousand and one）；
+    >9,999,999 宁漏勿错。
+    v0.7.21（A4）：implicit_one=True 时允许裸 scale 词起头（a thousand →
+    把 "a" 视作 "one"），仅供 _parse_number_start 的 a+scale 分支使用。"""
+    r = _parse_section(toks, i, n)
+    if not r:
+        if not implicit_one or i >= n or toks[i] not in _SCALE_V:
+            return None
+        j, section = i, 1
+    else:
+        j, section = r
+    total = 0
+    while j < n:
+        if toks[j] == "hundred" and section < 100:
+            section *= 100; j += 1
+            if j < n and toks[j] == "and" and j + 1 < n and toks[j + 1] in _NUMWORD:
+                r2 = _parse_section(toks, j + 1, n)
+                if r2:
+                    section += r2[1]; j = r2[0]
+        elif toks[j] in _SCALE_V and toks[j] != "hundred":
+            total += section * _SCALE_V[toks[j]]
+            section = 0; j += 1
+            if j < n and toks[j] == "and":
+                j += 1
+            r2 = _parse_section(toks, j, n)
+            if r2:
+                section = r2[1]; j = r2[0]
+        else:
+            break
+    val = total + section
+    if val > 9999999:
+        return None
+    return j, val
+
+
+def _parse_number_start(toks, i, n):
+    """整数起始（金额/百分比/小数整数部分用）：数字 token（无前导零）、
+    千分位数字（1,000，v0.7.21 A4）、a+scale 词（a thousand，"a"视作"one"）
+    或基数词。"""
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+", toks[i]):
+        v = int(toks[i].replace(",", ""))
+        if v <= 999999:
+            return i + 1, v
+    if re.fullmatch(r"[1-9]\d{0,5}", toks[i]):
+        return i + 1, int(toks[i])
+    # A4：a + hundred/thousand/million → "a" 当 "one"（仅数词短语内生效，
+    # i+1 必须是 scale 词，避免 "a apple" 被吃）
+    if toks[i] == "a" and i + 1 < n and toks[i + 1] in _SCALE_V:
+        return _parse_cardinal_words(toks, i + 1, n, implicit_one=True)
+    return _parse_cardinal_words(toks, i, n)
+
+
+def _p_clock_tok(toks, i, n):
+    """数字时钟：H:MM[am|pm] / H.MM（H≤23、10≤MM≤59 → 双键 n:H.MM+t:H:MM）/
+    「H MM」空格读法（7 30）/「H [a]m|pm」。尾部独立 ampm token 一并吸收。"""
+    tok = toks[i]
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})(am|pm)?", tok)
+    if m:
+        if int(m.group(1)) > 23 or int(m.group(2)) > 59:
+            return None
+        h, mm, ampm, span, dot = int(m.group(1)), int(m.group(2)), m.group(3), 1, False
+    else:
+        m2 = re.fullmatch(r"(\d{1,2})\.(\d{2})", tok)
+        if m2 and int(m2.group(1)) <= 23 and 10 <= int(m2.group(2)) <= 59:
+            h, mm, ampm, span, dot = int(m2.group(1)), int(m2.group(2)), None, 1, True
+        elif re.fullmatch(r"\d{1,2}", tok) and int(tok) <= 23 and i + 1 < n \
+                and re.fullmatch(r"\d{2}", toks[i + 1]) and 10 <= int(toks[i + 1]) <= 59:
+            h, mm, ampm, span, dot = int(tok), int(toks[i + 1]), None, 2, False
+        elif re.fullmatch(r"\d{1,2}", tok) and int(tok) <= 23 and i + 1 < n \
+                and (toks[i + 1] in ("am", "pm")
+                     or (toks[i + 1] == "a" and i + 2 < n and toks[i + 2] == "m")
+                     or (toks[i + 1] == "p" and i + 2 < n and toks[i + 2] == "m")):  # v0.7.21 A2
+            h, mm, ampm, span, dot = int(tok), 0, None, 1, False
+        else:
+            return None
+    j = i + span
+    if ampm is None and j < n:
+        if toks[j] in ("am", "pm"):
+            ampm = toks[j]; span += 1
+        elif toks[j] == "a" and j + 1 < n and toks[j + 1] == "m":
+            ampm = "am"; span += 2
+        elif toks[j] == "p" and j + 1 < n and toks[j + 1] == "m":  # v0.7.21 A2
+            ampm = "pm"; span += 2
+    keys = {_clock_key(h, mm, ampm)}
+    if dot:
+        keys.add(f"n:{h}.{mm}")
+    return span, frozenset(keys)
+
+
+def _p_money_tok(toks, i, n):
+    """货币符号金额：$15.50 / £3.20 / €20 / $1,000（v0.7.21 A4 千分位）→ m:USD:15.50。"""
+    m = re.fullmatch(r"([$£€])(\d{1,3}(?:,\d{3})+|\d{1,6}(?:[.,]\d{1,2})?)", toks[i])
+    if not m:
+        return None
+    sym = {"$": "USD", "£": "GBP", "€": "EUR"}[m.group(1)]
+    num = m.group(2).replace(",", "")
+    ip, _, fp = num.partition(".")
+    iv = int(ip)
+    if iv > 999999 or (fp and int(fp) > 99):
+        return None
+    cents = int(fp) if fp else 0
+    # v0.7.21 A4：目标侧「$1,000 dollars」——货币词并入同一金额单元（与词读法 _p_money_words 对齐）
+    span = 2 if (i + 1 < n and toks[i + 1] in _CUR_WORDS) else 1
+    return span, frozenset({f"m:{sym}:{iv}.{cents:02d}"})
+
+
+def _p_pct_tok(toks, i, n):
+    m = re.fullmatch(r"(\d{1,6})%", toks[i])
+    if m and int(m.group(1)) <= 999999:
+        return 1, frozenset({f"p:{int(m.group(1))}"})
+    return None
+
+
+def _p_ord_tok(toks, i, n):
+    m = re.fullmatch(r"(\d{1,3})(st|nd|rd|th)", toks[i])
+    if m:
+        v = int(m.group(1))
+        if v >= 1:
+            return 1, frozenset({f"o:{v}"})
+    return None
+
+
+def _p_year_tok(toks, i, n):
+    m = re.fullmatch(r"(\d{4})", toks[i])
+    if m and 1100 <= int(m.group(1)) <= 2099:
+        return 1, frozenset({f"y:{m.group(1)}", f"n:{int(m.group(1))}"})
+    return None
+
+
+def _p_long_digits(toks, i, n):
+    """v0.7.21 A5：无分隔长号码（7–15 位纯数字，如 13800138000）→ 逐位键 d: + 基数键 n:。
+    旧 _p_int_tok 只认 ≤999999，长号码整词返回 None 被拆成普通词，逐位读法配不上。"""
+    if re.fullmatch(r"\d{7,15}", toks[i]):
+        return 1, frozenset({f"d:{toks[i]}", f"n:{int(toks[i])}"})
+    return None
+
+
+def _p_phone_tok(toks, i, n):
+    """连字符/点分组号码（138-0013-8000，7–15 位）→ 逐位键 d: + 基数键 n:。"""
+    if not re.fullmatch(r"\d+(?:[-.]\d+)+", toks[i]):
+        return None
+    digits = re.sub(r"\D", "", toks[i])
+    if 7 <= len(digits) <= 15:
+        return 1, frozenset({f"d:{digits}", f"n:{int(digits)}"})
+    return None
+
+
+def _p_comma_tok(toks, i, n):
+    m = re.fullmatch(r"\d{1,3}(?:,\d{3})+", toks[i])
+    if m:
+        v = int(toks[i].replace(",", ""))
+        if v <= 999999:
+            return 1, frozenset({f"n:{v}"})
+    return None
+
+
+def _p_dec_tok(toks, i, n):
+    """小数（3.5 → n:3.5；尾零裁剪 3.50 → n:3.5）。"""
+    m = re.fullmatch(r"(\d{1,6})\.(\d{1,6})", toks[i])
+    if not m:
+        return None
+    ip = int(m.group(1))
+    if ip > 999999:
+        return None
+    frac = m.group(2).rstrip("0") or "0"
+    return 1, frozenset({f"n:{ip}.{frac}"})
+
+
+def _p_int_tok(toks, i, n):
+    """纯整数：前导零 → 逐位键；三位数（911 类）→ 双键 {n,d}（读法可能是逐位）。"""
+    t = toks[i]
+    if not re.fullmatch(r"\d+", t):
+        return None
+    if len(t) > 1 and t.startswith("0"):
+        return 1, frozenset({f"d:{t}", f"n:{int(t)}"})
+    v = int(t)
+    if v > 999999:
+        return None
+    keys = {f"n:{v}"}
+    if 100 <= v <= 999:
+        keys.add(f"d:{t}")
+    return 1, frozenset(keys)
+
+
+def _p_money_words(toks, i, n):
+    """金额词读法（整体匹配，最长优先）：fifteen dollars and fifty cents
+    必须整体合成 m:USD:15.50（不得被 fifteen dollars 提前吃掉）；
+    fifteen dollars → m:USD:15.00；fifty cents → m:USD:0.50。
+    and 只允许出现在「元」与「分」之间。"""
+    r = _parse_number_start(toks, i, n)
+    if not r:
+        return None
+    j, iv = r
+    if j < n and toks[j] in _CUR_WORDS:
+        cur = _CUR_WORDS[toks[j]]
+        j += 1
+        cents = 0
+        if j < n and toks[j] == "and":
+            cr = _parse_number_start(toks, j + 1, n) if j + 1 < n else None
+            if cr and cr[1] <= 99 and j + 2 < n and toks[j + 2] in ("cent", "cents"):
+                cents = cr[1]; j += 3
+        elif j < n and toks[j] in ("cent", "cents"):
+            pass
+        elif j < n:
+            cr = _parse_number_start(toks, j, n)
+            if cr and cr[1] <= 99 and j + 1 < n and toks[j + 1] in ("cent", "cents"):
+                cents = cr[1]; j += 2
+        return j - i, frozenset({f"m:{cur}:{iv}.{cents:02d}"})
+    if j < n and toks[j] in ("cent", "cents") and iv <= 99:
+        return j + 1 - i, frozenset({f"m:USD:0.{iv:02d}"})
+    return None
+
+
+def _p_pct_words(toks, i, n):
+    """twenty percent / twenty per cent → p:20（per cent 两词合并）。"""
+    r = _parse_number_start(toks, i, n)
+    if not r or r[1] > 999999:
+        return None
+    j, v = r
+    if j < n and toks[j] == "percent":
+        return j + 1 - i, frozenset({f"p:{v}"})
+    if j < n and toks[j] == "per" and j + 1 < n and toks[j + 1] == "cent":
+        return j + 2 - i, frozenset({f"p:{v}"})
+    return None
+
+
+def _p_clock_words(toks, i, n):
+    """钟点词读法：one..twelve + ten..ninety / oh+digit，尾部可带 am/pm。
+    除 n: 键外追加 t:H:MM 键（nine thirty → {n:930, t:9:30}），
+    这样与目标侧 9:30（t:9:30）相交、而与 nine forty（t:9:40）不误配。
+    纯小时词无 ampm 时不成立（nine 只是基数词）。"""
+    if toks[i] not in _HOUR_V:
+        return None
+    h = _HOUR_V[toks[i]]
+    j = i + 1
+    mm, span = None, 1
+    if j < n and toks[j] in _TENS_V and j + 1 < n \
+            and toks[j + 1] in _ONES_V and _ONES_V[toks[j + 1]] <= 9:
+        # v0.7.21 A1 复合分钟：seven thirty five → 35（forty-five 已被 _tokenize 拆成两 token）
+        mm = _TENS_V[toks[j]] + _ONES_V[toks[j + 1]]; span = 3
+    elif j < n and toks[j] in _MINUTE_V:
+        mm = _MINUTE_V[toks[j]]; span = 2
+    elif j < n and toks[j] in ("oh", "o") and j + 1 < n and toks[j + 1] in _DIGIT_V \
+            and _DIGIT_V[toks[j + 1]] <= 9:
+        mm = _DIGIT_V[toks[j + 1]]; span = 3
+    ampm = None
+    if i + span < n:
+        if toks[i + span] in ("am", "pm"):
+            ampm = toks[i + span]; span += 1
+        elif toks[i + span] == "a" and i + span + 1 < n and toks[i + span + 1] == "m":
+            ampm = "am"; span += 2
+        elif toks[i + span] == "p" and i + span + 1 < n and toks[i + span + 1] == "m":  # v0.7.21 A2
+            ampm = "pm"; span += 2
+    if mm is None and ampm is None:
+        return None
+    keys = {_clock_key(h, mm if mm is not None else 0, ampm)}
+    if mm is not None:
+        keys.add(f"n:{h * 100 + mm}")
+    return span, frozenset(keys)
+
+
+def _p_year_words(toks, i, n):
+    """年份词读法：nineteen ninety nine → 1999 / twenty twenty → 2020 /
+    twenty oh five → 2005（1100–2099 才成立）→ {y:.., n:..}。"""
+    if toks[i] not in _YEAR_HEAD_V:
+        return None
+    pre = f"{_YEAR_HEAD_V[toks[i]]:02d}"
+    j = i + 1
+    year = None
+    if j < n and toks[j] in _YEAR_TAIL2_V:
+        tail = _YEAR_TAIL2_V[toks[j]]
+        j += 1
+        # v0.7.21 A3：尾词是整十（20–90）且下一 token 是 1–9 → tail+ones 作后两位
+        #（nineteen ninety eight → 19+98=1998）；旧「追加第 4 位」逻辑会拼出 19908 越界 → None
+        if tail >= 20 and j < n and toks[j] in _ONES_V and _ONES_V[toks[j]] <= 9:
+            tail += _ONES_V[toks[j]]; j += 1
+        year = pre + f"{tail:02d}"
+    elif j < n and toks[j] in ("oh", "o") and j + 1 < n \
+            and toks[j + 1] in _DIGIT_V and _DIGIT_V[toks[j + 1]] <= 9:
+        year = pre + "0" + str(_DIGIT_V[toks[j + 1]]); j += 2
+    if year is None:
+        return None
+    v = int(year)
+    if not (1100 <= v <= 2099):
+        return None
+    return j - i, frozenset({f"y:{year}", f"n:{v}"})
+
+
+def _p_digit_string(toks, i, n):
+    """逐位读法：全部为 zero/oh/o/one..nine 且 ≥2 词 → d:数字串 + n:值。"""
+    k = i
+    digits = ""
+    while k < n and toks[k] in _DIGIT_V:
+        digits += str(_DIGIT_V[toks[k]]); k += 1
+    if k - i >= 2:
+        return k - i, frozenset({f"d:{digits}", f"n:{int(digits)}"})
+    return None
+
+
+def _p_half_words(toks, i, n):
+    """v0.7.21 A6：X and a half / X and a quarter → n:X.5 / n:X.25
+    （three and a half → 3.5；two and a quarter → 2.25）。放在 _p_dec_words 之前。"""
+    r = _parse_cardinal_words(toks, i, n)
+    if not r:
+        return None
+    j, v = r
+    if j + 2 < n and toks[j] == "and" and toks[j + 1] == "a":
+        if toks[j + 2] == "half":
+            return j + 3 - i, frozenset({f"n:{v}.5"})
+        if toks[j + 2] == "quarter":
+            return j + 3 - i, frozenset({f"n:{v}.25"})
+    return None
+
+
+def _p_dec_words(toks, i, n):
+    """小数词读法：three point five → n:3.5（整数部分 + point + 逐位数字）。"""
+    r = _parse_cardinal_words(toks, i, n)
+    if not r:
+        return None
+    j, ip = r
+    if j < n and toks[j] == "point":
+        k = j + 1
+        frac = ""
+        while k < n and toks[k] in _DIGIT_V:
+            frac += str(_DIGIT_V[toks[k]]); k += 1
+        if frac:
+            return k - i, frozenset({f"n:{ip}.{frac}"})
+    return None
+
+
+def _p_ord_words(toks, i, n):
+    """序数词读法：fifteenth → o:15；twenty first → o:21。"""
+    if toks[i] in _ORD_V:
+        return 1, frozenset({f"o:{_ORD_V[toks[i]]}"})
+    if toks[i] in _TENS_V and i + 1 < n and toks[i + 1] in _ORDONES9:
+        return 2, frozenset({f"o:{_TENS_V[toks[i]] + _ORDONES9[toks[i + 1]]}"})
+    return None
+
+
+def _p_cardinal(toks, i, n):
+    """普通基数词兜底：twenty four → n:24。"""
+    r = _parse_cardinal_words(toks, i, n)
+    if not r:
+        return None
+    return r[0] - i, frozenset({f"n:{r[1]}"})
+
+
+# 扫描器优先级（同 span 时靠前者优先：年份 > 基数、钟点词 > 逐位、金额词最长优先）
+_PARSERS = [_p_clock_tok, _p_money_tok, _p_pct_tok, _p_ord_tok,
+            _p_year_tok, _p_long_digits, _p_phone_tok, _p_comma_tok, _p_dec_tok, _p_int_tok,
+            _p_money_words, _p_pct_words, _p_clock_words, _p_year_words,
+            _p_digit_string, _p_half_words, _p_dec_words, _p_ord_words, _p_cardinal]
+
+
+def _scan_units(toks, tmap, n):
+    """自左向右最长匹配扫描 → list[Unit]（每个 token 恰好被一个单元覆盖）。"""
+    units = []
+    i = 0
+    while i < n:
+        best = None
+        for p in _PARSERS:
+            r = p(toks, i, n)
+            if r and (best is None or r[0] > best[0]):
+                best = r
+        if best is None:
+            w = toks[i]
+            key = f"u:{_UNIT_CANON[w]}" if w in _UNIT_CANON else f"w:{w}"
+            best = (1, frozenset({key}))
+        span, keys = best
+        j = i + span            # 解析器返回覆盖长度，换算成结束下标
+        words = tuple(sorted(tmap[k] for k in range(i, j)))
+        units.append(Unit(keys, words, " ".join(toks[i:j])))
+        i = j
+    return units
+
+
+def build_units(text, side="target"):
+    """公开工具（供调试/单测）：原文 → 语义单元列表。
+    side 只标注来源；两侧扫描规则一致（宽容度差异由读法模式自然覆盖）。"""
+    _raws, toks, tmap = _tokenize(text)
+    return _scan_units(toks, tmap, len(toks))
+
+
+def _align_units(ut, uh):
+    """DP 最长公共子序列对齐（单元按 keys 相交判等）→ opcodes [(tag,i1,i2,j1,j2)]。
+    匹配得分 1，错配/空位 0；回溯优先级 equal > replace > delete > insert。"""
+    n, m = len(ut), len(uh)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best = max(dp[i + 1][j], dp[i][j + 1])
+            if ut[i].keys & uh[j].keys:
+                best = max(best, 1 + dp[i + 1][j + 1])
+            dp[i][j] = best
+    steps, i, j = [], 0, 0
+    while i < n and j < m:
+        if (ut[i].keys & uh[j].keys) and dp[i][j] == 1 + dp[i + 1][j + 1]:
+            steps.append(("equal", i, j)); i += 1; j += 1
+        elif i + 1 <= n and j + 1 <= m and dp[i][j] == dp[i + 1][j + 1]:
+            steps.append(("replace", i, j)); i += 1; j += 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            steps.append(("delete", i, None)); i += 1
+        else:
+            steps.append(("insert", None, j)); j += 1
+    while i < n:
+        steps.append(("delete", i, None)); i += 1
+    while j < m:
+        steps.append(("insert", None, j)); j += 1
+    ops = []
+    for tag, ti, hj in steps:
+        if ops and ops[-1][0] == tag:
+            o = ops[-1]
+            if tag == "delete":
+                o[2] = ti + 1
+            elif tag == "insert":
+                o[4] = hj + 1
+            else:
+                o[2] = ti + 1; o[4] = hj + 1
+        elif tag == "delete":
+            ops.append([tag, ti, ti + 1, 0, 0])
+        elif tag == "insert":
+            ops.append([tag, 0, 0, hj, hj + 1])
+        else:
+            ops.append([tag, ti, ti + 1, hj, hj + 1])
+    return [tuple(o) for o in ops]
+
+
+def _score_units_v3(target, transcript):
+    """语义单元空间计分（唯一口径，§2.4.5）：
+    hit=equal 单元数、E=insert 单元数、denom=max(U_t,U_h)、
+    score=round(100*max(0, hit/denom - min(0.5, E/U_t*0.5)), 1)、
+    exact=(hit==U_t and E==0) ⇒ I1：exact 时恒 100.0。
+    words[] 合同（§2.4.6）：len(words)==len(raw_t)、顺序一致、and 等被吸收的词也出现。"""
+    raw_t, toks_t, map_t = _tokenize(target)
+    raw_h, toks_h, map_h = _tokenize(transcript)
+    if not raw_t:
+        return {"score": 0.0, "exact": False, "target": target,
+                "transcript": transcript.strip(), "words": [], "extra": [],
+                "basis": "asr_transcript_alignment", "advisory": True,
+                "confidence": _confidence(0, False), "numberNormalized": False,
+                "scoreEngine": "units-v3"}
+    ut = _scan_units(toks_t, map_t, len(toks_t))
+    uh = _scan_units(toks_h, map_h, len(toks_h))
+    ops = _align_units(ut, uh)
+    t_st = [None] * len(ut)          # equal / delete / replace
+    t_partner = [None] * len(ut)     # replace 对应的 heard 单元下标（取首个）
+    hit = 0
+    extra = []
+    for tag, i1, i2, j1, j2 in ops:
+        if tag == "equal":
+            for i in range(i1, i2):
+                t_st[i] = "equal"
+            hit += i2 - i1
+        elif tag == "delete":
+            for i in range(i1, i2):
+                t_st[i] = "delete"
+        elif tag == "replace":
+            for i in range(i1, i2):
+                t_st[i] = "replace"
+                t_partner[i] = j1
+    for tag, i1, i2, j1, j2 in ops:
+        if tag == "insert":
+            for j in range(j1, j2):
+                extra.append(uh[j].text)
+    u_t, u_h = len(ut), len(uh)
+    denom = max(u_t, u_h, 1)
+    base = hit / denom
+    extra_pen = min(0.5, len(extra) / max(u_t, 1) * 0.5)
+    score = round(100 * max(0.0, base - extra_pen), 1)
+    exact = (hit == u_t) and (not extra)
+    # words[]：每个目标原词取其覆盖单元集合的状态（I5）
+    cover = {}
+    for ui, u in enumerate(ut):
+        for ri in u.words:
+            cover.setdefault(ri, []).append(ui)
+    words = []
+    for ri, w in enumerate(raw_t):
+        us = cover.get(ri, [])
+        sts = {t_st[ui] for ui in us}
+        if us and sts == {"equal"}:
+            words.append({"w": w, "status": "ok"})
+        elif us and sts == {"delete"}:
+            words.append({"w": w, "status": "missing"})
+        else:
+            item = {"w": w, "status": "wrong"}
+            for ui in us:
+                if t_st[ui] == "replace" and t_partner[ui] is not None:
+                    item["heard"] = uh[t_partner[ui]].text.split(" ")[0]
+                    break
+            words.append(item)
+    number_normalized = any(not k.startswith("w:")
+                            for u in ut + uh for k in u.keys)
+    conf = _confidence(score, exact)
+    return {"score": score, "exact": exact, "target": target,
+            "transcript": transcript.strip(), "words": words, "extra": extra,
+            "basis": "asr_transcript_alignment",
+            "advisory": conf != "high", "confidence": conf,
+            "numberNormalized": number_normalized,
+            "scoreEngine": "units-v3"}
 
 
 # 2026-12-29 用户要求：FEAT-11「桌面提醒任务」整体移除——
@@ -711,7 +1379,14 @@ def _g4_fix(m):
 
 
 def _g6_fix(m):
-    return f"{m.group(1)} that {_G6_NOM[m.group(2)]} {m.group(3)}"
+    # R12-WP1（v0.7.23，审计 C4）：补 should——裸虚拟语气「that he go」会被下一轮
+    # close_rules 的三单规则再次命中改写成「he goes」（反而错），改用 should + 原形保持收敛
+    # 审计 D2：advise* + 宾语 + to do 是合法双宾结构（advised me to study），不得改写；
+    # 只改 suggest*/recommend* 的 sb to do（真错，正确形式是 suggest that sb (should) do）
+    verb = m.group(1).lower()
+    if verb.startswith("advis"):
+        return None
+    return f"{m.group(1)} that {_G6_NOM[m.group(2)]} should {m.group(3)}"
 
 
 def _g7_fix(m):
@@ -727,6 +1402,110 @@ def _g7_fix(m):
 def _g8_fix(m):
     return _G8_SUPER[m.group(1).lower()]
 
+
+# ---- H. R11-WP6（v0.7.19，评审 R11-P2-01 / P2-03）：语法规则扩充 ----
+# G-ART2（不可数 → some）必须排在 G-ART1（音素 a/an）之前；
+# G-ART1 对 _UNC_COUNT 词让位（第二道保险），「a good news」让位给既有规则（见 _art2_fix）。
+# 全大写缩写（MBA/FBI/UFO/NASA）护栏写在 fix 函数里——正则带 re.IGNORECASE，
+# 字符类护栏无效（实测会把 an MBA student 改成 A MBA student）。
+_A_VOWEL_EXCEPT = ("university", "unique", "useful", "usual", "user", "unit", "union", "uniform",
+                   "european", "one", "once", "euro", "ukulele")     # 字母元音、读音辅音 → 用 a
+_A_H_SILENT = ("hour", "honest", "honor", "honour", "heir", "herb")  # h 不发音 → 用 an
+_UNC_COUNT = ("advice", "information", "furniture", "luggage", "equipment", "bread", "homework",
+              "money", "progress", "traffic", "rice", "weather", "news")  # 让位给 G-ART2
+# _ART2_ADJ 保留为文档注释：形容词组在 GRAMMAR_RULES 的 G-ART2 正则里必须是捕获组
+# （g2=形容词、g3=名词），_art2_fix 按 (group(2), group(3)) 取值。
+_ART2_ADJ = ("good|bad|great|important|interesting|useful|sad|wonderful")  # 只收 8 个高频词，其余交 LLM
+
+def _art1_fix(m):
+    art, word = m.group(1), m.group(2)
+    if word.isupper():
+        return None                      # MBA / FBI / UFO / NASA：全大写缩写按字母读，不碰
+    lw = word.lower()
+    head = lw.split("-")[0]              # a one-way：取 one 判定
+    if head in _UNC_COUNT:
+        return None                      # 让位给 G-ART2（不可数名词不是 a/an 能修的）
+    vowel = lw[0] in "aeiou"
+    if head in _A_H_SILENT:
+        vowel = True
+    if head in _A_VOWEL_EXCEPT:
+        vowel = False
+    want = "an" if vowel else "a"
+    if art.lower() == want:
+        return None                      # 已经正确（a book / an apple）：不产生 detail
+    fixed = want.capitalize() if art[0].isupper() else want
+    return f"{fixed} {word}"
+
+_ART2_TAIL = re.compile(      # 名词后面只能是标点 / 常见功能词，否则视为「名词作定语」跳过
+    r"\s*(?:$|[.,!?;:]|\b(?:to|for|about|of|from|with|and|but|or|so|because|when|if|that|"
+    r"please|now|today|here|there|is|are|was|were|on|in|at)\b)", re.I)
+
+def _art2_fix(m):
+    # 正则实际只有 2 个捕获组：g1=冠词、g2=不可数名词（形容词组 _ART2_ADJ 必须用捕获组保留，
+    # 否则 a good advice 会被改成 some advice——丢掉用户说的形容词）
+    adj, noun = (m.group(2) or "").strip(), m.group(3)
+    if noun.lower() == "news" and adj:
+        return None                  # a good news → 让位给既有规则（输出 good news）
+    if not _ART2_TAIL.match(m.string[m.end():]):
+        return None                  # a news report / an information desk / a furniture store：名词作定语，不改
+    mid = f"{adj} " if adj else ""
+    return f"some {mid}{noun}"
+
+_LOOK_GERUND = {"see": "seeing", "meet": "meeting", "hear": "hearing", "go": "going", "get": "getting",
+                "work": "working", "talk": "talking", "visit": "visiting", "have": "having", "be": "being",
+                "receive": "receiving", "join": "joining", "start": "starting", "do": "doing", "come": "coming"}
+
+def _look_fix(m):
+    ger = _LOOK_GERUND.get(m.group(2).lower())
+    return f"{m.group(1)} {ger}" if ger else None
+
+# ---- I. R12-WP1（v0.7.23，审计 C1）：G-SUCH 辅助表（so + 形容词 + 单数可数名词 → such a/an …） ----
+# 名词只收 17 个常用单数可数词；形容词收高频词表；a/an 复用既有音素判定
+# （_A_H_SILENT → an；_A_VOWEL_EXCEPT → a）。so + 形容词不带名词 / so many + 复数均不命中。
+_SUCH_NOUNS = ("movie|film|book|story|day|person|guy|man|woman|kid|child|thing|place|game|song|"
+               "meal|dish|idea|plan|problem|question|reason")
+_SUCH_ADJS = ("boring|bad|good|nice|great|sad|funny|strange|weird|awful|terrible|amazing|"
+              "wonderful|interesting|difficult|hard|easy|hot|cold|long|short|busy|lucky|"
+              "beautiful|ugly|expensive|cheap|serious|common|quiet")
+
+def _such_fix(m):
+    art, adj, noun = m.group(1), m.group(2), m.group(3)
+    lw = noun.lower()
+    vowel = lw[0] in "aeiou"
+    if lw in _A_H_SILENT:
+        vowel = True
+    if lw.split("-")[0] in _A_VOWEL_EXCEPT:
+        vowel = False
+    a = "an" if vowel else "a"
+    return f"such {a.capitalize() if art[0].isupper() else a} {adj} {noun}"
+
+# G-EMBQ 间接问句陈述语序：单独成函数（一次改写可能吞掉多处、按引述词白名单判断），
+# 产物字段与其它规则一致（fragment/fix/why/cat），close_rules / _filter_details / 路由无需改动。
+_EMBQ_HEAD = r"(?:can\s+you\s+tell|tell\s+(?:me|us)|do\s+you\s+know|i\s+(?:wonder|know|asked))"
+_EMBQ = re.compile(
+    r"(?i)\b(" + _EMBQ_HEAD + r")\b([^.?!]{0,16}?)\b(where|what|when|why|how|who)\s+(is|are|was|were)\s+([^?.!,;]+)")
+_EMBQ_DET = {"the", "a", "an", "this", "that", "my", "your", "his", "her", "its", "our", "their"}
+_EMBQ_PRON = {"it", "he", "she", "they", "we", "i", "you"}
+
+def _rule_embedded_q(text):
+    hits = []
+    def repl(m):
+        head, mid, wh, be, tail = m.groups()
+        tw = tail.strip().split()
+        if not tw or len(tw) > 5:                      # 子句过长 = 结构不确定 → 不动
+            return m.group(0)
+        first = tw[0].lower()
+        if len(tw) == 1:
+            ok = first in _EMBQ_PRON              # where is it → where it is
+        else:
+            ok = first in _EMBQ_DET               # where is the station → where the station is
+        if not ok:                                 # why is he late / what is wrong with it：表语结构，不动
+            return m.group(0)
+        t = " ".join(tw)
+        hits.append({"fragment": f"{wh} {be} {t}", "fix": f"{wh} {t} {be}",
+                     "why": "间接问句用陈述语序（主语在前，be 动词在后）", "cat": "sentence_pattern"})
+        return f"{head}{mid}{wh} {t} {be}"
+    return _EMBQ.sub(repl, text), hits
 
 GRAMMAR_RULES = [
     # ---- 原有：同音词（保守语境限定） ----
@@ -834,9 +1613,25 @@ GRAMMAR_RULES = [
      lambda m: m.group(2),
      "do/does/did 与情态动词不能叠用：去掉 do/does/did", "modal_aux"),
     # It's rain / It's snow → It's raining / It's snowing（天气用现在进行时）
-    (r"\bit'?s\s+(rain|snow)\b(?=\s*(?:now|today|outside|here|hard|heavily|,|\.|!|\?|$))",
-     lambda m: f"it's {m.group(1)}ing",
-     "天气用现在进行时：It's raining / It's snowing", "tense"),
+    # R11-WP6（评审 R11-P2-03）：就地扩原正则认 "It is rain/snow"（只认缩写会漏检）；
+    # 按原文语体分支输出：缩写保留 it's …ing，完整形式保留 It is …ing。
+    (r"\b(it'?s|it\s+is)\s+(rain|snow)\b(?=\s*(?:now|today|outside|here|hard|heavily|,|\.|!|\?|$))",
+     lambda m: (f"{m.group(1)} {m.group(2)}ing" if " " in m.group(1) else f"it's {m.group(2)}ing"),
+     "天气用现在进行时：It is raining / It's snowing", "tense"),
+    # ---- H. R11-WP6（v0.7.19，评审 R11-P2-01 / P2-03）：语法规则扩充（4 增 1 改，见上方 _art1/_art2/_look 定义） ----
+    # G-ART2 必须排在 G-ART1 之前（同轮顺序）；a good news 由 _art2_fix 让位给下方既有规则②
+    (r"\b(a|an)\s+(?:(good|bad|great|important|interesting|useful|sad|wonderful)\s+)?"
+     r"(advice|information|furniture|luggage|equipment|bread|homework|money|progress|traffic|rice|weather|news)\b",
+     _art2_fix,
+     "不可数名词不加 a/an：advice / news / information… 用 some（some advice）或零冠词", "articles"),
+    (r"\b([Aa]n?)\s+([A-Za-z][A-Za-z'\-]*)\b", _art1_fix,
+     "冠词按读音选 a/an：元音音素前用 an（an apple / an hour / an honest man），辅音音素前用 a（a university / a one-way street）",
+     "articles"),
+    # G-LOOK：look forward to 的 to 是介词 → 动名词（白名单 15 词，宁缺毋错）
+    (r"\b((?:look|looks|looked|looking)\s+forward\s+to)\s+(see|meet|hear|go|get|work|talk|visit|have|be|receive|join|start|do|come)\b",
+     _look_fix,
+     "look forward to 的 to 是介词，后接动名词：look forward to seeing you", "prepositions"),
+    # ---- 原有②：a good news → good news（G-ART2 对 news+形容词让位给本条） ----
     # said me that → told me that（said 不直接接人）
     # FIX-R6-10（v0.7.13）：分类 tense → verb_pattern（这是动词搭配问题，不是时态问题）
     (r"\bsaid\s+(me|him|her|us|them)\s+that\b",
@@ -852,6 +1647,7 @@ GRAMMAR_RULES = [
     # ① had better to → had better
     (r"\bhad\s+better\s+to\b", "had better", "had better 后直接跟动词原形，不加 to：had better go", "modal_aux"),
     # ② a good news → good news（news 不可数；只配固定形容词表，避免误伤）
+    #    R11-WP6：此条与 G-ART2 同管 a+不可数，靠 _art2_fix 的让位保证不打架
     (r"\b(a|an)\s+(good|bad|great|important|interesting|useful|sad|wonderful)\s+news\b",
      lambda m: f"{m.group(2)} news", "news 不可数，不加 a/an：good news 或 a piece of good news", "agreement"),
     # ③ am/are living … since → have been living（I/you/we/they）
@@ -928,6 +1724,27 @@ GRAMMAR_RULES = [
      + r"|[a-z]+ed)\b",
      _g9_fix,
      "确定过去时间（yesterday/last…/…ago）不能配现在完成时，改用一般过去时：I went to Beijing last year", "tense"),
+    # ---- I. R12-WP1（v0.7.23，审计 C1）：常见错句加固（4 条，语料审计 5 条 unverified 中 4 条转规则） ----
+    # G-SINCE：since + 时长 → for（since two/three/…/a few/several + years/months/… 恒错；
+    #   反例 since 2020 / since Monday / since I was a kid / It has been two years since… 均不命中）
+    (r"\bsince\s+(two|three|four|five|six|seven|eight|nine|ten|a\s+few|several|half\s+an?)\s+"
+     r"(years?|months?|weeks?|days?|hours?|minutes?)\b",
+     lambda m: f"for {m.group(1)} {m.group(2)}",
+     "since 接时长要用 for：for two years，不说 since two years", "prepositions"),
+    # G-SUCH：so + 形容词 + 单数可数名词 → such a/an（名词/形容词均走白名单，宁缺毋错）
+    (r"\b([Ss]o)\s+(" + _SUCH_ADJS + r")\s+(" + _SUCH_NOUNS + r")\b",
+     _such_fix,
+     "so 后接「形容词+单数名词」要用 such a/an：such a boring movie，不说 so boring movie", "word_choice"),
+    # G-ADVICES：advices → advice（不可数无复数；词边界保证 advice/advised/device 不误伤）
+    (r"\b([Aa]dvices)\b",
+     lambda m: "Advice" if m.group(1)[0].isupper() else "advice",
+     "advice 不可数、没有复数 advices：用 some advice，不说 good advices", "articles"),
+    # G-SUGGEST：suggest + to + 动词原形 → suggest + 动名词（to 后接人称代词/冠词不命中；
+    #   动词只走 _BARE_VERB_SET 白名单，变形复用 _gerund：去 e +ing / 双写末尾辅音 +ing）
+    (r"\b(suggest|suggests|suggested|suggesting)\s+to\s+([a-z]+)\b",
+     lambda m: None if m.group(2).lower() not in _BARE_VERB_SET
+     else f"{m.group(1)} {_gerund(m.group(2))}",
+     "suggest 后接动作要用动名词，不用不定式：suggest going，不说 suggest to go", "verb_pattern"),
 ]
 
 # ---------- STT 转写预处理（确定性，不占 issues） ----------
@@ -948,8 +1765,18 @@ def clean_transcript(text):
 def grammar_rules(text):
     """跑确定性同音词/语法/冗余规则，返回 [{fragment, fix, why, cat}]。
     FIX-R5-13（v0.7.12）：同一规则在句中出现多处时逐处匹配（旧版 re.search 只改第一处）；
-    FIX-R5-04（v0.7.12）：每条带 cat（弱点分类 id，对应 data/weakness_rules.json）。"""
+    FIX-R5-04（v0.7.12）：每条带 cat（弱点分类 id，对应 data/weakness_rules.json）。
+    R11-WP6（评审 R11-P2-01）：G-EMBQ 间接问句语序先于表内规则跑（它按引述词白名单
+    判断、一次改写可能吞掉多处，不适合做成四元组），产物字段与其它规则一致。"""
     out, seen = [], set()
+    # R11-WP6：G-EMBQ 先跑，改写后的文本再走表内规则（表内规则不认间接问句语序）
+    text, embq_hits = _rule_embedded_q(text)
+    for d in embq_hits:
+        k = ((d.get("fragment") or "").lower(), (d.get("fix") or "").lower())
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append(d)
     for rule in GRAMMAR_RULES:
         pattern, fix, why = rule[0], rule[1], rule[2]
         cat = rule[3] if len(rule) > 3 else ""
@@ -980,12 +1807,17 @@ def _boundary_pattern(frag):
     """FIX-R7-02（v0.7.14）：按 fragment 首尾字符类型补词边界，防短片段误伤同词内子串。
     - 首字符是字母/数字 → 左侧要求非 [A-Za-z0-9]；
     - 尾字符是字母/数字 → 右侧要求非 [A-Za-z0-9]；
-    两端都非字母数字（如 "It's" 的引号类）不补对应侧。"""
+    两端都非字母数字（如 "It's" 的引号类）不补对应侧。
+    R11-WP2（评审 R11-P0-02）：单字母片段（如 "a"）额外排除「点」语境，
+    防误伤 a.m. / e.g. / p.s.（左/右邻字符不许是 "."）。"""
     f = re.escape(frag)
+    single_alpha = len(frag) == 1 and frag.isalpha()
+    left  = r"(?<![A-Za-z0-9.])" if single_alpha else r"(?<![A-Za-z0-9])"
+    right = r"(?![A-Za-z0-9.])"  if single_alpha else r"(?![A-Za-z0-9])"
     if frag and re.match(r"[A-Za-z0-9]", frag[0]):
-        f = r"(?<![A-Za-z0-9])" + f
+        f = left + f
     if frag and re.match(r"[A-Za-z0-9]", frag[-1]):
-        f = f + r"(?![A-Za-z0-9])"
+        f = f + right
     return re.compile(f, re.IGNORECASE)
 
 
@@ -996,12 +1828,31 @@ def apply_grammar_fixes(text, detail):
     for it in detail or []:
         frag = (it.get("fragment") or "").strip()
         fix = (it.get("fix") or "").strip()
-        if not frag or not fix or len(frag) <= 1:
-            # 单字符条目：跳过全局 sub，防止把词中的单字母误替换
+        # R11-WP2（评审 R11-P0-02）：词边界已由 _boundary_pattern 保证（单字母只命中独立
+        # 单词，不命中 advice / a.m. 等），不再整类跳过单字符片段（a→some / a→an 可落地）。
+        if not frag or not fix:
             continue
         # FIX-R7-02（v0.7.14）：词边界替换——"to→too" 不得把 town 改成 toown
         out = _boundary_pattern(frag).sub(lambda _m: fix, out)   # FIX-R5-13：同句多处全部替换
     return normalize_sentence(out)
+
+
+# R11-WP2（评审 R11-P0-02）：verdict=issue 必须给出与原文不同的 corrected——
+# 「宁可不纠，不可撒谎」：做不到就整条降级为 unverified。
+def enforce_issue_invariant(text, verdict, corrected, better, merged, whole_sentence):
+    """verdict=issue 时校正后的句子必须与原文不同；否则用 better 整句兜底，
+    仍不行则降级 unverified（不给采纳入口）。
+    返回 (verdict, corrected, merged, whole_sentence)。"""
+    def _same(a, b):
+        return normalize_sentence(str(a or "")).strip().lower() == normalize_sentence(str(b or "")).strip().lower()
+    if verdict != "issue":
+        return verdict, corrected, merged, whole_sentence
+    if corrected and not _same(corrected, text):
+        return verdict, corrected, merged, whole_sentence
+    if better and not _same(better, text):
+        return "issue", normalize_sentence(better), [], True      # 整句兜底
+    return "unverified", "", [], False
+
 
 # ---------- FIX-R7-13（v0.7.14）：detail 只保留原文中真实出现的片段 ----------
 def _filter_details(details, original):
@@ -1078,6 +1929,31 @@ PERFECT = re.compile(r"\b(have|has|had)\s+(?:\w+\s+)?(?:" + IRREG_ALT + r"|\w+(?
 PAST_TIME = re.compile(r"\b(last\s+(?:night|week|month|year|time)|yesterday|ago|in\s+(?:19|20)\d\d)\b",
                        re.IGNORECASE)
 
+# R12-WP1（v0.7.23，审计 C2）：比较句「口语可接受变体」——代词格的选择偏好。
+# 「He is taller than me.」→「than I」是规范语法偏好，不是错误（口语里 than me 完全成立）。
+# 原文与改文的差异恰好只是这些对子 → 判为过度纠正，后校验拒绝（style_only）。
+_STYLE_ONLY_PAIRS = [
+    (r"\bthan me\b", r"\bthan i\b"),
+    (r"\bthan him\b", r"\bthan he\b"),
+    (r"\bthan her\b", r"\bthan she\b"),
+    (r"\bthan us\b", r"\bthan we\b"),
+    (r"\bthan them\b", r"\bthan they\b"),
+    (r"\bas me\b", r"\bas i\b"),
+    (r"\bas him\b", r"\bas he\b"),
+    (r"\bas her\b", r"\bas she\b"),
+    (r"\bas us\b", r"\bas we\b"),
+    (r"\bas them\b", r"\bas they\b"),
+]
+
+def _style_only_variant(o, c):
+    """o 与 c 的差异全部落在「比较句代词格对子」内 → True（口语可接受，不算错）。"""
+    ol, cl = (o or "").lower(), (c or "").lower()
+    for lo, hi in _STYLE_ONLY_PAIRS:
+        o2, c2 = re.sub(lo, "<p>", ol), re.sub(hi, "<p>", cl)
+        if o2 == c2 and o2 != ol:
+            return True
+    return False
+
 # R10-WP2（评审 R10-P1-02）：时间事实保持——LLM 修正不得无理由替换/删除原句的时间引用
 # （yesterday→today 是靠改事实来「改对」句子，语法纠错应改时态/介词/语序，不改事实）。
 _TIME_MARKER_RE = re.compile(
@@ -1147,6 +2023,10 @@ def post_check_correction(orig, corrected, detail=None):
         return cnt
     if groups(o) != groups(c):
         return False, "pronoun_changed"
+    # R12-WP1（v0.7.23，审计 C2）：比较句代词格（than me↔than I 等）是口语可接受变体，
+    # 不是错误 → 拒绝这类「纠正」（PRONOUN_GROUP 按人称分组管不住主/宾格互换）
+    if _style_only_variant(o, c):
+        return False, "style_only"
     # ② 改句同时带完成时与明确过去时间点（… have gone … last week / a week ago）——自相矛盾。
     #    FIX-R6-02 收紧（r6-13 真机）：只看改句、不看原文是否有完成时——原文
     #    「I have bought … last week.」本身就矛盾，LLM 保留 have bought 只换时间词

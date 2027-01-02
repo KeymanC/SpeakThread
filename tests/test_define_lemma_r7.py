@@ -95,16 +95,17 @@ class DefineLemmaHttpTest(unittest.TestCase):
             shutil.rmtree(d)
 
     def test_word_limit_six(self):
+        # v0.7.22（审计 B3）：词数上限 6 → 10（且 ≤80 字符）；11 词 → 400
         from api import routes_post as rp
         rp._DEFINE_POS.clear()
         rp._DEFINE_NEG.clear()
-        # 7 词 → 400，文案含「6 个词」
         d, c = _req(self.base, "POST", "/api/llm/define",
-                    {"word": "how are you doing today sir mister", "endpoint": "http://127.0.0.1:8080"},
+                    {"word": "how are you doing today sir mister doctor professor",
+                     "endpoint": "http://127.0.0.1:8080"},
                     token=self.token)
         self.assertEqual(c, 400)
         self.assertEqual(d.get("code"), "INVALID_FIELD")
-        self.assertIn("6 个词", d.get("error") or "")
+        self.assertIn("10", d.get("error") or "")
 
     def test_six_words_goes_through(self):
         from api import routes_post as rp
@@ -144,11 +145,12 @@ class DefineLemmaHttpTest(unittest.TestCase):
         self.assertEqual(d2.get("lemma"), "go")
 
     def test_feedback_same_limit(self):
+        # v0.7.22：feedback 与 define 同口径，11 词 → 400（文案含「10」）
         d, c = _req(self.base, "POST", "/api/llm/define/feedback",
-                    {"word": "a b c d e f g h", "verdict": "bad",
+                    {"word": "a b c d e f g h i j k", "verdict": "bad",
                      "endpoint": "http://127.0.0.1:8080"}, token=self.token)
         self.assertEqual(c, 400)
-        self.assertIn("6 个词", d.get("error") or "")
+        self.assertIn("10", d.get("error") or "")
 
 
 if __name__ == "__main__":

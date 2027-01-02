@@ -4,6 +4,7 @@
    saveVoiceSettings/resetVoiceSettings 与它同在本模块，薄壳只 re-export（消费方只读，语义不变）。
    applySettingsToUI 横跨语音+AI（读 aiConfig），按「主要使用者」（语音控件回填）归本模块。 */
 import { VOICE_KEY } from '../../core/store.js';
+import { notifyStateWrite } from '../../core/stateSync.js'; // R12（v0.7.24）：写后防抖推服务端
 import { setNotice } from '../../core/dom.js';
 import { SPEED_VALS } from '../tts.js';
 import { refreshHomeProgress } from '../progress.js';
@@ -86,6 +87,7 @@ export let voiceSettings = cleanVoiceSettings();
 export function loadVoiceSettings() { return { ...VOICE_DEFAULTS, ...voiceSettings }; }
 export function saveVoiceSettings() {
   localStorage.setItem(VOICE_KEY, JSON.stringify(voiceSettings));
+  notifyStateWrite(); // R12（v0.7.24）：语音设置入 /api/state 的 settings 段
 }
 // F2 拆分新增（最小胶水）：P1-11「恢复默认设置」按钮在薄壳里，但 voiceSettings 是本模块的
 // export let live binding，薄壳无法直接重赋值——重赋值收敛到本函数，逐字等价于原来的

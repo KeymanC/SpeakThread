@@ -210,7 +210,9 @@ class R5ServerTest(unittest.TestCase):
                 data, code = self._post("/api/llm/define", {"word": w, "endpoint": "http://127.0.0.1:8080"})
             self.assertEqual(code, 200, f"{w}: {data}")
             self.assertTrue(data.get("found"), f"{w} 应命中词库：{data}")
-            self.assertEqual(data.get("source"), "vocab")
+            # v0.7.22（审计 B1）：人工审校抢先后，基础词可能来自 overrides（offline_dict）
+            # 或 vocab；契约是「离线命中、不调 LLM」，两种 source 都算过
+            self.assertIn(data.get("source"), ("vocab", "offline_dict"), data)
 
     def test_define_degenerate_reply_unverified_and_neg_cache(self):
         from api import routes_post

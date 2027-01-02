@@ -7,7 +7,8 @@ import { TIMEOUT } from '../../core/api.js';
 import { WORDBOOK_KEY, FAV_KEY, CHAT_KEY, REVIEW_KEY, SRS_QUEUE_KEY, STREAK_KEY, STREAK_NOTE_KEY,
   PROGRESS_KEY, PENDING_KEY, VOICE_KEY, AI_KEY, APPEARANCE_KEY, USER_KEY, VISITED_KEY, NS,
   LISTEN_MODE_KEY, LISTEN_BEST_KEY, LISTEN_DONE_KEY, LISTEN_CATS_KEY } from '../../core/store.js';
-import { getAuth, saveAuth, authUid, clearAuth } from '../../core/auth.js'; // MU-4：用户管理 + 备份归属
+import { getAuth, saveAuth, authUid, clearAuth, createUserAndLogin } from '../../core/auth.js'; // MU-4：用户管理 + 备份归属；v0.7.20（审计 F1）：共用创建链路
+import { notifyStateWrite } from '../../core/stateSync.js'; // R12（v0.7.24）：恢复成功后刷新服务端 state
 import { purgeLocalUser } from '../../core/store.js'; // FIX-04：删除用户后清本浏览器该用户命名空间
 import { esc, openModal, toast } from '../../core/dom.js';
 import { backendOnline } from '../models.js';
@@ -117,6 +118,9 @@ async function doRestore(payload, force) {
         BACKUP_LOCAL_KEYS.forEach(k => localStorage.removeItem(k));
       }
       try { localStorage.removeItem(CHAT_KEY + ':draft'); } catch (_) {} // FIX-R5-03：导入后清掉进行中草稿
+      // R12（v0.7.24，§3.24.1）：恢复成功后刷新服务端 state——把当前本地白名单键
+      // 推上去（300ms 防抖，reload 前完成 POST），保证 state.json 与恢复结果一致。
+      notifyStateWrite();
       toast('✅ 导入恢复完成，正在刷新页面…', 'success');
       setTimeout(() => location.reload(), 1200);
     } else if (r.status === 422 && d.code === 'BACKUP_USER_MISMATCH' && !force) {
@@ -330,13 +334,8 @@ if (btnUserCreate) btnUserCreate.addEventListener('click', async () => {
   if (!name) { toast('请输入用户名（1~20 字）', 'error'); return; }
   if (!backendOnline) { toast('后端未连接，无法新建用户。', 'error'); return; }
   try {
-    const r = await fetch('/api/users', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name }), signal: AbortSignal.timeout(TIMEOUT.health),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || `创建失败（${r.status}）`);
-    saveAuth({ id: d.id, name: d.name, token: d.token });
+    // v0.7.20（审计 F1）：走 auth.js 共用 createUserAndLogin（与首页切换弹窗同一实现）
+    const d = await createUserAndLogin(name);
     toast(`✅ 已创建并登录用户 ${d.name}，正在刷新页面…`, 'success');
     setTimeout(() => location.reload(), 1200);
   } catch (e) { toast('⚠️ ' + e.message, 'error'); }

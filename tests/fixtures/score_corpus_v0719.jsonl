@@ -1,0 +1,55 @@
+{"target": "The train leaves at 7:35.", "heard": "The train leaves at seven thirty five.", "expect": 100}
+{"target": "The meeting starts at 10:42.", "heard": "The meeting starts at ten forty two.", "expect": 100}
+{"target": "See you at 5:45.", "heard": "See you at five forty five.", "expect": 100}
+{"target": "See you at 5:45.", "heard": "See you at five forty-five.", "expect": 100}
+{"target": "The shop closes at 7:30 pm.", "heard": "The shop closes at seven thirty p m.", "expect": 100}
+{"target": "The shop closes at 7:30 pm.", "heard": "The shop closes at seven thirty pm.", "expect": 100}
+{"target": "Lunch is at 3 pm.", "heard": "Lunch is at three p m.", "expect": 100}
+{"target": "The bus comes at 8 am.", "heard": "The bus comes at eight a m.", "expect": 100}
+{"target": "Our standup is at 9:30.", "heard": "Our standup is at nine thirty.", "expect": 100}
+{"target": "The film starts at 12:15.", "heard": "The film starts at twelve fifteen.", "expect": 100}
+{"target": "Class ends at 11:59.", "heard": "Class ends at eleven fifty nine.", "expect": 100}
+{"target": "Wake me at 2:20.", "heard": "Wake me at two twenty.", "expect": 100}
+{"target": "The store opens at 6:45 am.", "heard": "The store opens at six forty five a m.", "expect": 100}
+{"target": "It costs $15.50.", "heard": "It costs fifteen dollars and fifty cents.", "expect": 100}
+{"target": "I need 1,000 dollars.", "heard": "I need one thousand dollars.", "expect": 100}
+{"target": "I need 1,000 dollars.", "heard": "I need a thousand dollars.", "expect": 100}
+{"target": "The rent is $1,000.", "heard": "The rent is one thousand dollars.", "expect": 100}
+{"target": "She paid 500 dollars.", "heard": "She paid five hundred dollars.", "expect": 100}
+{"target": "It costs $0.50.", "heard": "It costs fifty cents.", "expect": 100}
+{"target": "This costs €20.", "heard": "This costs twenty euros.", "expect": 100}
+{"target": "It costs three pounds.", "heard": "It costs £3.", "expect": 100}
+{"target": "It is 100%.", "heard": "It is a hundred percent.", "expect": 100}
+{"target": "The battery is at 20%.", "heard": "The battery is at twenty percent.", "expect": 100}
+{"target": "Success rate is 50%.", "heard": "Success rate is fifty per cent.", "expect": 100}
+{"target": "Call 13800138000.", "heard": "Call one three eight zero zero one three eight zero zero zero.", "expect": 100}
+{"target": "Dial 555-0134.", "heard": "Dial five five five zero one three four.", "expect": 100}
+{"target": "My number is 138-0013-8000.", "heard": "My number is one three eight zero zero one three eight zero zero zero.", "expect": 100}
+{"target": "The code is 0721.", "heard": "The code is zero seven two one.", "expect": 100}
+{"target": "Flight 123.", "heard": "Flight one two three.", "expect": 100}
+{"target": "Room 4B.", "heard": "Room four b.", "expect": 100}
+{"target": "Call 911.", "heard": "Call nine one one.", "expect": 100}
+{"target": "I live at 25 Oxford Street.", "heard": "I live at twenty five Oxford Street.", "expect": 100}
+{"target": "It is 12 Maple Street.", "heard": "It is twelve Maple Street.", "expect": 100}
+{"target": "I was born in 1998.", "heard": "I was born in nineteen ninety eight.", "expect": 100}
+{"target": "That happened in 1999.", "heard": "That happened in nineteen ninety nine.", "expect": 100}
+{"target": "We graduated in 2021.", "heard": "We graduated in twenty twenty one.", "expect": 100}
+{"target": "The shop opened in 2005.", "heard": "The shop opened in twenty oh five.", "expect": 100}
+{"target": "It is from 1985.", "heard": "It is from nineteen eighty five.", "expect": 100}
+{"target": "The year is 2020.", "heard": "The year is twenty twenty.", "expect": 100}
+{"target": "This is my 13th attempt.", "heard": "This is my thirteenth attempt.", "expect": 100}
+{"target": "See you on the 21st.", "heard": "See you on the twenty first.", "expect": 100}
+{"target": "She came in 9th place.", "heard": "She came in ninth place.", "expect": 100}
+{"target": "It is 3.5.", "heard": "It is three point five.", "expect": 100}
+{"target": "The ratio is 2.5.", "heard": "The ratio is two point five.", "expect": 100}
+{"target": "It weighs 0.75 kg.", "heard": "It weighs zero point seven five kilograms.", "expect": 100}
+{"target": "It is 3.5.", "heard": "It is three and a half.", "expect": 100}
+{"target": "It is 2.25.", "heard": "It is two and a quarter.", "expect": 100}
+{"target": "It takes 4.5 kilometers.", "heard": "It takes four and a half kilometers.", "expect": 100}
+{"target": "Give me 1.5 hours.", "heard": "Give me one and a half hours.", "expect": 100}
+{"target": "I'm here for a 5-day business trip.", "heard": "I'm here for a five-day business trip.", "expect": 100}
+{"target": "Are liquids limited to 100 ml?", "heard": "Are liquids limited to one hundred milliliters?", "expect": 100}
+{"target": "This is apartment 4B.", "heard": "This is apartment four b.", "expect": 100}
+{"target": "Page 35 is next.", "heard": "Page thirty five is next.", "expect": 100}
+{"target": "The total is 420.", "heard": "The total is four hundred and twenty.", "expect": 100}
+{"target": "Is the gym open 24 hours?", "heard": "Is the gym open twenty four hours?", "expect": 100}

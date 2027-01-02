@@ -29,7 +29,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   scroll-behavior: auto !important;
 }
 
-/* ============ round2 新功能：每日一句卡片 / 发音评分面板 / 语法错题本 ============ */
+/* ============ round2 新功能：每日一句卡片 / 转写比对评分面板 / 语法错题本 ============ */
 .daily-card[hidden] { display: none; } /* hidden 属性对 display:flex 元素无效，需显式兜底 */
 .daily-card {
   /* FE-16（pm-round3 M2）：卡片上移加大——首页 hero 之前，留白更少、句子更醒目 */
@@ -51,7 +51,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .daily-fail[hidden] { display: none; }
 .daily-en[hidden], .daily-zh[hidden], .daily-tip[hidden], .daily-scene[hidden], .daily-actions[hidden] { display: none; }
 
-/* 发音评分结果面板（聊天消息内 / 每日一句卡片内） */
+/* 转写比对评分结果面板（聊天消息内 / 每日一句卡片内） */
 .score-panel {
   margin-top: var(--sp-2); padding: var(--sp-3);
   background: var(--panel-2); border-radius: var(--r-md);
@@ -71,6 +71,13 @@ html[data-theme="light"] .sw-wrong { color: #c62a2a; }
 /* FIX-01（Step A）：advisory/低置信或已忽略核对时的「软」标记——不用断言式红词 */
 .sw-soft { color: var(--warn); opacity: .85; border-bottom: 1px dashed var(--warn); }
 html[data-theme="light"] .sw-soft { color: #b26a00; }
+/* v0.7.21（N2 红词点读）：断言红词 chip（带 data-word）可点击朗读标准读音——
+   悬停/焦点给可点提示，.playing 为播放中态；仅本地 Piper，无浏览器兜底 */
+.sw[data-word] { cursor: pointer; }
+.sw[data-word]:hover { background: rgba(108,140,255,.12); outline: 1px dashed var(--accent); }
+.sw[data-word]:focus-visible { outline: 2px solid var(--accent); }
+.sw[data-word].playing { outline: 2px solid var(--accent-2); background: rgba(56,211,159,.10); }
+html[data-theme="light"] .sw[data-word].playing { background: rgba(15,157,110,.10); }
 .score-actions { margin-top: var(--sp-2); display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .score-actions button { padding: 4px 12px; border-radius: var(--r-sm, 8px); border: 1px solid var(--line, rgba(255,255,255,.15)); background: var(--panel-2); color: var(--text); font-size: var(--fs-sm); cursor: pointer; }
 .score-actions button:hover { border-color: var(--accent-2); color: var(--accent-2); }
@@ -81,7 +88,7 @@ html[data-theme="light"] .sw-soft { color: #b26a00; }
 .btn.recording { outline: 2px solid #ff6b6b; animation: rec-pulse 1s infinite; }
 @keyframes rec-pulse { 50% { outline-color: rgba(255,99,99,.35); } }
 
-/* ===== 2026-12-29 用户要求：跟读打分录音提示条（录音期间常驻，评分结束移除） ===== */
+/* ===== 2026-12-29 用户要求：跟读比对录音提示条（录音期间常驻，评分结束移除） ===== */
 .rec-hint {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: 22px; z-index: 300;

@@ -6,6 +6,7 @@
    例外：P1-11「恢复默认设置」按钮监听器横跨 AI+语音两域，放在薄壳（pages/settings.js）。 */
 import { DELAY, TIMEOUT } from '../../core/api.js';
 import { AI_KEY } from '../../core/store.js';
+import { notifyStateWrite } from '../../core/stateSync.js'; // R12（v0.7.24）：写后防抖推服务端
 import { esc, setNotice, openModal, toast } from '../../core/dom.js';
 import { llmResetCheck } from '../llm.js';
 import { warmState } from '../stt.js';
@@ -20,6 +21,7 @@ export function persistAiField(key, val) {
   try {
     const cur = JSON.parse(localStorage.getItem(AI_KEY) || '{}');
     localStorage.setItem(AI_KEY, JSON.stringify({ ...cur, [key]: val }));
+    notifyStateWrite(); // R12（v0.7.24）：AI 设置入 /api/state 的 settings 段
   } catch (_) {}
 }
 export const accentSelEl = document.getElementById('set-accent');

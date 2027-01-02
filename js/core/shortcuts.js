@@ -17,6 +17,7 @@ import {
 import { reviewPanel, reviewRunning } from '../pages/vocab.js';
 import { dataExport, toggleTheme } from '../pages/settings.js';
 import { listeningKeyAction } from '../pages/listening.js';
+import { numbersKeyAction } from '../pages/numbers.js'; // v0.7.25（N1）：数字读法专项页专属键
 
 const PAGES = [
   { id: 'home', label: '首页' }, { id: 'chat', label: 'AI 聊天' },
@@ -201,6 +202,8 @@ export function initShortcuts() {
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       // 听读页专属键先处理：R = 重播本句音频 / N = 下一题（未加载/无题时放行给全局逻辑）
       if (activePage() === 'listening' && listeningKeyAction(e)) return;
+      // v0.7.25（N1）：数字读法专项页同口径专属键
+      if (activePage() === 'numbers' && numbersKeyAction(e)) return;
       if (e.key === 'r' || e.key === 'R') { replayLastAi(); return; }
     }
     if (e.key === '?') { e.preventDefault(); openHelp(); }

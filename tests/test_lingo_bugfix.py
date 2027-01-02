@@ -46,16 +46,34 @@ class OrdinalNoCrashTest(unittest.TestCase):
 
 
 class ExtraMappingTest(unittest.TestCase):
-    """转写侧丢弃 and 后，extra 必须映回真实原词（不得报 and/错位词）。"""
+    """转写侧丢弃 and 后，extra 必须映回真实原词（不得报 and/错位词）。
+    R11 WP1（§2.4.7）：默认引擎改为 units-v3——金额短语（fifteen dollars and
+    thirty cents）整体合成 m:USD:15.30，对齐为 replace 而非 insert，extra 为空；
+    旧「insert 区回映原词」语义保留在 _score_legacy（SPEAKTHREAD_SCORE_ENGINE=
+    legacy 回退路径），两套引擎分别回归。不允许为旧断言改新实现。"""
 
     def test_extra_maps_back_to_original_words(self):
-        r = lingo.score_pronunciation(
+        # legacy（回退引擎）：h_map 同步裁剪，extra 映回真实原词
+        r = lingo._score_legacy(
             "I have fifteen dollars",
             "I have fifteen dollars and thirty cents")
         self.assertEqual(r["extra"], ["thirty", "cents"])
         self.assertNotIn("and", r["extra"], "可选 and 被丢弃，不得报成多说词")
         self.assertTrue(r["numberNormalized"])
         self.assertFalse(r["exact"])
+
+    def test_v3_absorbs_amount_unit(self):
+        # v3（默认引擎）：金额整体合成，多说部分进 replace 区 → extra 为空，
+        # 但读错金额必须扣分且不得 exact（不变量 I4）
+        r = lingo.score_pronunciation(
+            "I have fifteen dollars",
+            "I have fifteen dollars and thirty cents")
+        self.assertEqual(r["extra"], [])
+        self.assertNotIn("and", r["extra"], "可选 and 被单元吸收，不得报成多说词")
+        self.assertTrue(r["numberNormalized"])
+        self.assertFalse(r["exact"])
+        self.assertLess(r["score"], 90.0, "金额读错（15.00≠15.30）必须 <90")
+        self.assertEqual(r.get("scoreEngine"), "units-v3")
 
     def test_no_number_sentence_untouched(self):
         r = lingo.score_pronunciation("I have a cat", "I have a cat")

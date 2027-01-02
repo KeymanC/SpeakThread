@@ -109,6 +109,12 @@ Step '版本一致性（check_version_consistency.py）' {
     & $py tools\check_version_consistency.py
 }
 
+# 4.9) 发布声明审计（v0.7.20，审计 E1/E2/A8：README 更新条目 ↔ RELEASE_CLAIMS.md 台账逐条对应；
+#      verified 条目证据文件存在且含测试名；pending 写明去向。退出码非 0 即失败）
+Step '发布声明审计（claim_audit.py）' {
+    & $py tools\claim_audit.py
+}
+
 # 4.6) E2E 可见性/移动/键盘（R8 WP7）：后端未启动（exit 2）→ WARN 跳过，不阻塞离线自检
 Write-Host "`n=== E2E R8（e2e_r8.py） ===" -ForegroundColor Cyan
 $e2eExit = 0

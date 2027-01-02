@@ -9,6 +9,9 @@
 // MU-3（2026-12-29 多用户隔离）：auth.js 必须最先求值——它在模块顶层包装 window.fetch
 // （注入 X-User-Token + 401 兜底），先于任何页面模块的裸 fetch。
 import { ensureAuthGate } from './core/auth.js';
+// R12（v0.7.24，§3.24.1/G1）：学习状态服务端为源——登录门完成后 hydrate
+//（服务端更新则覆盖本地；服务端空则首次上传迁移），并重放离线待同步队列。
+import { hydrateStateFromServer, replayPendingState } from './core/stateSync.js';
 import { srsDueCount, srsTable, srsRecord, buildReviewDeck, loadReview } from './services/srs.js'; // F4：replaySrsQueue 随 vocab/home 页钩子走
 import { loadLocalProgress, refreshStreak } from './services/progress.js';
 import { loadModels } from './services/models.js';
@@ -36,6 +39,7 @@ import { maybeShowOnboarding, openOnboardingNow } from './core/onboarding.js';
 
 // ---------- 页面切换（app.js:22-52 原样迁移） ----------
 import { pageHook as listeningPageHook } from './pages/listening.js'; // 2026-12-29：听读练习页（学习模块）；F4：initListeningPage 随钩子走
+import { pageHook as numbersPageHook } from './pages/numbers.js';   // v0.7.25（N1）：数字读法专项页；F4：initNumbersPage 随钩子走
 import { pageHook as backendPageHook } from './pages/backend.js';   // 2026-12-29：后台页（启动窗口隐藏后的排障入口）；F4：renderBackendPage 随钩子走
 // F4：页面自注册表——各页面模块导出 pageHook（{ id, enter }），本文件只查表分发。
 // 错误隔离口径与原 goto() 一致：单个钩子抛错只 console.error，不打断导航（G-01 双保险）。
@@ -47,6 +51,7 @@ const PAGE_HOOKS = {
   home: homePageHook,
   courses: coursesPageHook,
   listening: listeningPageHook,
+  numbers: numbersPageHook,   // v0.7.25（N1）
   backend: backendPageHook,
   settings: settingsPageHook,
 };
@@ -177,6 +182,21 @@ initShortcuts();
 // 无登录态/token 失效→弹用户选择遮罩并挂住启动序列（登录成功 reload 后重新求值）。
 // 顶层 await 在 ESM 模块里合法：后续启动序列在用户选定之前不会发任何业务请求。
 await ensureAuthGate();
+// R12（v0.7.24）：先做状态 hydrate（await——首屏渲染前完成，「清空 localStorage
+// → 刷新」后生词本/收藏/打卡/草稿/SRS 队列能直接恢复），再重放离线队列。
+// 后端离线两者都静默跳过（hydrate 返回 'none'，重放保留队列等 online）。
+await hydrateStateFromServer().catch(() => {});
+await replayPendingState().catch(() => {});
+// R12（v0.7.24，§3.24.2）：损坏自愈报告——后端本进程内若有「从备份恢复」事件，
+// 启动时 toast 告知（不泄露内部路径；/api/recovery 为私有接口，未登录不会走到这）。
+try {
+  const rr = await fetch('/api/recovery');
+  if (rr.ok) {
+    const rj = await rr.json();
+    const ev = Array.isArray(rj.recovery) ? rj.recovery : [];
+    if (ev.length) toast(`🛠 有 ${ev.length} 个数据文件已从备份自动恢复`, 'info');
+  }
+} catch (_) { /* 后端离线：静默 */ }
 
 // ---------- 启动序列（顺序与 app.js 顶层调用一致；G-01：全部依赖求值完毕后再执行） ----------
 import { toast } from './core/dom.js'; // NEW-01：hooks 的 notify 回调需要（ESM import 提升，位置无关）

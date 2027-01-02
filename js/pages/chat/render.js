@@ -148,9 +148,9 @@ export function addMsg(who, text, extra, opts = {}) {
       `<button class="mt-btn" data-mt="replay" title="重播（复用 TTS 缓存）">▶ 重播</button>` +
       `<button class="mt-btn" data-mt="slow" title="${slowPlaybackRate()}× 慢速重播">🐢 ${slowPlaybackRate()}×</button>` +
       (hasTrans ? `<button class="mt-btn" data-mt="trans">译 开</button>` : '') +
-      // round2 发音评分：非系统消息挂「跟读打分」——录音 → /api/score → 气泡内评分面板
+      // round2 转写比对评分：非系统消息挂「跟读比对」——录音 → /api/score → 气泡内评分面板
       // FIX-R5-09（v0.7.12）：STT（Whisper）未安装时不挂「🎤 跟读」——models.js 刷新状态时切 body.stt-ready
-      (opts.sys || !document.body.classList.contains('stt-ready') ? '' : `<button class="mt-btn" data-mt="shadow" title="跟读这句并打分">🎤 跟读</button>`) +
+      (opts.sys || !document.body.classList.contains('stt-ready') ? '' : `<button class="mt-btn" data-mt="shadow" title="跟读并对齐转写">🎤 跟读</button>`) +
       `<span class="speak-bars" aria-hidden="true"><i></i><i></i><i></i></span>` +
       `</div>`;
   }
@@ -202,7 +202,7 @@ export function addMsg(who, text, extra, opts = {}) {
         transBtn.textContent = on ? '译 关' : '译 开';
       });
     }
-    // round2 发音评分（跟读）：录音 → POST /api/score → 评分面板挂进本气泡
+    // round2 转写比对评分（跟读）：录音 → POST /api/score → 评分面板挂进本气泡
     const shadowBtn = tools.querySelector('[data-mt="shadow"]');
     if (shadowBtn) {
       const render = d => attachScorePanel(div.querySelector('.bubble'), d, { onRerecord: () => recordAndScore(shadowBtn, text, render) });

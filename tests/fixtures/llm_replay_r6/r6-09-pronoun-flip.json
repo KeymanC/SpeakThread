@@ -1,6 +1,6 @@
 {
   "id": "r6-09-pronoun-flip",
-  "note": "FIX-R6-02（v0.7.13）：3B 把「He suggested me to…」改成「He suggested that he…」——人称组翻转，后校验直接拒。FIX-R9-WP5（v0.7.16）：确定性规则 G6 接管此类句（suggest 不接 sb to do），改法人称正确 → verdict=issue、source=rule、verified=true",
+  "note": "FIX-R6-02（v0.7.13）：3B 把「He suggested me to…」改成「He suggested that he…」——人称组翻转，后校验直接拒。FIX-R9-WP5（v0.7.16）：确定性规则 G6 接管此类句（suggest 不接 sb to do），改法人称正确 → verdict=issue、source=rule、verified=true。R12-WP1（v0.7.23，审计 C4）：改法补 should（suggested that I should take），避免裸虚拟语气被下一轮三单规则误改",
   "endpoint": "/api/llm/grammar",
   "request": {
     "text": "He suggested me to take a rest.",
@@ -13,7 +13,7 @@
     "status": 200,
     "verdict": "issue",
     "source": "rule",
-    "corrected_equals": "He suggested that I take a rest.",
+    "corrected_equals": "He suggested that I should take a rest.",
     "verified": true,
     "llm_calls": 1
   }

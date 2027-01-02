@@ -10,10 +10,10 @@ import shutil
 import threading
 import time
 
-from common import DATA_DIR, SRS_INTERVALS, safe_unlink, ApiError  # noqa: F401,F403
+from common import DATA_DIR, SRS_INTERVALS, safe_unlink, ApiError, write_json_atomic  # noqa: F401,F403（write_json_atomic：R12 state.json/自愈原子写）
 from users import current_file, user_backups_dir  # MU-2：私有数据按用户解析路径
 
-__all__ = ['load_vocab', 'load_reviews', 'MISTAKES_MAX', 'load_mistakes', '_mistakes_due_date', 'DAILY_FILE', 'load_daily', 'today_sentence', 'BACKUP_KEEP', 'BACKUP_LOCK', 'today_date', 'load_progress', 'migrate_progress', 'backup_daily', 'load_chats', 'new_chat_id', 'CUSTOM_KINDS', 'CUSTOM_FIELDS', 'CUSTOM_TEXT_MAX', 'load_custom', 'validate_custom', 'backup_current_set', 'reset_day_if_stale', '_touch_streak', 'streak_count']
+__all__ = ['load_vocab', 'load_reviews', 'MISTAKES_MAX', 'load_mistakes', '_mistakes_due_date', 'DAILY_FILE', 'load_daily', 'today_sentence', 'BACKUP_KEEP', 'BACKUP_LOCK', 'today_date', 'load_progress', 'migrate_progress', 'backup_daily', 'load_chats', 'new_chat_id', 'CUSTOM_KINDS', 'CUSTOM_FIELDS', 'CUSTOM_TEXT_MAX', 'load_custom', 'validate_custom', 'backup_current_set', 'reset_day_if_stale', '_touch_streak', 'streak_count', 'load_user_state', 'save_user_state', 'user_state_path', 'recover_from_backups']
 
 def load_vocab():
     p = DATA_DIR / "vocab.json"
@@ -36,6 +36,9 @@ def load_reviews():
     try:
         return json.loads(f.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
+        # R12（v0.7.24）：损坏先走自愈——从 backups 找最新可解析副本回退
+        if recover_from_backups("reviews.json", lambda d: None if isinstance(d, dict) else "结构不合法"):
+            return load_reviews()
         backup = f.with_name(f.name + ".bak")
         try:
             os.replace(f, backup)
@@ -131,7 +134,7 @@ def today_sentence(sentences, day=None, offset=0):
 # 发音评分：目标句 vs 转写文本的逐词对齐打分（不依赖 LLM，纯 difflib）
 # MU-2：备份目录按用户（data/users/<uid>/backups/），见 user_backups_dir()；
 # 各私有文件的锁改用 users.user_lock(<文件名>)，不再持有全局 *_LOCK 常量
-BACKUP_KEEP = 7                               # 每日备份保留天数
+BACKUP_KEEP = 14                              # 每日备份保留天数（R12 v0.7.24：7→14，损坏自愈要可回退的现场更深）
 BACKUP_LOCK = threading.Lock()                # BE-09：每日备份串行化（多线程不再同时复制/清理备份目录）
 
 def today_date(now=None):
@@ -152,7 +155,17 @@ def load_progress(default=None, now=None):
     f = current_file("progress.json")
     if not f.exists():
         return dict(default) if default is not None else {}
-    return reset_day_if_stale(json.loads(f.read_text(encoding="utf-8-sig")), now=now)
+    try:
+        d = json.loads(f.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError:
+        # R12（v0.7.24，§3.24.2）：损坏先走自愈——从 backups 找最新可解析副本回退；
+        # 全失败才报错（原 JSONDecodeError 直抛 500，现给统一错误契约）。
+        if recover_from_backups("progress.json",
+                                lambda d: None if isinstance(d, dict) else "结构不合法"):
+            d = json.loads(f.read_text(encoding="utf-8-sig"))
+        else:
+            raise ApiError("DATA_CORRUPT", 500, "progress.json 损坏且无可恢复备份")
+    return reset_day_if_stale(d, now=now)
 
 
 def migrate_progress(data):
@@ -173,7 +186,8 @@ def migrate_progress(data):
     return data
 
 def backup_daily(tag, src_file):
-    """FIX-12：每日首次写入前备份 data/users/<uid>/backups/<tag>-YYYY-MM-DD.json，保留最近 7 天。
+    """FIX-12：每日首次写入前备份 data/users/<uid>/backups/<tag>-YYYY-MM-DD.json，保留最近 BACKUP_KEEP 天
+    （R12 v0.7.24：7→14——损坏自愈要从更深的备份里找可回退的现场）。
     调用方须持有对应文件的锁；复制失败不中断主流程（备份是尽力而为）。
     BE-09：BACKUP_LOCK 串行化——复制与保留数清理不再被多线程并发交错。
     MU-2：备份目录按当前用户解析。"""
@@ -193,7 +207,8 @@ def backup_daily(tag, src_file):
 
 def load_chats():
     """FEAT-02：读 data/users/<uid>/chats.json（调用方需持有 user_lock("chats.json")）。
-    损坏 → 备份现场后按空骨架继续（与 load_reviews 同一口径）。MU-2：路径按用户解析。"""
+    损坏 → 先尝试从备份自愈（R12 v0.7.24，§3.24.2：最新可解析副本回退）；
+    自愈失败才备份现场后按空骨架继续（与 load_reviews 同一口径）。MU-2：路径按用户解析。"""
     f = current_file("chats.json")
     if not f.exists():
         return {"schemaVersion": 1, "chats": []}
@@ -204,6 +219,10 @@ def load_chats():
         d.setdefault("schemaVersion", 1)
         return d
     except (json.JSONDecodeError, ValueError):
+        # R12（v0.7.24）：损坏先走自愈——从 backups 找最新可解析副本回退
+        if recover_from_backups("chats.json",
+                                lambda d: None if isinstance(d, dict) and isinstance(d.get("chats"), list) else "结构不合法"):
+            return load_chats()
         backup = f.with_name(f.name + ".bak")
         try:
             os.replace(f, backup)
@@ -216,6 +235,150 @@ def load_chats():
 def new_chat_id():
     """FEAT-02：归档 id（c_日期_时间_随机），前端生成或后端兜底。"""
     return "c_" + time.strftime("%Y%m%d_%H%M%S") + "_" + hashlib.md5(os.urandom(8)).hexdigest()[:6]
+
+# ----------------------------------------------------------------------
+# R12（v0.7.24，审计 §3.24.1/§3.24.2）：学习状态服务端为源 + 损坏自愈
+# ----------------------------------------------------------------------
+# state.json 白名单——只同步「学习状态」相关的浏览器侧键（wordbook/收藏/打卡/
+# SRS 队列/待同步进度/草稿/设置）。settings 可选；其余键一律不进服务端。
+STATE_FIELDS = ("wordbook", "favorites", "streak", "srsQueue",
+                "progressPending", "draft", "settings")
+STATE_MAX_BYTES = 512 * 1024      # 512 KB 上限（超限拒绝写入，防失控撑盘）
+
+
+def user_state_path():
+    """state.json 的绝对路径（data/users/<uid>/state.json）。"""
+    return current_file("state.json")
+
+
+def load_user_state():
+    """GET /api/state 的数据源：{state: {...} | None, updatedAt: <ms>}。
+    文件不存在/损坏 → state=None（前端据此判断「首次上传」）。
+    调用方须持有 user_lock("state.json")。损坏不写回——现场留给 backups。"""
+    p = user_state_path()
+    if not p.exists():
+        return {"state": None, "updatedAt": None}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and isinstance(d.get("data"), dict):
+            return {"state": d["data"], "updatedAt": d.get("updatedAt")}
+    except (json.JSONDecodeError, OSError):
+        pass
+    return {"state": None, "updatedAt": None}
+
+
+def save_user_state(state, updated_at=None):
+    """POST /api/state 落盘：校验白名单 + 大小 → 原子写。
+    返回 (ok, err)：ok=False 时 err 是给前端的错误文案。
+    调用方须持有 user_lock("state.json")。updatedAt 缺省 → 服务端毫秒时钟。"""
+    if not isinstance(state, dict):
+        return False, "state 须为对象"
+    clean = {k: state[k] for k in STATE_FIELDS if k in state}
+    try:
+        blob = json.dumps(clean, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return False, "state 含不可序列化内容"
+    if len(blob.encode("utf-8")) > STATE_MAX_BYTES:
+        return False, f"state 超过 {STATE_MAX_BYTES // 1024} KB 上限"
+    payload = {"schemaVersion": 1, "updatedAt": updated_at or int(time.time() * 1000), "data": clean}
+    try:
+        write_json_atomic(user_state_path(), payload)
+    except OSError as e:
+        return False, f"state.json 写入失败：{e}"
+    return True, None
+
+
+def _iter_backup_candidates(name):
+    """按 mtime 倒序枚举当前用户备份目录里 name 的全部副本：
+    backups/<name>-YYYY-MM-DD.json（每日备份）+ backups/*/name（现场副本）
+    + <name>.bak（load_chats/load_reviews 损坏时留的现场）。"""
+    bdir = user_backups_dir()
+    cands = []
+    if bdir.exists():
+        for f in sorted(bdir.glob(f"{name.split('.')[0]}-*.json")):
+            cands.append(f)
+        for sub in sorted(bdir.iterdir()):
+            if sub.is_dir():
+                cands.append(sub / name)
+    live = current_file(name)
+    if live.exists():
+        cands.append(live.with_name(live.name + ".bak"))
+    return [c for c in cands if c.exists()]
+
+
+def recover_from_backups(name, validate=None):
+    """损坏自愈（§3.24.2）：current_file(name) 解析失败时，从备份里找
+    最新一份「可解析且通过 validate」的副本，原子写回 current_file 并返回 True。
+    validate(data) 返回 None=通过，否则字符串原因（如结构不合法）。
+    找不到可用副本 → False（调用方按既有口径兜底：空骨架/报错）。
+    只在读损坏路径里调用——写路径永不触发（写失败由 write_json_atomic 兜住）。
+    成功后经 api.routes_get.note_recovery 记一条事件（/api/recovery 供前端 toast）。"""
+    for f in sorted(_iter_backup_candidates(name), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if validate is not None:
+            why = validate(d)
+            if why:
+                continue
+        try:
+            write_json_atomic(current_file(name), d)
+            print(f"[recover] {name} 已从备份 {f.name} 自愈（{int(f.stat().st_mtime)}）")
+            # 事件上报钩子：routes_get 已加载时记入进程内计数器（未加载 → 静默跳过）
+            try:
+                from api import routes_get as _rg
+                _rg.note_recovery(name, str(f.name))
+            except Exception:
+                pass
+            return True
+        except OSError:
+            continue
+    return False
+
+
+def list_user_backups():
+    """GET /api/backups：当前用户备份条目 {name, time(ms), size}——每日备份
+    与现场目录都列出（time 取 mtime）。按 time 倒序。"""
+    bdir = user_backups_dir()
+    out = []
+    if not bdir.exists():
+        return out
+    for f in sorted(bdir.iterdir()):
+        try:
+            st = f.stat()
+        except OSError:
+            continue
+        if f.is_dir():
+            out.append({"name": f.name + "/", "time": int(st.st_mtime * 1000), "size": None})
+        else:
+            out.append({"name": f.name, "time": int(st.st_mtime * 1000), "size": st.st_size})
+    out.sort(key=lambda x: x["time"], reverse=True)
+    return out
+
+
+def restore_backup_snapshot(dirname):
+    """POST /api/backups/restore：把 backups/<dirname>/ 里的私有文件拷回
+    current_file()。dirname 必须是已存在的现场目录（路由层已防路径穿越）。
+    返回 (restored_names, skipped)；只覆盖白名单内的私有文件名。"""
+    src = user_backups_dir() / dirname
+    if not src.is_dir():
+        return None, None
+    names = ("progress.json", "reviews.json", "chats.json", "lesson_runs.json",
+             "mistakes.json", "custom_agents.json", "weakness.json",
+             "weakness_log.json", "dict_feedback.json", "quiz_attempts.json",
+             "grammar_feedback.jsonl", "state.json")
+    restored, skipped = [], []
+    for name in names:
+        f = src / name
+        if not f.exists():
+            continue
+        try:
+            shutil.copy2(f, current_file(name))
+            restored.append(name)
+        except OSError as e:
+            skipped.append(f"{name}：{e}")
+    return restored, skipped
 
 # ------------------------------------------------------------------
 # FEAT-01（Lesson Debrief）：data/users/<uid>/lesson_runs.json

@@ -119,9 +119,10 @@ def _build_meaning(translation, is_phrasal=False):
 
 def _normalize_ipa(p):
     """R10-WP3 §4.5 音标保守规范化（构建期）：去首尾多余 '.'、ә 统一为 ə、
-    元音长号 ':' 统一为 'ː'；保留 ECDICT 重音位置，不做高风险重排。"""
+    元音长号 ':' 统一为 'ː'、ASCII 撇号重音统一为 'ˈ'（v0.7.20 与
+    backend/dict_store.py _norm_phonetic 同映射）；保留 ECDICT 重音位置，不做高风险重排。"""
     p = (p or "").strip().strip(".")
-    return p.replace("ә", "ə").replace(":", "ː")
+    return p.replace("ә", "ə").replace(":", "ː").replace("'", "ˈ")
 
 def _clean_phonetic(p):
     p = _normalize_ipa(p).strip().lstrip(",/ ").strip()

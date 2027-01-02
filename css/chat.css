@@ -129,7 +129,7 @@
   border: 1px dashed var(--line); border-radius: var(--r-sm);
   padding: 3px 8px; cursor: help;
 }
-/* FIX-R5-09（v0.7.12）：Whisper（STT）未安装时，一切「跟读打分」入口隐藏（models.js 刷新状态时切 body.stt-ready） */
+/* FIX-R5-09（v0.7.12）：Whisper（STT）未安装时，一切「跟读比对」入口隐藏（models.js 刷新状态时切 body.stt-ready） */
 body:not(.stt-ready) [data-mt="shadow"],
 body:not(.stt-ready) #btn-listen-shadow,
 body:not(.stt-ready) #daily-shadow { display: none !important; }

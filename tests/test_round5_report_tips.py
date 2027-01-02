@@ -110,7 +110,9 @@ class ReportTipsTest(unittest.TestCase):
         self.assertEqual(rep["tips"], ["「he want」→「he wants」"])
 
     def test_3_trailing_comma_reply_parses(self):
-        reply = '{"tips": ["注意第三人称单数",],}'
+        # R12-WP3（v0.7.23，审计 D1）：tip 必须接地（引用本会话纠错词），
+        # 宽容解析语义不变——换成有据条目验证尾逗号仍可解析
+        reply = '{"tips": ["he want 应为 he wants",],}'
         j, c = self._make_report(reply=reply)
         self.assertEqual(c, 200, j)
         self.assertFalse(j.get("degraded"))

@@ -42,7 +42,7 @@ const hooks = {
 };
 export function lessonModeHooks(h) { Object.assign(hooks, h || {}); }
 
-// R8 WP2：旁路刷新完成按钮门槛（目标句跟读打分后调用——gate 回调由 main.js 注入）
+// R8 WP2：旁路刷新完成按钮门槛（目标句跟读比对后调用——gate 回调由 main.js 注入）
 export function noteGateTick() { if (typeof hooks.gate === 'function') hooks.gate(); }
 
 function logTransition(from, to, extra) {

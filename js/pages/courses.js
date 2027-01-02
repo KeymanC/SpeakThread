@@ -2,6 +2,7 @@
 import { esc, hl, setHlQuery, toast } from './../core/dom.js';
 import { apiPost, TIMEOUT } from './../core/api.js'; // R8 WP2：小测提交/证据结课走统一 POST 封装
 import { safeParse, setJSON, COURSES_CACHE_KEY, FAV_KEY } from './../core/store.js';
+import { notifyStateWrite } from './../core/stateSync.js'; // R12（v0.7.24）：收藏写后防抖推服务端
 import { FALLBACK_VOCAB } from './../data/fallback-vocab.js';
 import { goto } from './../main.js';
 import { abortPendingReply, activeScene, addMsg, chatScroll, ensureSceneTab, greetFor, history, input, resetLessonPrompt, sceneChips, setLessonPrompt, syncConfigBar, syncPeerHeader } from '././chat.js';
@@ -17,10 +18,10 @@ import { ttsSpeakBtn } from './../services/tts.js';
 import { slowPlaybackRate } from './../services/settings/voice.js'; // 2026-12-30：🐢 慢速倍率走「慢速播放速度」设置（0.75×/0.5×）
 // FEAT-01：Lesson Debrief——跟读分数跟踪 / 课时记录查询 / 成果卡渲染（本模块只借函数，无求值依赖）
 import { noteLessonScore, clearScoreTrack, fetchLessonRuns, showLessonDebrief, shortDate } from './chat/lessonDebrief.js';
-import { noteGateTick } from './../services/lessonMode.js'; // R8 WP2：目标句跟读打分后刷新完成按钮门槛（lessonMode 零依赖，无环）
+import { noteGateTick } from './../services/lessonMode.js'; // R8 WP2：目标句跟读比对后刷新完成按钮门槛（lessonMode 零依赖，无环）
 
 // 2026-12-29（用户要求）：课时改为折叠卡片——默认只显示「编号 + 标题」一行，
-// 点展开图标后按「目标 / 核心句型（可朗读·可跟读打分）/ 生词（可朗读）/ 情景对话」分区呈现。
+// 点展开图标后按「目标 / 核心句型（可朗读·可跟读比对）/ 生词（可朗读）/ 情景对话」分区呈现。
 const openLessons = new Set();        // 已展开课时（courseKey:lessonIdx，跨重渲染保留）
 let openCourseKey = null;             // 当前抽屉课程 key（课程 id 优先，退回下标）
 let activeLessonEl = null;            // 当前选中的课时行（.selected 高亮）
@@ -224,6 +225,7 @@ export function favToggle(idx) {
   const i = favList.findIndex(v => String(v) === key || String(v) === String(c.idx));
   if (i >= 0) favList.splice(i, 1); else favList.push(key);
   localStorage.setItem(FAV_KEY, JSON.stringify(favList));
+  notifyStateWrite(); // R12（v0.7.24）：收藏入 /api/state 同步
   renderCoursesPage();
   // 审查修复（中）：首页推荐卡上的星同步刷新（原只刷课程页，首页星保持旧状态）
   const hc = document.getElementById('home-courses');
@@ -291,11 +293,11 @@ export function isLessonOfCourse(course, lesson) {
 }
 
 // 2026-12-29（用户要求）：课时折叠卡片——默认只显示「编号 + 标题 + 时长 + 展开图标」一行，
-// 点图标展开后按「学习目标 / 核心句型 / 生词 / 情景对话」分区呈现（含朗读与跟读打分按钮）。
+// 点图标展开后按「学习目标 / 核心句型 / 生词 / 情景对话」分区呈现（含朗读与跟读比对按钮）。
 export function lessonCardHtml(c, l, i, map, open) {
   const done = (map[String(i)] || 0) > 0;
   const key = `${courseKeyOf(c)}:${i}`;
-  // 核心句型：每句一组「朗读 🔊 / 慢速 🐢 / 跟读打分 🎤」+ 中文翻译
+  // 核心句型：每句一组「朗读 🔊 / 慢速 🐢 / 跟读比对 🎤」+ 中文翻译
   // 2026-12-30（用户要求）：courses.json 每课带 sentences_zh/words_zh/script_zh，句型/生词/对话附中文
   const sentZh = Array.isArray(l.sentences_zh) ? l.sentences_zh : [];
   const sentencesHtml = (l.sentences || []).map((s, si) =>
@@ -304,7 +306,7 @@ export function lessonCardHtml(c, l, i, map, open) {
       <span class="lesson-sent-btns">
         <button class="btn btn-ghost btn-sm l-btn" data-l-speak data-text="${esc(s)}" title="朗读这句">🔊</button>
         <button class="btn btn-ghost btn-sm l-btn" data-l-speak data-slow="1" data-text="${esc(s)}" title="按「慢速播放速度」设置慢速朗读">🐢</button>
-        <button class="btn btn-ghost btn-sm l-btn" data-l-shadow data-text="${esc(s)}" title="跟读这句并打分">🎤</button>
+        <button class="btn btn-ghost btn-sm l-btn" data-l-shadow data-text="${esc(s)}" title="跟读并对齐转写">🎤</button>
       </span>
     </div>`).join('') || '<span class="lesson-empty">—</span>';
   const wordZh = Array.isArray(l.words_zh) ? l.words_zh : [];
@@ -422,7 +424,7 @@ export function showCourseDetail(idx) {
       e.stopPropagation(); // 展开图标不触发选中逻辑
       toggle();
     });
-    // 语音：句型逐句朗读/慢速/跟读打分；生词逐词朗读
+    // 语音：句型逐句朗读/慢速/跟读比对；生词逐词朗读
     // FE-12/FE-13（pm-round3 M0/M1）：朗读按钮走 ttsSpeakBtn——
     // 合成中「合成中…」→ 播放时按钮内挂三根跳动条 → 播完/失败回落
     el.querySelectorAll('[data-l-speak]').forEach(b =>
@@ -454,7 +456,7 @@ export function showCourseDetail(idx) {
 }
 
 // R8 WP2（§2.4）：课时横幅里的「本课目标句」条（可折叠）。
-// 每句：英文 + 中文 + 🔊 朗读 + 🐢 慢速 + 🎤 跟读打分（recordAndScore + noteLessonScore——
+// 每句：英文 + 中文 + 🔊 朗读 + 🐢 慢速 + 🎤 跟读比对（recordAndScore + noteLessonScore——
 // 评分记入课时跟踪表，结束课时按钮据此组结课证据 target_attempts）。
 // 无句型数据时不渲染（返回 false）。
 function renderLessonTargets(banner, lesson) {
@@ -468,7 +470,7 @@ function renderLessonTargets(banner, lesson) {
       <span class="lt-zh">${esc(String(zh[i] || '').trim())}</span>
       <button class="btn btn-ghost btn-sm lt-btn" data-lt="speak" title="朗读">🔊</button>
       <button class="btn btn-ghost btn-sm lt-btn" data-lt="slow" title="慢速朗读">🐢</button>
-      <button class="btn btn-ghost btn-sm lt-btn" data-lt="shadow" title="跟读打分">🎤</button>
+      <button class="btn btn-ghost btn-sm lt-btn" data-lt="shadow" title="跟读比对">🎤</button>
       <span class="lt-score"></span>
     </div>`).join('');
   const wrap = document.createElement('div');
@@ -493,8 +495,8 @@ function renderLessonTargets(banner, lesson) {
     } else if (btn.dataset.lt === 'slow') {
       btn.addEventListener('click', () => ttsSpeakBtn(btn, en, { rate: slowPlaybackRate() }));
     } else {
-      // 🎤 跟读打分：结果记入课时跟踪表（noteLessonScore）——结课证据数据源；
-      // 打分后刷新完成按钮门槛（noteGateTick → session.js syncFinishGate）
+      // 🎤 跟读比对：结果记入课时跟踪表（noteLessonScore）——结课证据数据源；
+      // 比对后刷新完成按钮门槛（noteGateTick → session.js syncFinishGate）
       const render = d => {
         noteLessonScore(en, d);
         noteGateTick();
@@ -554,7 +556,7 @@ export function startLessonPractice(c, selLesson) {
     if (banner) banner.style.display = 'flex';
     if (goalEl) goalEl.textContent = `「${lesson.title}」目标：${lesson.goal} · 推荐句型：${(lesson.sentences || []).join(' / ') || '—'}`;
     // R8 WP2（§2.4 结课证据入口）：可折叠「本课目标句」条——每句 🔊 朗读 / 🐢 慢速 /
-    // 🎤 跟读打分（复用 recordAndScore + noteLessonScore → 结课 evidence.target_attempts 数据源）。
+    // 🎤 跟读比对（复用 recordAndScore + noteLessonScore → 结课 evidence.target_attempts 数据源）。
     renderLessonTargets(banner, lesson);
     // FIX-22：课时级提示同样登记进 micIdleHint，异步同步不再覆盖
     const lessonHint = `课程已就绪：${c.title} · ${lesson.title}，点击麦克风开始练习（每轮真实回复记完成本课；完成后点「结束课时」收尾）`;

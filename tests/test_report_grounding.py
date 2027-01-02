@@ -91,8 +91,10 @@ class ValidateTipsTest(unittest.TestCase):
         self.assertEqual(tips, ["he want 应为 he wants"])
 
     def test_cap_two(self):
+        # R12-WP3（v0.7.23，审计 D1）：必接地门要求非箭头 tip 引用纠错词——
+        # 用引用 he want/he wants 的三条具体建议验证「最多 2 条」封顶
         tips = routes_post.validate_llm_tips(
-            {"tips": ["建议一", "建议二", "建议三"]}, CHAT)
+            {"tips": ["多用 he wants", "注意 want 的形式", "wants 别漏 s"]}, CHAT)
         self.assertEqual(len(tips), 2)
 
     def test_overlong_tip_dropped(self):

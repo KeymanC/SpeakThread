@@ -25,10 +25,11 @@ from pathlib import Path
 
 # server.py 已把 backend/ 加入 sys.path（脚本式/包式运行皆可），按平级模块导入
 from common import SRS_INTERVALS, SSE_TOTAL_TIMEOUT, DOWNLOAD_STALE_SECONDS, write_json_atomic, safe_unlink, check_endpoint, ApiError, DownloadCorruptError, DownloadCancelledError, parse_int, parse_num, require_endpoint, validate_chat_payload, infer_backend, DATA_DIR  # noqa: F401,F403
-from users import get_user, create_user, current_uid, current_file, user_lock, uid_for_token, rename_user, UsernameTakenError, DEFAULT_UID  # noqa: F401,F403
-from store import load_vocab, load_reviews, MISTAKES_MAX, load_mistakes, _mistakes_due_date, today_date, load_progress, migrate_progress, backup_daily, load_chats, load_custom, validate_custom, backup_current_set, reset_day_if_stale, _touch_streak, load_lesson_runs, LESSON_RUNS_MAX, load_daily  # noqa: F401,F403
-from lingo import _norm_sentence, score_pronunciation, clean_transcript, grammar_rules, normalize_sentence, apply_grammar_fixes, llm_correction_reasonable, merge_grammar, build_issue_lines, synthesize_detail_from_better, build_template_tips, canonical_why, GRAMMAR_MAX_CHARS, correction_is_copy_paste, fix_is_noop_copy, close_rules, post_check_correction, guard_chat_reply, _CHAT_GUARD_ON, _CHAT_GUARD_METRICS, temporal_conflict  # noqa: F401,F403  （FIX-R6-01/02：规则收敛 + 确定性后校验；FIX-R7-08：对话护栏；FIX-R9-WP7：护栏计数；R10-WP2：时间冲突上下文校验）
+from users import get_user, create_user, current_uid, current_file, user_lock, uid_for_token, rename_user, UsernameTakenError, DEFAULT_UID, user_backups_dir  # noqa: F401,F403（R12 v0.7.24：备份现场目录）
+from store import load_vocab, load_reviews, MISTAKES_MAX, load_mistakes, _mistakes_due_date, today_date, load_progress, migrate_progress, backup_daily, load_chats, load_custom, validate_custom, backup_current_set, reset_day_if_stale, _touch_streak, load_lesson_runs, LESSON_RUNS_MAX, load_daily, save_user_state, restore_backup_snapshot  # noqa: F401,F403（R12 v0.7.24：state 落盘/备份恢复）
+from lingo import _norm_sentence, score_pronunciation, clean_transcript, grammar_rules, normalize_sentence, apply_grammar_fixes, llm_correction_reasonable, merge_grammar, build_issue_lines, synthesize_detail_from_better, build_template_tips, canonical_why, GRAMMAR_MAX_CHARS, correction_is_copy_paste, fix_is_noop_copy, close_rules, post_check_correction, guard_chat_reply, _CHAT_GUARD_ON, _CHAT_GUARD_METRICS, temporal_conflict, enforce_issue_invariant  # noqa: F401,F403  （FIX-R6-01/02：规则收敛 + 确定性后校验；FIX-R7-08：对话护栏；FIX-R9-WP7：护栏计数；R10-WP2：时间冲突上下文校验；R11-WP2：issue 不变量守卫）
 from jsonutil import extract_json_object  # FIX-R3-01/02：宽容 JSON 提取
+from report_tips import finalize_report_tips  # R11-WP7（评审 R11-P2-02）：复盘 tips 降级口径收敛（纯函数）
 from models import MODELS, DOWNLOADS, DOWNLOADS_LOCK, STT_FW_NAMES, stt_dir, stt_model_ready, model_local_path, parse_size_bytes, download_space_guard, expected_download_bytes, http_forward, download_file, hf_mirror, tts_voice_urls, find_tts_voice, TTS_VOICE_FILES  # noqa: F401,F403
 from ai import llm_chat, _STT_INFER_LOCK, get_whisper, _tts_cache_key, tts_cache_get, tts_cache_put, get_piper  # noqa: F401,F403
 from model_runtime import check_local_model_guard  # M-04：本地模型守卫（LLM 入口共用）
@@ -42,6 +43,28 @@ _GRAMMAR_METRICS = {"clean": 0, "issue": 0, "unverified": 0, "llm_error": 0, "gu
                     "verify_rejected": 0,   # FIX-R5-02（v0.7.12）：LLM 改法二段核验没通过（没把握 → 不纠）
                     "postcheck_rejected": 0,  # FIX-R6-02（v0.7.13）：确定性后校验没通过（人称翻转/完成时+ago 等）
                     "since": time.strftime("%Y-%m-%d %H:%M:%S")}
+
+# v0.7.25（审计 N4，§3.25）：诊断指标——进程内计数器（不持久化；/api/health metrics 读取）
+#   report_tips：复盘 tips 降级次数 + 按原因分布（LLM_UNAVAILABLE / LLM_OUTPUT_UNPARSEABLE / LLM_TIPS_REJECTED）
+#   dict_sentenceSense：语境选义来源分布（hint=离线规则 / llm=模型选义 / default=兜底第一义项）
+_REPORT_TIPS_METRICS = {"degraded": 0, "byReason": {}}
+_DICT_SENSE_METRICS = {"hint": 0, "llm": 0, "default": 0}
+
+
+def _note_report_tips_outcome(degraded, reason):
+    """复盘 tips 降级入账（/api/chats/{id}/report 主流程调用；纯计数，不影响响应）。"""
+    if degraded:
+        _REPORT_TIPS_METRICS["degraded"] += 1
+        r = str(reason or "").strip() or "UNKNOWN"
+        _REPORT_TIPS_METRICS["byReason"][r] = _REPORT_TIPS_METRICS["byReason"].get(r, 0) + 1
+
+
+def _note_dict_sense_outcome(src):
+    """语境选义来源入账（查词主流程调用；src 为 pick_sense_index 的 src 出参 dict）。"""
+    if isinstance(src, dict):
+        k = str(src.get("source") or "").strip()
+        if k in _DICT_SENSE_METRICS:
+            _DICT_SENSE_METRICS[k] += 1
 
 
 # ----------------------------------------------------------------------
@@ -123,6 +146,8 @@ _TIP_META = re.compile(
     re.IGNORECASE)
 _TIP_ARROW_STRICT = re.compile(r"^[「\"'“]?(.+?)[」\"'”]?\s*(?:→|->|=>)\s*[「\"'“]?(.+?)[」\"'”]?$")
 _TIP_ARROW_NORMALIZED = re.compile(r"^「(.+?)」\s*(?:→|->|=>)\s*「(.+?)」$")
+# R12-WP3（v0.7.23，审计 D1）：断言词——含这些词的 tips 走既有「有出处」校验，不走必接地门
+_TIP_ASSERTIVE = ("错误", "应为", "写错", "拼错")
 
 
 def _normalize_tip(t):
@@ -171,6 +196,16 @@ def validate_llm_tips(parsed, chat):
             continue
         if any(k in t for k in empty_advice):
             continue
+        # R12-WP3（v0.7.23，审计 D1）：「必接地」门——非箭头式、非错误断言的建议必须
+        # 引用本会话的纠错或新学词汇（≥3 字符英文词），否则是编造 → 丢弃
+        # （真机案例：会话零纠错，3B 却输出「cookie 可以省略」——cookie 只在对话里出现、从未被纠正）
+        if not _arrow_parts(t) and not any(k in t for k in _TIP_ASSERTIVE):
+            _toks = [w for w in re.findall(r"[a-z]{3,}", t.lower())]
+            _ground = [b for b in fix_befores + fix_afters if len(b) >= 3] \
+                + [str(x).strip().lower() for x in (chat.get("newWords") or [])
+                   if len(str(x).strip()) >= 3]
+            if not any(w == g or _has_phrase(g, w) for g in _ground for w in _toks):
+                continue
         # FIX-R5-05（v0.7.12，评审 P1-2）①：引号里出现中文 → 必是编造（学生说英文，中文短语不可能有出处）
         _quoted = re.findall(r"[「\"'“]([^」\"'”]{1,20})[」\"'”]", raw)
         if any(re.search(r"[\u4e00-\u9fff]", q) for q in _quoted) and not _arrow_parts(t):
@@ -216,6 +251,20 @@ def validate_llm_tips(parsed, chat):
         seen.add(t)
         good_tips.append(t)
     return good_tips[:2]
+
+
+def _ensure_detail_why(detail):
+    """R12-WP3（v0.7.23，审计 C3）：why 全量兜底——issue 响应的 detail[] 不得有空理由。
+    空/纯空白 → canonical_why 已知模式模板；仍为空 → 中性模板（与 sanitize_why 口径一致）。
+    就地修改每条 dict（调用方传入已组装的 merged 列表）。"""
+    for s in detail or []:
+        w = str(s.get("why") or "").strip()
+        if not w:
+            w = canonical_why(s.get("fragment"), s.get("fix"), "")
+        if not w:
+            fx = str(s.get("fix") or "").strip()
+            w = f"建议改为「{fx}」，请对照标准说法朗读记忆" if fx else "请对照标准说法朗读记忆"
+        s["why"] = w
 
 
 def _post_login(self, path, raw):
@@ -306,6 +355,9 @@ def _post_progress(self, path, raw):
         listen_done = parse_int(payload, "listen_done", 0, 0, 500)
         listen_cat = payload.get("listen_cat")
         listen_reset_best = payload.get("listen_reset_best", False)
+        # v0.7.25（N1 读数字专项）：数字专项掌握度独立清除位（不复用 listen_reset_best，
+        # 免得重置听读掌握度时把数字专项成绩一并清掉）
+        num_reset_best = payload.get("num_reset_best", False)
         if listen_best is not None:
             if not (isinstance(listen_best, dict)
                     and isinstance(listen_best.get("id"), str) and 0 < len(listen_best["id"].strip()) <= 64
@@ -468,6 +520,9 @@ def _post_progress(self, path, raw):
                 data["secs"] = round(data.get("secs", 0) + max(secs, 0.0), 2)
             if listen_reset_best:
                 best = {}
+            # v0.7.25（N1）：数字专项掌握度独立清除（id 前缀 num-，与听读句 id 不冲突）
+            if num_reset_best:
+                best = {k: v for k, v in best.items() if not str(k).startswith("num-")}
             def _lb_upsert(sid, score):
                 sid = str(sid).strip()[:64]
                 score = max(0, min(100, int(score)))
@@ -666,10 +721,19 @@ def _post_llm_grammar(self, path, raw):
                 for s in synth:
                     s["why"] = canonical_why(s.get("fragment"), s.get("fix"), "")
                 merged = synth
+                # R11-WP2（评审 R11-P0-02）：明细合成出来要真正改得到句子上——
+                # apply 后与原文相同（实锤路径）→ 整句兜底，不再发「issue 但没改」
+                corrected_try = apply_grammar_fixes(text, synth)
+                if corrected_try.strip().lower() == normalize_sentence(text).strip().lower():
+                    whole_sentence, merged = True, []
+                else:
+                    corrected = corrected_try
             else:
                 whole_sentence = True
             from_better = True
             verdict = "issue"
+            if whole_sentence:
+                corrected = better
     elif llm_ok and llm_said_correct is True:
         verdict, checked = "clean", True
 
@@ -723,11 +787,14 @@ def _post_llm_grammar(self, path, raw):
     elif whole_sentence:
         corrected = better
     # FIX-R6-02：整句 better（from_better / whole_sentence）也过后校验——不过则连展示也不给
+    # R11-WP2（评审 R11-P0-02）：同时校验「最终要发出去的句子」（corrected 或 better）
     if (whole_sentence or from_better) and not rule_detail and better:
         pc_ok, pc_reason = post_check_correction(text, better, None)
-        if not pc_ok:
+        final = corrected or better
+        pc_ok2, pc_reason2 = post_check_correction(text, final, None)
+        if not (pc_ok and pc_ok2):
             _GRAMMAR_METRICS["postcheck_rejected"] = _GRAMMAR_METRICS.get("postcheck_rejected", 0) + 1
-            print(f"[grammar] postcheck rejected ({pc_reason}) on better: {text!r} -> {better!r}")
+            print(f"[grammar] postcheck rejected on better/final ({pc_reason or pc_reason2}): {text!r} -> {final!r}")
             better, whole_sentence, merged, corrected = "", False, [], ""
     if not merged and not whole_sentence:
         corrected = ""
@@ -757,6 +824,18 @@ def _post_llm_grammar(self, path, raw):
         verified = bool(verified_llm)
     else:
         verified = False
+    # R11-WP2（评审 R11-P0-02）：响应前不变量守卫——verdict=issue 必须给出与原文
+    # 不同的 corrected（否则整句兜底 / 降级 unverified）；「宁可不纠，不可撒谎」
+    verdict, corrected, merged, whole_sentence = enforce_issue_invariant(
+        text, verdict, corrected, better, merged, whole_sentence)
+    # R12-WP3（v0.7.23，审计 C3）：why 全量兜底——issue 响应的 detail[] 不得有空理由
+    _ensure_detail_why(merged)
+    checked = bool(checked or merged or whole_sentence)
+    if verdict == "unverified":
+        checked = False   # 降级后不再声称「已检查」
+    # 开发期断言：守卫之后 issue+原文 unchanged 不可能出现；万一出现只打日志不 500
+    if verdict == "issue" and normalize_sentence(corrected).lower() == normalize_sentence(text).lower():
+        print(f"[grammar][INVARIANT-VIOLATION] issue with unchanged corrected: {text!r}")
     resp = {
         # FIX-R3-01：correct 语义收紧为 verdict=="clean"——「没查出问题」不再等同于「表达正确」
         "correct": verdict == "clean",
@@ -1407,11 +1486,20 @@ def _post_chats_report(self, path, raw):
         endpoint = require_endpoint(payload)
     except ApiError as e:
         return self.send_json(e.to_dict(), e.status)
+    # R11-WP7（评审 R11-P2-02）：可选 body {"force": true} —— 已有 report 也重跑 LLM
+    # （前端「模板兜底 · 可重试」按钮用）；默认 false 保持幂等
+    force = bool(payload.get("force")) if isinstance(payload, dict) else False
     with user_lock("chats.json"):
         d = load_chats()
         chat = next((c for c in d["chats"] if c.get("id") == cid), None)
         if not chat:
             return self.send_json({"error": f"找不到归档 {cid}", "code": "NOT_FOUND"}, 404)
+        # 幂等护栏：已有 report 且未要求 force → 直接返回现成的（不重复调 LLM）
+        if chat.get("report") and not force:
+            rep = chat["report"]
+            return self.send_json({"ok": True, "report": rep,
+                                   "degraded": bool(rep.get("degraded")),
+                                   "reason": rep.get("reason") or ""})
     # 摘要素材：最近 12 条消息 + 纠错 + 新词
     digest = "\n".join(
         f"{'学生' if m.get('role')=='user' else 'AI'}: {str(m.get('text') or '')[:200]}"
@@ -1436,6 +1524,10 @@ def _post_chats_report(self, path, raw):
         "the tips are about HOW the student said it, never about WHAT to talk about next.\n"
         "2c. Each tip must make a DIFFERENT point: if two tips would carry the same meaning "
         "(even in different words), keep only the clearer one.\n"
+        # R12-WP3（v0.7.23，审计 D1）：防编造——只允许引用纠错表与新词表
+        "2d. ONLY reference items from the correction list and the new-words list. "
+        "A word that merely appears in the dialogue but was NOT corrected is NOT a valid "
+        "tip source — never invent usage or omission advice about it.\n"
         "3. NEVER give empty advice such as 「多练习」「使用完整表达」「多说英语」. "
         "If the correction list is empty and there is no concrete point, return {\"tips\": []}.\n"
         "4. At most 2 tips. Reply in Simplified Chinese.")
@@ -1444,47 +1536,59 @@ def _post_chats_report(self, path, raw):
                     f"本会话新学词汇：{words_txt or '无'}")
     fact_summary = build_fact_summary(chat)
 
-    def _call_llm_once(extra=""):
+    def _call_llm_once(extra="", temperature=0.2):
         return llm_chat(endpoint, payload.get("backend"),
                         payload.get("model", "qwen2.5-3b"), [
             {"role": "system", "content": system},
             {"role": "user", "content": user_content + extra},
-        ], temperature=0.2, timeout=60, max_tokens=200)
+        ], temperature=temperature, timeout=60, max_tokens=200)
 
     # FIX-R5-05（v0.7.12，评审 P1-2）：纠错为空的会话不再调 LLM 出 tips——
     # 真机实测空会话第 1 次编出「「去健身房」比「去 gym」更地道」、第 2 次又变 []（不确定即编造）。
     # 没有可引用的纠错素材 = 没有可说的点 → 确定性返回空（tipsSource:"none"，degraded:false）
     _fix_list = [f for f in (chat.get("fixes") or []) if isinstance(f, dict) and (f.get("before") or f.get("after"))]
-    # FIX-R3-02：宽容解析 + 解析失败重试一次 + 模板兜底（tips 永不为空数组，除非确实无素材）
+    # R11-WP7（评审 R11-P2-02）：降级口径收敛——finalize_report_tips 保证
+    # tipsSource != "llm" ⇔ degraded=true ⇔ reason 为枚举（旧版 validator 拒空时
+    # degraded=false 且无 reason，前端无法区分 AI 建议与模板兜底）。
+    # 重试一次：LLM 调用失败或输出不可解析 → temperature=0.1 再试；仍失败才降级。
+    # 信封口径：降级一律 tipsSource="template"（前端按 reason 展示诊断并给重试入口；
+    # 历史值 "none" 仅在「无纠错素材、未走 LLM」的 no_fixes 场景保留）。
     tips, tips_source, degraded, reason = [], "none", False, ""
     if not _fix_list:
-        reason = "no_fixes"          # 没素材 → 不调 LLM，也不算降级
+        reason = "no_fixes"          # 没素材 → 不调 LLM，也不算降级（历史口径，保持兼容）
     else:
+        llm_obj = None
         try:
-            parsed = extract_json_object(_call_llm_once())
-            if parsed is None:
-                # 重试一次：加一句强约束
-                parsed = extract_json_object(_call_llm_once(
-                    "\n\n只输出一个 JSON 对象，不要 markdown，不要解释，不要尾随逗号。"))
-            if parsed is None:
-                raise ValueError("LLM_OUTPUT_UNPARSEABLE")
-            tips = validate_llm_tips(parsed, chat)
-            if tips:
-                tips_source = "llm"
+            llm_obj = extract_json_object(_call_llm_once())
+            if llm_obj is None:
+                # 重试一次：加一句强约束 + 更低 temperature（FIX-R3-02 沿用；R11-WP7 收紧温度）
+                llm_obj = extract_json_object(_call_llm_once(
+                    "\n\n只输出一个 JSON 对象，不要 markdown，不要解释，不要尾随逗号。",
+                    temperature=0.1))
         except Exception as e:
-            degraded, reason = True, str(e)[:200]
-            print(f"[report] llm degraded: {type(e).__name__}: {e}")
-    if not tips:
-        tpl = build_template_tips(chat)
-        if tpl:
-            tips, tips_source = tpl, "template"
+            print(f"[report] llm call failed: {type(e).__name__}: {e}")
+            llm_obj = None
+        # finalize 的降级形态：([] , "template", True, 枚举 reason)——r1 缺陷（degraded=false
+        # 且无 reason）在此收敛；LLM 成功产出则 ("llm", False, None)
+        if llm_obj is None:
+            tips, tips_source, degraded, reason = [], "template", True, "LLM_UNAVAILABLE"
         else:
-            tips_source = "none"
+            tips, tips_source, degraded, reason = finalize_report_tips(
+                True, llm_obj, lambda raw: validate_llm_tips({"tips": raw}, chat))
+            # 信封口径：未降级时 reason 统一为空串（文档契约 reason != null 指降级时非空）
+            if not degraded:
+                reason = ""
+    # v0.7.25（审计 N4）：降级统计入诊断指标（no_fixes 不算降级，不计）
+    _note_report_tips_outcome(degraded, reason)
+    if not tips:
+        # 模板兜底只补 tips 内容；来源/降级口径保持上面的收敛结果
+        # （degraded=false 时 tipsSource 维持 llm/none 语义；degraded=true 时维持 "template"）
+        tips = build_template_tips(chat) or tips
     report = {
         "factSummary": fact_summary,          # 新：确定性摘要（永不失败）
         "summary": fact_summary,              # 兼容旧字段（旧前端读 summary）
         "tips": tips,                         # LLM 建议或确定性模板兜底
-        "tipsSource": tips_source,            # llm | template | none
+        "tipsSource": tips_source,            # llm | template | none（R11-WP7：降级收敛为 template+degraded）
         "degraded": degraded,
         "reason": reason,
         "generatedAt": int(time.time() * 1000),
@@ -1527,6 +1631,59 @@ def _restore_wrap_list(value, keys, warnings, label):
             warnings.append(f"{label} 剔除了 {len(value) - len(good)} 条非对象记录")
         return {keys: good}
     raise ValueError(f"{label} 须为对象或数组")
+
+
+def _post_state(self, path, raw):
+    """R12（v0.7.24，审计 §3.24.1/G1）：学习状态服务端为源——
+    POST /api/state {state: {...}, updatedAt: <ms>} → 白名单/大小校验 →
+    user_lock("state.json") + 原子写 → {ok, updatedAt}。
+    冲突口径：updatedAt 新者胜（前端负责合并，服务端只收当前快照）。"""
+    try:
+        payload = self._read_json_body(raw)
+    except ApiError as e:
+        return self.send_json(e.to_dict(), e.status)
+    if not isinstance(payload, dict):
+        return self.send_json({"error": "请求体须为对象", "code": "INVALID_BODY"}, 400)
+    state = payload.get("state")
+    if not isinstance(state, dict):
+        return self.send_json({"error": "state 须为对象", "code": "INVALID_FIELD", "field": "state"}, 400)
+    updated_at = payload.get("updatedAt")
+    if updated_at is not None:
+        try:
+            updated_at = int(updated_at)
+        except (TypeError, ValueError):
+            return self.send_json({"error": "updatedAt 须为毫秒整数", "code": "INVALID_FIELD", "field": "updatedAt"}, 400)
+    with user_lock("state.json"):  # save_user_state 要求调用方持锁（R12 文档口径）
+        ok, err = save_user_state(state, updated_at)
+    if not ok:
+        return self.send_json({"error": err, "code": "INVALID_STATE"}, 400)
+    return self.send_json({"ok": True, "updatedAt": updated_at})
+
+
+def _post_backups_restore(self, path, raw):
+    """R12（v0.7.24，审计 §3.24.2）：从备份现场恢复——
+    POST /api/backups/restore {name} → name 须是 backups/ 下已存在的现场目录
+    （防路径穿越：不含路径分隔符、不以 . 开头、目录实际存在）→ 先留 pre-restore
+    现场再逐文件拷回 → {ok, restored, skipped, backup}。"""
+    try:
+        payload = self._read_json_body(raw)
+    except ApiError as e:
+        return self.send_json(e.to_dict(), e.status)
+    if not isinstance(payload, dict):
+        return self.send_json({"error": "请求体须为对象", "code": "INVALID_BODY"}, 400)
+    name = str(payload.get("name") or "").strip()
+    # 防路径穿越：只认单层目录名（无 / \ .. 与点段）
+    if not name or "/" in name or "\\" in name or ".." in name or name.startswith("."):
+        return self.send_json({"error": "非法的备份条目名", "code": "INVALID_FIELD", "field": "name"}, 400)
+    src = user_backups_dir() / name
+    if not src.is_dir():
+        return self.send_json({"error": f"找不到备份 {name}", "code": "NOT_FOUND"}, 404)
+    # 先留当前现场（恢复出错还能再退回去）
+    pre = backup_current_set(f"pre-backup-restore-{time.strftime('%Y%m%d-%H%M%S')}")
+    restored, skipped = restore_backup_snapshot(name)
+    if restored is None:
+        return self.send_json({"error": f"找不到备份 {name}", "code": "NOT_FOUND"}, 404)
+    return self.send_json({"ok": True, "restored": restored, "skipped": skipped, "backup": pre})
 
 
 def _post_restore(self, path, raw):
@@ -2015,7 +2172,7 @@ _DEFINE_WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\- ]{0,38}")
 
 # FIX-R9-WP4（v0.7.16）：词形还原表/函数挪到 backend/dict_store.py（离线词典共用），
 # 这里 import 回来保持模块命名空间不变（tests/test_define_lemma_r7.py 经 self.rp 访问）。
-from dict_store import DICT_STORE_ENABLED as _DICT_STORE_ENABLED, lookup as _dict_lookup, _lemma_candidates, _morphology  # noqa: E402,F401  （R10-WP3：morphology 供 define 返回词形标注）
+from dict_store import DICT_STORE_ENABLED as _DICT_STORE_ENABLED, lookup as _dict_lookup, lookup_override_candidates as _dict_lookup_override, _lemma_candidates, _morphology, pick_sense_index as _pick_sense_index  # noqa: E402,F401  （R10-WP3：morphology 供 define 返回词形标注；R11-WP3：pick_sense_index 语境选义；v0.7.22：lookup_override_candidates 供人工审校抢先）
 
 # R10-WP3 §4.2：vocab.json 精确索引（原词命中阶段）。首次用到时懒建；
 # DATA_DIR 由 users.py 按请求解析（pytest 会话隔离重定向到临时目录），
@@ -2037,6 +2194,37 @@ def _vocab_idx():
 def _looks_like_ipa(s):
     return bool(re.fullmatch(r"/[^/]{2,60}/", (s or "").strip()))
 
+
+_POS_PREFIX_RE = re.compile(r"^(?:n|v|adj|adv|prep|pron|conj|art|num|int|modal)\.")
+
+
+def _validate_idiom_meaning(word, meaning):
+    """R11-WP3 §4.3 Step C：词条含空格（习语）时，meaning 必须是整体习语义
+    （含「习语」）——逐词词性拆解（「n. 件」这类单字拆解义项 / ≤3 义项全带词性前缀）
+    视为不可用，宁可返回「未查到可靠释义」，不把错误拆解发给用户。"""
+    if " " not in (word or "").strip():
+        return True
+    m = (meaning or "").strip()
+    if not m:
+        return False
+    if "习语" in m:
+        return True
+    segs = [s.strip() for s in re.split(r"[；;]", m) if s.strip()]
+    # 义项里出现单个汉字的「n. X」拆解 → 不可用（「n. 件」这类）
+    for s in segs:
+        if _POS_PREFIX_RE.match(s) and len(s.split(".", 1)[1].strip()) == 1:
+            return False
+    # ≥2 个义项且全带词性前缀、每个义项都是 ≤4 字短释义 → 逐词拆解形态 → 不可用
+    # （单义项整体释义如「adv. 怎么样」是合法短语释义，放行——test_six_words_goes_through 契约）
+    if len(segs) >= 2 and all(_POS_PREFIX_RE.match(s) and len(s.split(".", 1)[1].strip()) <= 4 for s in segs):
+        return False
+    return True
+
+
+def _split_senses(meaning):
+    """R11-WP3 §4.3 Step A：按「；/;」拆义项、保序去空——senses 新字段与 meaning 并存（向后兼容）。"""
+    return [s.strip() for s in re.split(r"[；;]", meaning or "") if s.strip()]
+
 def _define_example_ok(word, example):
     """FIX-R2-03：例句必须包含该词（允许词形变化：取词干前缀匹配）。"""
     if not example:
@@ -2046,6 +2234,23 @@ def _define_example_ok(word, example):
         return False
     stem = w[:max(3, len(w) - 2)]           # resilient → resili（匹配 resilience/resilient）
     return re.search(r"\b" + re.escape(stem), example.lower()) is not None
+
+
+def _llm_pick_sense(endpoint, backend, model, word, senses, sentence):
+    """R11-WP3 §4.3 Step B：让 LLM 在「词典候选」里选义，而不是让它写释义。
+    只给候选编号列表，要求输出 {"index": N}；解析失败/异常向上抛 →
+    pick_sense_index 统一回退 0。绝不接受候选之外的义项。"""
+    listing = "\n".join(f"{i}. {s}" for i, s in enumerate(senses))
+    reply = llm_chat(endpoint, backend, model, [
+        {"role": "system", "content": "你是词典义项选择器。用户给出词条、义项候选列表和语境句，"
+             "请选择语境中最贴切的义项编号。只回复 JSON：{\"index\": 数字}，不要其他文字。"},
+        {"role": "user", "content": f"Word: {word}\nSenses:\n{listing}\nContext: {sentence}"},
+    ], temperature=0.0, timeout=5.0, max_tokens=16)
+    obj = _extract_first_json_obj(reply) or {}
+    idx = obj.get("index")
+    if isinstance(idx, str) and idx.isdigit():
+        idx = int(idx)
+    return idx if isinstance(idx, int) else None
 
 def _post_llm_define(self, path, raw):
     try:
@@ -2057,20 +2262,54 @@ def _post_llm_define(self, path, raw):
     if isinstance(guard, dict):
         return self.send_json(guard, 409)
     word = (payload.get("word") or "").strip()
-    if not word or len(word) > 40:
-        return self.send_json({"error": "word 缺失或过长", "code": "INVALID_FIELD", "field": "word"}, 400)
+    if not word or len(word) > 80:
+        return self.send_json({"error": "word 缺失或过长（≤80 字符）", "code": "INVALID_FIELD", "field": "word"}, 400)
     # FIX-R4-04（v0.7.12，评审 P0-3）：只接受英文单词/短语（字母、空格、连字符、撇号）；
     # FIX-R7-06（v0.7.14）：词数上限 6（点词查词常查到短语，≤3 词把常见短语挡在门外）
+    # v0.7.22（审计 B3）：上限放宽到 10 词且 ≤80 字符（长习语可查）
+    # v0.7.22（审计 B3）：词数上限 6→10（≤80 字符由下面的长度校验兜底）——
+    # 「let the cat out of the bag」这类长习语不再被 400 挡在门外
     folded = _fold_word(word)
-    if not _DEFINE_WORD_RE.fullmatch(folded) or len(folded.split()) > 6:
-        return self.send_json({"error": "只能查英文单词或短语（≤6 个词）",
+    if not _DEFINE_WORD_RE.fullmatch(folded) or len(folded) > 80 or len(folded.split()) > 10:
+        return self.send_json({"error": "只能查英文单词或短语（≤10 个词且 ≤80 字符）",
                                "code": "INVALID_FIELD", "field": "word"}, 400)
     # R10-WP3 §4.2 三阶段查词（修复「relieved 先命中 relieve 的动词义」）：
+    #   ⓪ 人工审校覆盖（overrides.json，v0.7.22 审计 B1）——审校义项永远最高优先
     #   ① 原词精确（vocab 词条 / glossary 短语 / 离线词典原词条 + 项目短语补丁）
     #   ② 短语变体（goes off→go off、making up→make up）
     #   ③ lemma 还原（ate→eat、went→go）——仅在①②无结果时使用
     # 人工词库的精确词条仍优先于离线词典；lemma 模糊命中不得覆盖离线词典的原词形条目
     # （离线词典命中由 dict_store.lookup 内部三阶段保证，这里只负责 vocab/glossary 两级）
+    # v0.7.22（审计 B1）：overrides 抢在 vocab/glossary 之前——人工审校的 check/spring/
+    # light/left/ran 不再被 ECDICT 裁剪表抢先答错（lookup_override_candidates 含词形还原，
+    # ran→run 也能命中）；source="offline_dict" 复用前端既有来源标签「离线词典」，
+    # 命中词≠查询词时回传 lemma/morphology 供「原形：xxx」标注
+    if _DICT_STORE_ENABLED:
+        _ov_hit = _dict_lookup_override(folded)
+        if _ov_hit:
+            _mw = _ov_hit.get("matchedWord") or folded
+            _senses = _split_senses(_ov_hit["m"])
+            _ov_resp = {"found": True, "word": word,
+                        "matchedWord": _mw,
+                        "lemma": _mw if _mw != folded else "",
+                        "morphology": _morphology(folded, _mw),
+                        "phonetic": _ov_hit.get("p", ""),
+                        "meaning": _ov_hit.get("m", ""),
+                        "example": _ov_hit.get("e", ""),
+                        "senses": _senses,
+                        "source": "offline_dict"}
+            # 与 gz 词典同口径的语境选义（多义项 + 有句子 → LLM 只在候选里选义）
+            _sent = (payload.get("sentence") or "").strip()[:300]
+            if _sent and len(_senses) > 1:
+                _src = {}  # v0.7.25（审计 N4）：选义来源出参 → metrics 计数
+                _idx = _pick_sense_index(folded, _senses, _sent,
+                                         lambda w, ss, s: _llm_pick_sense(endpoint, payload.get("backend"),
+                                                                          payload.get("model", "qwen2.5-3b"), w, ss, s),
+                                         src=_src)
+                _note_dict_sense_outcome(_src)
+                if _idx >= 0:
+                    _ov_resp["sentenceSense"] = {"index": _idx, "text": _senses[_idx]}
+            return self.send_json(_ov_resp)
     _vi = _vocab_idx()
     _exact = _vi.get(folded)
     if _exact:
@@ -2101,14 +2340,30 @@ def _post_llm_define(self, path, raw):
     if _DICT_STORE_ENABLED:
         _hit = _dict_lookup(folded)
         if _hit:
-            return self.send_json({"found": True, "word": word,
-                                   "matchedWord": _hit.get("matchedWord", word),
-                                   "lemma": _hit.get("lemma", ""),
-                                   "morphology": _hit.get("morphology", ""),
-                                   "phonetic": _hit["phonetic"],
-                                   "meaning": _hit["meaning"],
-                                   "example": _hit.get("example", ""),
-                                   "source": "offline_dict"})
+            # R11-WP3 §4.3 Step A：义项不截断——按「；」拆成 senses 数组（保序），meaning 原串保留
+            _senses = _split_senses(_hit["meaning"])
+            _resp = {"found": True, "word": word,
+                     "matchedWord": _hit.get("matchedWord", word),
+                     "lemma": _hit.get("lemma", ""),
+                     "morphology": _hit.get("morphology", ""),
+                     "phonetic": _hit["phonetic"],
+                     "meaning": _hit["meaning"],
+                     "example": _hit.get("example", ""),
+                     "senses": _senses,
+                     "source": "offline_dict"}
+            # Step B：多义项 + 给了句子 → LLM 只在候选里选义（绝不接受候选之外的释义）；
+            # 超时/失败/越界 → pick_sense_index 回退 0（第一义项）
+            _sent = (payload.get("sentence") or "").strip()[:300]
+            if _sent and len(_senses) > 1:
+                _src = {}  # v0.7.25（审计 N4）：选义来源出参 → metrics 计数
+                _idx = _pick_sense_index(folded, _senses, _sent,
+                                         lambda w, ss, s: _llm_pick_sense(endpoint, payload.get("backend"),
+                                                                          payload.get("model", "qwen2.5-3b"), w, ss, s),
+                                         src=_src)
+                _note_dict_sense_outcome(_src)
+                if _idx >= 0:
+                    _resp["sentenceSense"] = {"index": _idx, "text": _senses[_idx]}
+            return self.send_json(_resp)
     # 1.8) R10-WP3 §4.2 ③：vocab 词形还原候选（ate→eat、bought→buy…）仅在精确命中
     #      全部落空后才使用（旧版候选混在①里 → relieved 被 relieve 的动词义抢占）
     for _cand in _lemma_candidates(folded):
@@ -2139,6 +2394,7 @@ def _post_llm_define(self, path, raw):
         return self.send_json({**_hit[1], "cached": True})
     # 2) LLM：只回 JSON；先自查「这不是一个真实存在的英文词」→ {not_word:true}
     sentence = (payload.get("sentence") or "").strip()[:300]
+    _is_idiom = " " in folded
     system = ("You are an English dictionary for language learners. Reply ONLY with a JSON "
               "object, no other text: {\"phonetic\": \"/…/\", \"meaning\": \"词性. 中文释义\", "
               "\"example\": \"一句自然的英文例句\"}. phonetic 为与 word 对应的标准国际音标（含斜杠）；"
@@ -2148,6 +2404,12 @@ def _post_llm_define(self, path, raw):
               "example 必须真实包含该词；给了 context 时另造新例句，不要回显原句。"
               "If the input is NOT a real English word or common phrase (e.g. random letters "
               "like 'asdfghjkl'), reply ONLY {\"not_word\": true} — do not invent a meaning.")
+    # R11-WP3 §4.3 Step C：待查词条含空格 → 它是习语，按整体习语义输出，不按词性逐词拆解
+    if _is_idiom:
+        system += ("\n若待查词条包含空格（如 a piece of cake / break a leg / once in a blue moon），它是一个习语：\n"
+                   "1) 第一行给出整体习语义，格式 `习语. 中文释义（1~2 个义项，用；分隔）`，例如 `习语. 小菜一碟；轻而易举的事`；\n"
+                   "2) 不要按词性（n./v./adj.）逐词拆解；不要出现「件」「很容易地」这类单字拆解义项；\n"
+                   "3) 给 1 个贴合语境句的英文例句；拿不准就只输出第一行。")
     user_content = f"Word: {folded}" + (f"\nContext sentence: {sentence}" if sentence else "")
     # FIX-R2-03：最多 2 次尝试 + 不回传 AI 音标（3B 音标不可验证，实测 /ˈrɛzəlɪnt/ 类错误）
     # + 例句含词校验（不含词则置空，前端不渲染该行）。
@@ -2167,7 +2429,8 @@ def _post_llm_define(self, path, raw):
                              payload.get("model", "qwen2.5-3b"), [
                 {"role": "system", "content": system if _attempt == 0 else system + _DEFINE_RETRY_HINT},
                 {"role": "user", "content": user_content},
-            ], temperature=0.1, timeout=min(12.0, left), max_tokens=160)
+            ], temperature=0.1 if _attempt == 0 else (0.2 if _is_idiom else 0.1),  # R11-WP3：习语重试降随机性
+               timeout=min(12.0, left), max_tokens=160)
         except Exception as e:
             last_err = e
             if "timeout" in type(e).__name__.lower() or "timed out" in str(e).lower():
@@ -2200,6 +2463,11 @@ def _post_llm_define(self, path, raw):
             got_bad_output = True
             last_err = None
             continue
+        # R11-WP3 §4.3 Step C：习语义项校验——逐词拆解（「n. 件」）不可用 → 重试一次
+        if not _validate_idiom_meaning(folded, clean_meaning):
+            got_bad_output = True
+            last_err = None
+            continue
         # FIX-R7-03（v0.7.14）：成功回包写入正向缓存（7 天 TTL、上限 512、超限丢最旧）
         resp = {"found": True, "word": word, "phonetic": "",   # FIX-R2-03：AI 音标不可验证 → 不回传
                 "meaning": clean_meaning,
@@ -2219,6 +2487,12 @@ def _post_llm_define(self, path, raw):
         print(f"[define] upstream error for {folded!r}: {last_err}")
         return self.send_json({"error": "查词服务暂时不可用，请稍后再试", "code": "UPSTREAM_ERROR"}, 502)
     print(f"[define] bad output for {folded!r}: 两次尝试均未得到可靠释义 → found:false")
+    # R11-WP3 §4.3 Step C：习语两次都没给出可靠的整体释义 → 诚实占位卡，
+    # 不把「n. 件」这类逐词拆解发给用户
+    if _is_idiom:
+        return self.send_json({"found": True, "word": word, "phonetic": "",
+                               "meaning": "（本次未查到可靠释义）", "example": "",
+                               "source": "llm_unavailable"})
     return self.send_json({"found": False, "word": word, "reason": "unverified"})
 
 
@@ -2273,12 +2547,12 @@ def _post_define_feedback(self, path, raw):
     except ApiError as e:
         return self.send_json(e.to_dict(), e.status)
     word = str(payload.get("word") or "").strip()
-    if not word or len(word) > 40:
-        return self.send_json({"error": "word 缺失或过长", "code": "INVALID_FIELD", "field": "word"}, 400)
+    if not word or len(word) > 80:
+        return self.send_json({"error": "word 缺失或过长（≤80 字符）", "code": "INVALID_FIELD", "field": "word"}, 400)
     folded = _fold_word(word)
-    if not _DEFINE_WORD_RE.fullmatch(folded) or len(folded.split()) > 6:
-        # FIX-R7-06：与查词同口径（≤6 词），否则 4+ 词查得到却反馈不了
-        return self.send_json({"error": "只能反馈英文单词或短语（≤6 个词）",
+    if not _DEFINE_WORD_RE.fullmatch(folded) or len(folded) > 80 or len(folded.split()) > 10:
+        # FIX-R7-06：与查词同口径（≤10 词），否则 4+ 词查得到却反馈不了
+        return self.send_json({"error": "只能反馈英文单词或短语（≤10 个词且 ≤80 字符）",
                                "code": "INVALID_FIELD", "field": "word"}, 400)
     verdict = str(payload.get("verdict") or "bad").strip()[:20]
     if verdict != "bad":
@@ -3383,6 +3657,8 @@ POST_EXACT = {
     "/api/lesson-runs": _post_lesson_runs,  # FEAT-01：课时记录幂等写入
     "/api/quiz/attempts": _post_quiz_attempts,  # R8 WP2（§2.4）：小测记录，服务端权威判分
     "/api/restore": _post_restore,
+    "/api/state": _post_state,                    # R12（v0.7.24）：学习状态服务端为源
+    "/api/backups/restore": _post_backups_restore,  # R12（v0.7.24）：从备份现场恢复
     "/api/data/reset": _post_data_reset,
     "/api/llm/define": _post_llm_define,
     "/api/llm/define/feedback": _post_define_feedback,  # FEAT-R6-02（v0.7.13）：释义不对本地反馈

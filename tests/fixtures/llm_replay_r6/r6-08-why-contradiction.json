@@ -1,20 +1,20 @@
 {
   "id": "r6-08-why-contradiction",
-  "note": "FIX-R6-02（v0.7.13）：LLM 改法合法（look forward to seeing）但 why 自相矛盾（说不定式「更自然」）——反向净化用动名词模板，改法照常透出且 verified=true",
+  "note": "FIX-R6-02（v0.7.13）：LLM 改法合法但 why 自相矛盾（说不定式「更自然」）——反向净化用动名词模板，改法照常透出且 verified=true。R11-WP6（v0.7.19）：原句「I look forward to see you.」现已由 G-LOOK 确定性规则覆盖（source=rule、confidence=high、不再调 LLM），本用例改用规则表未覆盖的 look forward to + 白名单外动词（expect）继续走 LLM 路径验证净化逻辑。",
   "endpoint": "/api/llm/grammar",
   "request": {
-    "text": "I look forward to see you.",
+    "text": "I look forward to celebrate with you.",
     "endpoint": "http://127.0.0.1:8080"
   },
   "llm_replies": [
-    "{\"correct\": false, \"issues\": [{\"fragment\": \"to see you\", \"fix\": \"to seeing you\", \"why\": \"直接用动词不定式更自然\"}], \"better\": \"\"}",
+    "{\"correct\": false, \"issues\": [{\"fragment\": \"to celebrate\", \"fix\": \"to celebrating\", \"why\": \"直接用动词不定式更自然\"}], \"better\": \"\"}",
     "{\"ok\": true, \"reason\": \"look forward to 后接动名词，改对了\"}"
   ],
   "expect": {
     "status": 200,
     "verdict": "issue",
     "source": "llm",
-    "corrected_contains": ["look forward to seeing you"],
+    "corrected_contains": ["look forward to celebrating with you"],
     "verified": true,
     "confidence": "medium",
     "llm_calls": 2,

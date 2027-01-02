@@ -54,6 +54,9 @@
 .wb-count { margin-left: auto; font-size: var(--fs-xs); color: var(--warn); background: rgba(255,180,84,.12); padding: 3px 8px; border-radius: 99px; }
 .wb-meaning { font-size: var(--fs-sm); font-weight: 600; }
 .wb-example { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.5; }
+/* v0.7.25（审计 N5）：语境句行——查词时的原句 + 独立朗读按钮 */
+.wb-context { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.5; display: flex; align-items: baseline; gap: 6px; }
+.wb-context .wb-say-ctx { flex: none; }
 .wb-cat-tag { font-size: var(--fs-xs); color: var(--text-dim); }
 .wb-cat-tag.daily { color: var(--accent-2); }
 .wb-cat-tag.travel { color: var(--accent); }

@@ -56,6 +56,10 @@
         <a class="nav-item" data-page="listening" href="#listening" title="听读练习">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 1 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span class="nav-label">听读练习</span>
         </a>
+        <!-- v0.7.25（低分项提升方案 §N1）：数字读法专项——中文语境常读错的数字/时间/价格/电话表达 -->
+        <a class="nav-item" data-page="numbers" href="#numbers" title="数字读法专项">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h6"/></svg><span class="nav-label">数字读法</span>
+        </a>
         <a class="nav-item" data-page="courses" href="#courses" title="情景课程">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-label">情景课程</span><span class="nav-badge" id="nav-badge-courses" hidden></span>
         </a>
@@ -129,7 +133,7 @@
         </div>
       </div>
 
-      <!-- round2 每日一句（P3）：/api/daily 按 dayOfYear 取句——🔊 听（TTS 缓存命中）+ 🎤 跟读打分 -->
+      <!-- round2 每日一句（P3）：/api/daily 按 dayOfYear 取句——🔊 听（TTS 缓存命中）+ 🎤 跟读比对 -->
       <!-- FE-16（pm-round3 M2）：卡片上移（hero 之前，减少首页留白）+ 🔄 换一句 + ＋ 加入生词本 -->
       <div class="daily-card" id="daily-card" hidden>
         <div class="daily-head">
@@ -141,7 +145,7 @@
         <div class="daily-tip" id="daily-tip"></div>
         <div class="daily-actions">
           <button class="btn btn-ghost btn-sm" id="daily-listen" title="朗读这句（复用 TTS 缓存）">🔊 听</button>
-          <button class="btn btn-primary btn-sm" id="daily-shadow" title="录音跟读这句并给发音打分">🎤 跟读打分</button>
+          <button class="btn btn-primary btn-sm" id="daily-shadow" title="录音跟读这句并比对转写">🎤 跟读比对</button>
           <button class="btn btn-ghost btn-sm" id="daily-next" title="换一句（当天轮播，跨天回到今日句）">🔄 换一句</button>
           <button class="btn btn-ghost btn-sm" id="daily-word" title="把这句加入生词本">＋ 加入生词本</button>
         </div>
@@ -336,12 +340,12 @@
     </section>
 
     <!-- ======== 听读练习（2026-12-29 用户要求：学习模块新页面，位于 AI 语音聊天与情景课程之间） ========
-         玩法：听音频 → 跟读打分（发音评分）→ 揭示句子对照文本。题库 data/listening.json。 -->
+         玩法：听音频 → 跟读比对（转写匹配度评分）→ 揭示句子对照文本。题库 data/listening.json。 -->
     <section class="page" id="page-listening">
       <header class="page-head">
         <div>
           <h1>听读练习</h1>
-          <p class="page-sub">先听音 → 跟读打分或听写拼句（词级判分）。适合通勤、碎片时间练耳朵和嘴巴。</p>
+          <p class="page-sub">先听音 → 跟读比对或听写拼句（词级比对）。适合通勤、碎片时间练耳朵和嘴巴。</p>
         </div>
       </header>
       <!-- 筛选工具条（2026-12-29 重新设计：分组带标签 + 实时句数计数 + 清除按钮） -->
@@ -381,7 +385,7 @@
         <div class="listen-actions">
           <button class="btn btn-primary btn-sm" id="btn-listen-play" title="播放这句的英文音频">🔊 播放音频</button>
           <button class="btn btn-ghost btn-sm" id="btn-listen-slow" title="按「慢速播放速度」设置慢放，听清连读和弱读">🐢 慢速播放</button>
-          <button class="btn btn-ghost btn-sm" id="btn-listen-shadow" title="跟读这句并打分" hidden>🎤 跟读打分</button>
+          <button class="btn btn-ghost btn-sm" id="btn-listen-shadow" title="跟读这句并比对转写" hidden>🎤 跟读比对</button>
           <button class="btn btn-ghost btn-sm" id="btn-listen-reveal" title="显示这句的英文文本和中文">👀 揭示句子</button>
           <button class="btn btn-ghost btn-sm" id="btn-listen-next" title="换一句继续练">🔄 换一题</button>
           <button class="btn btn-ghost btn-sm" id="btn-listen-mode" title="切换出题顺序（随机 / 顺序）">🔀 随机出题</button>
@@ -413,6 +417,49 @@
         <span id="listen-mastered"></span>
         <!-- NF-02（pm-round3）：清空掌握度记录（confirm 后清 ll-listen-best-v1）；无记录时隐藏 -->
         <button class="btn btn-ghost btn-sm listen-best-reset-btn" id="btn-listen-best-reset" title="清空所有句子的掌握度记录，重新开始积累" hidden>↻ 重置掌握度</button>
+      </div>
+    </section>
+
+    <!-- ======== v0.7.25（N1）：数字读法专项 ======== -->
+    <section class="page" id="page-numbers">
+      <header class="page-head">
+        <div>
+          <h1>数字读法专项</h1>
+          <p class="page-sub">先听音 → 朗读比对（分数只比转写，数字读法错在发音不看词形）。练时间、价格、电话、年份这些最容易读错的表达。</p>
+        </div>
+      </header>
+      <div class="listen-toolbar">
+        <div class="filter-group">
+          <span class="filter-label">状态</span>
+          <button class="fchip" id="btn-num-unmastered" tabindex="0" role="button" title="只出还没练熟的句子（未练过或最高分低于 85）">🚫 只看未掌握</button>
+        </div>
+        <div class="filter-status">
+          <span class="filter-count" id="num-count" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="listen-card" id="num-card">
+        <div class="listen-meta" id="num-meta"></div>
+        <div class="listen-actions">
+          <button class="btn btn-primary btn-sm" id="btn-num-play" title="播放这句的英文音频">🔊 播放音频</button>
+          <button class="btn btn-ghost btn-sm" id="btn-num-slow" title="按「慢速播放速度」设置慢放，听清连读和弱读">🐢 慢速播放</button>
+          <button class="btn btn-ghost btn-sm" id="btn-num-shadow" title="朗读这句并比对转写" hidden>🎤 朗读比对</button>
+          <button class="btn btn-ghost btn-sm" id="btn-num-reveal" title="显示这句的英文文本、中文和朗读提示">👀 揭示句子</button>
+          <button class="btn btn-ghost btn-sm" id="btn-num-next" title="换一句继续练">🔄 换一题</button>
+        </div>
+        <!-- 句子未揭示前的空态：醒目播放按钮 + 快捷键提示（同听读页口径） -->
+        <div class="listen-placeholder" id="num-placeholder">
+          <button class="btn listen-bigplay" id="btn-num-bigplay" type="button" title="播放这句的英文音频">▶ 点击播放这一句</button>
+          <div class="listen-placeholder-hint" id="num-placeholder-hint">快捷键：<kbd>R</kbd> 重播 · <kbd>N</kbd> 换一题 · 听后可「👀 揭示句子」对照文本</div>
+        </div>
+        <div class="listen-sentence" id="num-sentence" hidden></div>
+        <div class="listen-zh" id="num-zh" hidden></div>
+        <div class="listen-tip" id="num-tip" hidden></div>
+        <div id="num-score"></div>
+        <div class="listen-empty" id="num-empty" hidden>题库加载失败——请确认后端服务在运行。</div>
+        <button class="btn btn-ghost btn-sm" id="btn-num-retry" hidden>🔄 重试加载题库</button>
+      </div>
+      <div class="listen-foot" id="num-foot">
+        <span>掌握度与听读练习同链路计入今日任务（分类：数字专项）。</span>
       </div>
     </section>
 
@@ -517,6 +564,7 @@
         <button class="tab-chip active" data-pane="learning">🎧 学习设置</button>
         <button class="tab-chip" data-pane="models">🖥️ 模型服务</button>
         <button class="tab-chip" data-pane="env">🩺 环境检测</button>
+        <button class="tab-chip" data-pane="diag">📊 诊断</button>
     <button class="tab-chip" data-pane="library">📦 模型库</button>
         <button class="tab-chip" data-pane="data">📤 数据</button>
         <button class="tab-chip" data-pane="about">ℹ️ 关于</button>
@@ -749,6 +797,30 @@
       </div>
       </div><!-- /pane-env -->
 
+      <!-- v0.7.25（审计 N4）：诊断 Tab——纠错健康度 / 复盘降级统计 / 语境选义分布 + 一键重试 -->
+      <div class="settings-pane" data-pane="diag">
+      <div class="settings-head">
+        <h3>📊 诊断</h3>
+        <p class="settings-head-sub">查看纠错与复盘的运行统计（本次后端启动以来），发现降级可一键重跑最近一次复盘。</p>
+      </div>
+      <div class="settings-card" id="diag-card">
+        <div class="ai-group">
+          <div class="ai-group-head">
+            <span class="ai-group-ico">📊</span>
+            <div>
+              <div class="ai-group-title">运行诊断</div>
+              <div class="ai-group-sub">纠错引擎 / 复盘建议 / 语境选义的计数与降级分布（不含对话内容）</div>
+            </div>
+          </div>
+          <div class="ai-fields">
+            <div id="diag-report" style="width:100%;font-size:13px;line-height:1.6;">加载中…</div>
+            <button class="btn btn-ghost btn-sm" id="diag-refresh-btn" type="button">🔄 刷新</button>
+            <button class="btn btn-primary btn-sm" id="diag-retry-btn" type="button">🔁 重试最近一次降级复盘</button>
+          </div>
+        </div>
+      </div>
+      </div><!-- /pane-diag -->
+
       <div class="settings-pane" data-pane="library">
       <!-- 模型库 -->
       <div class="settings-head">
@@ -847,7 +919,7 @@
         </div>
         <div class="set-row">
           <div><div class="set-name">版本</div><div class="set-sub">本地单机版 · 免注册 · 数据只保存在本机</div></div>
-          <span class="chip" id="about-version">v0.7.18</span>
+          <span class="chip" id="about-version">v0.7.25</span>
         </div>
         <div class="set-row">
           <div><div class="set-name">核心功能</div><div class="set-sub">AI 语音对话 · 情景课程 · 听读练习 · 生词本 / SRS 复习 · 语法纠错 · 学习周报</div></div>

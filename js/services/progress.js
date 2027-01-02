@@ -2,6 +2,7 @@
 import { TIMEOUT, apiPost } from './../core/api.js';
 import { toast } from './../core/dom.js';
 import { safeParse, PROGRESS_KEY, PENDING_KEY, STREAK_KEY, STREAK_NOTE_KEY } from './../core/store.js';
+import { notifyStateWrite } from './../core/stateSync.js'; // R12（v0.7.24）：写后防抖推服务端
 import { refreshNavBadges } from './../main.js';
 import { history } from './../pages/chat.js';
 import { courseProgressStats, renderCoursesPage } from './../pages/courses.js';
@@ -27,6 +28,7 @@ export function queuePendingProgress(item) {
   q.push(item);
   if (q.length > 50) q.splice(0, q.length - 50); // 上限防无限增长
   localStorage.setItem(PENDING_KEY, JSON.stringify(q));
+  notifyStateWrite(); // R12（v0.7.24）：待同步进度入 /api/state 同步
 }
 export async function retryLocalProgress() {
   const q = safeParse(PENDING_KEY, []);
@@ -273,7 +275,7 @@ export function loadStreak() {
   try { return JSON.parse(localStorage.getItem(STREAK_KEY) || '{}'); }
   catch (_) { return {}; }
 }
-export function saveStreak(obj) { localStorage.setItem(STREAK_KEY, JSON.stringify(obj)); }
+export function saveStreak(obj) { localStorage.setItem(STREAK_KEY, JSON.stringify(obj)); notifyStateWrite(); } // R12（v0.7.24）：打卡入 /api/state 同步
 // 连续打卡天数：优先跟随后端 GET /api/progress 的 day.streak.days 口径；跨天则清零重置
 // 审查修复（中-5）：后端结果 15s 缓存——一次学习上报会连环触发
 // refreshHomeProgress（GET）+ refreshStreak（再 GET），缓存避免重复请求与旧值闪现

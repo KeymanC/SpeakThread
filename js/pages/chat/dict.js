@@ -81,7 +81,9 @@ export function lemmaCandidates(w) {
 // FIX-04：键按当前用户命名空间动态取（切用户不再共用缓存——B 查词不会命中 A 的缓存）
 // R10-WP3 §4.6：三阶段排序修复后必须升级缓存键版本——否则老用户浏览器里已缓存的
 // relieve 抢占结果不会重新请求。旧版本键（dict-cache）首次用到时顺手清掉。
-export const DICT_CACHE_VERSION = 'r10-v2';
+// R11-WP3 §4.5：补丁优先级/语境义项上线 → 再升级一级（r11-v1），老用户不再看旧缓存以为没修。
+// v0.7.20（审计 F3/B5 准备）：音标规范化 + 语境缓存键改造前再升一级（r11-v2）。
+export const DICT_CACHE_VERSION = 'r11-v2';
 export function dictCacheKey() { return userStorageKey(`dict-cache-${DICT_CACHE_VERSION}`); }
 try { localStorage.removeItem(userStorageKey('dict-cache')); } catch (_) {}
 export const DICT_CACHE_MAX = 200;
@@ -242,9 +244,18 @@ export async function showDictPopover(word, sentence, rect) {
   // 释义按匹配词性展示——不把 relieve 的动词义伪装成 relieved 的唯一释义。
   const lemmaNote = entry.lemma && String(entry.lemma).toLowerCase() !== String(entry.word).toLowerCase()
     ? `<div class="dict-row dim">原形：${esc(entry.lemma)}</div>` : '';
+  // R11-WP3 §4.3 Step B：senses 义项列表 + 语境选义高亮（后端离线词典多义项时才有；
+  // 有 sentenceSense 则高亮第 index 条，其余照常列出——不丢义项）
+  const sensesHtml = Array.isArray(entry.senses) && entry.senses.length > 1
+    ? `<ul class="dict-senses">${entry.senses.map((s, i) =>
+        `<li${entry.sentenceSense && entry.sentenceSense.index === i ? ' class="dict-sense-hit"' : ''}>${esc(s)}</li>`).join('')}</ul>`
+    : '';
+  // v0.7.20（审计 F3）：词典/词库来源的音标加「词典音标」小字标注（AI 来源音标已清空，不标注）
+  const phLabel = entry.phonetic && entry.source !== 'AI' ? '<span class="dict-ph-label">词典音标</span>' : '';
   pop.innerHTML =
-    `<div><span class="dict-word">${esc(entry.word)}</span>${entry.phonetic ? `<span class="dict-phonetic">${esc(entry.phonetic)}</span>` : ''}<span class="dict-src">来源：${esc(srcLabel)}</span>${aiNote}</div>` +
+    `<div><span class="dict-word">${esc(entry.word)}</span>${entry.phonetic ? `<span class="dict-phonetic">${esc(entry.phonetic)}</span>${phLabel}` : ''}<span class="dict-src">来源：${esc(srcLabel)}</span>${aiNote}</div>` +
     (entry.meaning ? `<div class="dict-row">${esc(entry.meaning)}</div>` : '<div class="dict-row dim">未查到可靠释义</div>') +
+    sensesHtml +
     lemmaNote +
     (entry.example ? `<div class="dict-row"><i>${esc(entry.example)}</i></div>` : '') +
     `<div class="dict-actions">
@@ -274,7 +285,8 @@ export async function showDictPopover(word, sentence, rect) {
   addBtn.addEventListener('click', () => {
     if (addBtn.disabled) return;
     // FIX-R7-11：主动收藏计 count:0（生词本显示「主动收藏」而非「1 次不认识」）
-    wbAddWord({ w: entry.word, p: entry.phonetic, m: entry.meaning, c: entry.meaning, e: entry.example, cat: 'daily', count: 0, src: 'collect' });
+    // v0.7.25（审计 N5）：把当前语境句一起存进词条（contextSentence），生词本卡可播该句
+    wbAddWord({ w: entry.word, p: entry.phonetic, m: entry.meaning, c: entry.meaning, e: entry.example, cat: 'daily', count: 0, src: 'collect', contextSentence: String(sentence || '').trim().slice(0, 200) });
     addBtn.textContent = '✓ 已加入';
     addBtn.disabled = true;
     noteWordLookedUp(entry.word); // FIX-R5-06：收藏进生词本的词同样计入「查过的生词」
@@ -349,7 +361,7 @@ function showDictMiss(word, sentence, reason, rect, friendly) {
   pop.querySelector('[data-d-miss-add]').addEventListener('click', e => {
     const btn = e.currentTarget;
     if (btn.disabled) return;
-    wbAddWord({ w, p: '', m: '', c: '', e: '', cat: 'daily' });
+    wbAddWord({ w, p: '', m: '', c: '', e: '', cat: 'daily', contextSentence: String(sentence || '').trim().slice(0, 200) }); // v0.7.25（审计 N5）：查不到的词也带上语境句
     noteWordLookedUp(w);
     btn.textContent = '✓ 已加入'; btn.disabled = true;
     toast(`已把「${esc(w)}」先收进生词本`, 'success');

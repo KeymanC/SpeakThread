@@ -17,6 +17,7 @@ import '../services/settings/appearance.js';  // FEAT-10：外观组（模块求
 import '../services/settings/fold.js';        // BUG-10：分区折叠（模块求值即初始化）
 
 import { checkEnv } from '../services/settings/env.js'; // 2026-12-30：环境检测卡片（独立「环境检测」Tab 自动体检）
+import { renderDiag } from '../services/settings/diag.js'; // v0.7.25（审计 N4）：诊断面板（独立「诊断」Tab）
 
 // ---------- 薄壳 glue：P1-11「恢复默认设置/重置」按钮（原 settings.js 645–659 行，横跨 AI+语音两域）----------
 import { AI_KEY, VOICE_KEY } from '../core/store.js';
@@ -104,6 +105,8 @@ export function onSettingsTab(pane) {
     try { renderAboutInfo(); } catch (e) { console.error(e); }
   } else if (pane === 'env') {
     try { checkEnv(); } catch (e) { console.error(e); } // 2026-12-30：环境检测随 Tab 自动体检
+  } else if (pane === 'diag') {
+    try { renderDiag(); } catch (e) { console.error(e); } // v0.7.25（审计 N4）：诊断随 Tab 自动拉取
   }
 }
 

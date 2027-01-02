@@ -71,7 +71,7 @@
 .lesson-sent-zh { display: block; margin-top: 2px; color: var(--text-dim); font-size: var(--fs-xs); }
 .lesson-sent-btns { flex: 0 0 auto; display: flex; gap: 4px; }
 .l-btn { padding: 4px 8px; font-size: var(--fs-xs); border-radius: 99px; }
-/* 跟读打分结果挂在句型分区底部 */
+/* 跟读比对结果挂在句型分区底部 */
 .shadow-score:empty { display: none; }
 .shadow-score .score-panel { margin-top: 8px; }
 /* 生词 chips：点击朗读 */

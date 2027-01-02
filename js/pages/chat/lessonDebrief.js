@@ -12,7 +12,7 @@
 import { esc, openModal, closeTopModal, toast } from '../../core/dom.js';
 import { TIMEOUT } from '../../core/api.js';
 
-// ---------- 目标句评分跟踪（跟读打分结果 → targets）----------
+// ---------- 目标句评分跟踪（跟读比对结果 → targets）----------
 // key = 归一化句子（小写去标点）；value = {attempts, bestScore, advisory}
 // 只记「本课」练过的句子，结束课时后 clearScoreTrack() 清零；上限 60 防膨胀。
 const SCORE_TRACK_MAX = 60;
@@ -147,9 +147,9 @@ export function showLessonDebrief(run, actions = {}) {
   const targetsHtml = (run.targets || []).map(t => {
     const line = t.attempts > 0
       ? (t.advisory ? '建议重录核对' : `最佳匹配 ${t.bestScore == null ? '—' : t.bestScore}%（${t.attempts} 次尝试）`)
-      : '未跟读打分';
+      : '未跟读比对';
     return `<div class="debrief-row"><span class="debrief-target">${esc(t.text)}</span><span class="debrief-match ${t.attempts > 0 && !t.advisory && (t.bestScore || 0) >= 85 ? 'good' : 'soft'}">${esc(line)}</span></div>`;
-  }).join('') || '<div class="debrief-row"><span class="debrief-sub">本课句型未跟读打分</span></div>';
+  }).join('') || '<div class="debrief-row"><span class="debrief-sub">本课句型未跟读比对</span></div>';
   const fixes = (run.mistakes || []).slice(0, 5);
   const fixesHtml = fixes.length
     ? `<div class="debrief-sub">本轮纠正 ${ (run.mistakes || []).length } 处：</div>` +

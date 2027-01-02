@@ -158,3 +158,11 @@
 .notices-pre { max-height: 320px; overflow: auto; white-space: pre-wrap;
   font-size: var(--fs-xs); line-height: 1.6; background: var(--bg-soft, #f5f5f5);
   border: 1px solid var(--border, #ddd); border-radius: var(--r-md); padding: 12px; }
+
+
+/* v0.7.25（审计 N4）：诊断面板——计数行 + 分组小标题 */
+.diag-group { margin: 10px 0; }
+.diag-group h4 { margin: 6px 0 4px; font-size: var(--fs-sm); font-weight: 700; }
+.diag-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: var(--fs-sm); padding: 2px 0; }
+.diag-row b { font-weight: 700; }
+.diag-note { font-size: var(--fs-xs); color: var(--text-dim); margin-top: 4px; }

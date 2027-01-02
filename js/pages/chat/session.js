@@ -15,7 +15,7 @@ import { SESSION_STOPWORDS, archiveCurrentSession, chatKey, clearDraft, lastArch
 // 注：history 数组就在本模块第 47 行定义并导出，不能再 import 同名绑定（ESM 会报
 // Identifier 'history' has already been declared，整个模块解析失败）。
 import { markVisited } from '../home.js';
-import { guessCatFromFix, recordAcceptedFix, summarizeSession, fixKeyOf, pushIdempotent, dedupeByWord } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）；FIX-R7-07：幂等入账 + 按词去重（BUGFIX R12：按词去重改用 dedupeByWord，原 dedupeFixes 签名不符恒返回空）
+import { guessCatFromFix, recordAcceptedFix, summarizeSession, fixKeyOf, pushIdempotent, dedupeByWord, isNoChangeFix } from './fixbook.js'; // FIX-R6-04/06：纠错记账与小结口径纯函数（node 可测）；FIX-R7-07：幂等入账 + 按词去重（BUGFIX R12：按词去重改用 dedupeByWord，原 dedupeFixes 签名不符恒返回空）
 import { tokenizeWords } from './dict.js'; // R8 补修（评审 P1-12）：纠错面板原文/建议也可点词查词
 // FIX-R7-07：会话级「按词去重」账本——同词只保留最新一条（Map 保插入序，set 即更新为最新）
 const sessionFixDedup = new Map();
@@ -500,6 +500,14 @@ export function attachCorrectionPanel(div, f) {
     // 采纳（含「改一下再记」）：入复盘素材 + 进错题本 + 反馈 accept
     const acceptWith = (fixedText, edited) => {
       if (accepted) return;
+      // R11-WP2（评审 R11-P0-02）：建议与原文无实质差异（大小写/首尾空白也算相同）→
+      // 不记 accepted、不反馈 accept、徽章不变绿——提示用户「未改动」，别制造假修正。
+      if (isNoChangeFix(f, fixedText)) {
+        if (acceptBtn) { acceptBtn.textContent = '✓ 与原文相同，未记入'; acceptBtn.disabled = true; }
+        if (editBtn) editBtn.disabled = true;
+        toast('这条建议与原文相同，未记入复盘/错题本', 'info');
+        return;
+      }
       accepted = true; confirmed = true; ignored = false;
       // FIX-R6-04：统一——先撤掉本面板上一次的入账（重试/改一下再记），再入账一次
       // （recordAcceptedFix 纯函数：fixedText 与原文相同 → 不计）
@@ -597,7 +605,7 @@ export function syncFinishGate() {
     b.setAttribute('aria-disabled', 'true');
     const missing = st.realReplies < 3
       ? `还需 ${3 - st.realReplies} 轮真实对话`
-      : (targetAttempts < 1 ? '还需跟读打分 1 句目标句（🎤）' : (typedOK ? '' : '或完成小测并全对（打字路径）'));
+      : (targetAttempts < 1 ? '还需跟读比对 1 句目标句（🎤）' : (typedOK ? '' : '或完成小测并全对（打字路径）'));
     b.textContent = `完成本课（${missing}）`;
     b.title = '结课需要学习证据：真实回复≥3 轮且目标句跟读≥1 句；或（无麦时）≥5 轮且小测全对';
   } else if (b.disabled) {
@@ -662,7 +670,7 @@ if (finishBtn) finishBtn.addEventListener('click', async () => {
     const got = d.got || {};
     setNotice(`⚠️ 学习证据不足，暂不能记完成（真实 ${got.realRounds != null ? got.realRounds : st.realReplies} 轮 · `
       + `目标句练习 ${got.targetAttempts != null ? got.targetAttempts : evidence.target_attempts} 句 · `
-      + `小测 ${got.quizBest || '无'}）。可在横幅「🎯 本课目标句」跟读打分，或做右侧课后小测。`);
+      + `小测 ${got.quizBest || '无'}）。可在横幅「🎯 本课目标句」跟读比对，或做右侧课后小测。`);
     return;
   }
   // 计时拆分防双计：总时长 target 与已上报 minsReported 的差值才补报（不带 lesson_idx）

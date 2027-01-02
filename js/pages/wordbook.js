@@ -1,6 +1,7 @@
 /* SpeakThread — 由 js/app.js 拆分而来（FIX-16，ESM 原生模块）。原 app.js 行区间见 git 历史。 */
 import { esc, openModal, setNotice, toast } from './../core/dom.js';
 import { WORDBOOK_KEY } from './../core/store.js';
+import { notifyStateWrite } from './../core/stateSync.js'; // R12（v0.7.24）：写后 300ms 防抖推服务端
 import { goto, refreshNavBadges } from './../main.js';
 import { history, input } from '././chat.js';
 import { findVocab, startReview, vocab } from '././vocab.js';
@@ -15,7 +16,7 @@ export function loadWb() {
   try { return JSON.parse(localStorage.getItem(WORDBOOK_KEY) || '{}'); }
   catch (_) { return {}; }
 }
-export function saveWb(obj) { localStorage.setItem(WORDBOOK_KEY, JSON.stringify(obj)); }
+export function saveWb(obj) { localStorage.setItem(WORDBOOK_KEY, JSON.stringify(obj)); notifyStateWrite(); } // R12（v0.7.24）：生词本入 /api/state 同步
 // 产品建议 1.3：加入生词本统一入口（课后小测答错等场景复用）
 // FIX-R7-11（v0.7.14）：未传 count → 0 + src:'collect'（主动收藏 ≠ 不认识）；
 // 已存在同词时保持原 count 不重置（只补 src，若原来没有）
@@ -29,6 +30,9 @@ export function wbAddWord(wordOrItem) {
   if (idx2 >= 0) {
     // FIX-R7-11：已有词条不重置既有 count（保持原值）
     items[idx2].src = items[idx2].src || (item.src || 'collect');
+    // v0.7.25（审计 N5）：语境句入生词本——已有词条缺 contextSentence 且本次带语境 → 补上
+    const ctx = String(item.contextSentence || '').trim().slice(0, 200);
+    if (ctx && !String(items[idx2].contextSentence || '').trim()) items[idx2].contextSentence = ctx;
   } else {
     items.push({ ...item, w, count: Number(item.count) || 0, src: item.src || 'collect' });
   }
@@ -82,6 +86,7 @@ export function renderWordbook() {
           </div>
           <div class="wb-meaning">${esc(i.c || '')}</div>
           <div class="wb-example">${esc(i.e || '')}</div>
+          ${i.contextSentence ? `<div class="wb-context">💬 ${esc(i.contextSentence)}<button class="btn btn-ghost btn-sm wb-say-ctx" data-ctx="${esc(i.contextSentence)}" title="朗读这个语境句">🔊</button></div>` : ''}
           <div class="wb-cat-tag">${esc(CAT_LABEL[i.cat] || i.cat)}</div>
           <!-- W-03：删除 / 已掌握（stopPropagation，不触发词条朗读） -->
           <div class="wb-actions">
@@ -101,6 +106,12 @@ export function renderWordbook() {
       b.addEventListener('click', e => {
         e.stopPropagation();
         ttsSpeak(b.dataset.word);
+      }));
+    // v0.7.25（审计 N5）：语境句朗读按钮——播的是整句，不是单词
+    wbList.querySelectorAll('.wb-say-ctx').forEach(b =>
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        ttsSpeak(b.dataset.ctx);
       }));
     // W-03 + FIX-11：删除词条——弹两选一「只移出生词本 / 同时重置复习记录」
     wbList.querySelectorAll('.wb-del').forEach(b =>

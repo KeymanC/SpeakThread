@@ -23,7 +23,7 @@ from pathlib import Path
 # server.py 已把 backend/ 加入 sys.path（脚本式/包式运行皆可），按平级模块导入
 from common import ROOT, DATA_DIR, MODELS_DIR, DOWNLOAD_STALE_SECONDS, check_endpoint, ApiError, parse_int, infer_backend  # noqa: F401,F403
 from users import RegistryCorruptError, list_users, get_user, uid_for_token, user_lock, current_file  # noqa: F401,F403
-from store import load_vocab, load_reviews, load_mistakes, load_daily, today_sentence, today_date, load_progress, migrate_progress, load_chats, load_custom, reset_day_if_stale, load_lesson_runs  # noqa: F401,F403
+from store import load_vocab, load_reviews, load_mistakes, load_daily, today_sentence, today_date, load_progress, migrate_progress, load_chats, load_custom, reset_day_if_stale, load_lesson_runs, load_user_state, list_user_backups  # noqa: F401,F403（R12 v0.7.24：state/备份列表）
 from models import MODELS, DOWNLOADS, DOWNLOADS_LOCK, find_stt_model, stt_installed_paths, _status_one, model_public, _mark_recommended, find_tts_voice, http_forward, model_installed, DEFAULT_STT_MODEL, stt_model_ready, model_local_path, parse_size_bytes, normalize_local_url  # noqa: F401,F403
 from ai import llm_chat, WARM  # noqa: F401,F403
 from env_check import env_check as _env_check_handler  # noqa: F401  环境检测
@@ -69,8 +69,11 @@ def _get_health(self, path):
                            "warm": {"stt": WARM.get("stt") or {}, "tts": WARM.get("tts") or {}},
                            # FEAT-R3-01：纠错引擎健康度（本次后端进程启动以来）
                            # FEAT-R6-02（v0.7.13）：只增字段——查词反馈计数（只报数量，不暴露内容）
+                           # v0.7.25（审计 N4，§3.25）：只增字段——复盘 tips 降级统计 / 语境选义来源分布
                            "metrics": {"grammar": gm,
-                                       "dict_feedback": {"marked": _rp._dict_feedback_count()}}})
+                                       "dict_feedback": {"marked": _rp._dict_feedback_count()},
+                                       "report_tips": dict(getattr(_rp, "_REPORT_TIPS_METRICS", {}) or {}),
+                                       "dict_sentenceSense": dict(getattr(_rp, "_DICT_SENSE_METRICS", {}) or {})}})
 
     # MU-1：用户注册表（公开接口——登录页要先列出用户才能选）
 def _get_users(self, path):
@@ -525,9 +528,55 @@ def _get_chats(self, path):
     limit = parse_int({"limit": qs.get("limit", ["50"])[0]}, "limit", 50, 1, 500)
     with user_lock("chats.json"):
         d = load_chats()
-    slim = [{k: v for k, v in c.items() if k != "messages"} for c in d["chats"]]
+    # R12（v0.7.24，审计 §3.24.3/F2）：slim 记录补摘要——历史列表对「仅服务端」
+    # 条目不再显示「（无消息内容）」：preview 取最后 2 条消息文本（截断 80 字），
+    # lastTime 取最后一条消息的 time（无则前端回落 recUpdatedAtMs）。
+    by_id = {c.get("id"): c for c in d["chats"]}
+    slim = []
+    for c in d["chats"]:
+        s = {k: v for k, v in c.items() if k != "messages"}
+        msgs = c.get("messages") or []
+        text = " · ".join(str(m.get("text") or "") for m in msgs[-2:] if isinstance(m, dict))
+        s["preview"] = text[:80]
+        if msgs and isinstance(msgs[-1], dict) and msgs[-1].get("time"):
+            s["lastTime"] = msgs[-1].get("time")
+        slim.append(s)
     slim.sort(key=lambda c: int(c.get("startedAt") or 0), reverse=True)
     return self.send_json({"chats": slim[:limit], "total": len(slim)})
+
+
+# R12（v0.7.24，审计 §3.24.2）：损坏自愈事件计数（进程内，与 _GRAMMAR_METRICS
+# 同口径的「本次后端进程启动以来」语义）——store.recover_from_backups 成功后
+# 调 note_recovery()；/api/recovery 供前端启动时拉取（私有，带用户身份）。
+_RECOVERY_EVENTS = []
+_RECOVERY_LOCK = threading.Lock()
+
+
+def note_recovery(name, from_file):
+    with _RECOVERY_LOCK:
+        _RECOVERY_EVENTS.append({"file": name, "from": from_file,
+                                 "at": int(time.time() * 1000)})
+
+
+def _get_state(self, path):
+    """R12（v0.7.24，审计 §3.24.1/G1）：学习状态服务端为源——
+    GET /api/state → {state: {...} | null, updatedAt: <ms>}。
+    无 state.json / 损坏 → state=null（前端据此判断首次上传/自愈口径）。"""
+    with user_lock("state.json"):
+        return self.send_json(load_user_state())
+
+
+def _get_backups(self, path):
+    """R12（v0.7.24，审计 §3.24.2）：备份列表——data/users/<uid>/backups/
+    下全部条目（每日备份 *.json + 现场目录 pre-restore-* 等），按时间倒序。"""
+    return self.send_json({"backups": list_user_backups()})
+
+
+def _get_recovery(self, path):
+    """R12（v0.7.24，审计 §3.24.2）：损坏自愈报告——进程内计数器，
+    前端启动时拉取并 toast「已从备份恢复 xx.json」。"""
+    with _RECOVERY_LOCK:
+        return self.send_json({"ok": True, "recovery": list(_RECOVERY_EVENTS)})
 
 def _get_lesson_runs(self, path):
     # FEAT-01：课时记录列表（?courseId=&limit=，按 endedAt 倒序）
@@ -1020,6 +1069,9 @@ GET_EXACT = {
     "/api/lesson-runs": _get_lesson_runs,            # FEAT-01：课时记录列表
     "/api/lesson-runs/latest": _get_lesson_runs_latest,  # FEAT-01：最近一条（课程详情回看）
     "/api/quiz/attempts": _get_quiz_attempts,          # R8 WP2（§2.4）：小测记录查询（结课/成果卡）
+    "/api/state": _get_state,                             # R12（v0.7.24）：学习状态服务端为源
+    "/api/backups": _get_backups,                         # R12（v0.7.24）：备份列表
+    "/api/recovery": _get_recovery,                       # R12（v0.7.24）：损坏自愈报告
     "/api/stats": _get_stats,
     "/api/custom": _get_custom,
     "/api/llm/config-default": _get_llm_config_default,

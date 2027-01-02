@@ -1,0 +1,25 @@
+{
+  "_doc": "v0.7.25（低分项提升方案 §N1）：数字读法专项题库——中文语境下常被读错的英文数字/日期/时间/电话/价格表达。score 只比 STT 转写（数字读法错在发音，不看词形）；answer 给出朗读口径提示。",
+  "items": [
+    {"id": "N01", "text": "It's a quarter to twelve.", "hint": "差一刻到十二点", "answer": "quarter 读 /ˈkwɔːrtər/"},
+    {"id": "N02", "text": "I'm twenty-one years old.", "hint": "我二十一岁", "answer": "twenty-one 重音在 -one"},
+    {"id": "N03", "text": "My phone number is 555-343-2997.", "hint": "我的电话是 555-343-2997", "answer": "号码逐位读：five fifty-five, three forty-three, two nine nine seven"},
+    {"id": "N04", "text": "The price is two thousand three hundred forty-five dollars.", "hint": "价格是 2345 美元", "answer": "thousand/hundred 不加 s"},
+    {"id": "N05", "text": "It's a half past eight.", "hint": "现在八点半", "answer": "half past 八；美式常说 eight thirty"},
+    {"id": "N06", "text": "We'll meet at a quarter past three.", "hint": "我们三点一刻见面", "answer": "quarter past 三点"},
+    {"id": "N07", "text": "The flight departs at three fifteen PM.", "hint": "航班下午三点十五起飞", "answer": "three fifteen 或 three fifteen o'clock 都行"},
+    {"id": "N08", "text": "It was July fourth, nineteen ninety-six.", "hint": "那是 1996 年 7 月 4 日", "answer": "July (the) fourth；1996 读 nineteen ninety-six"},
+    {"id": "N09", "text": "I'm twenty-five years old next month.", "hint": "我下个月就二十五岁了", "answer": "twenty-five 两词都读足"},
+    {"id": "N10", "text": "She scored ninety-eight percent.", "hint": "她得了百分之九十八", "answer": "ninety-eight 连读，t 弱读"},
+    {"id": "N11", "text": "The bus comes every ten minutes.", "hint": "公交车每十分钟一班", "answer": "ten 读足 /ten/"},
+    {"id": "N12", "text": "Turn left in three hundred meters.", "hint": "三百米后左转", "answer": "three hundred 不读三位数连读"},
+    {"id": "N13", "text": "The meeting is at four thirty in the afternoon.", "hint": "会议在下午四点半", "answer": "four thirty；美式 also three-thirty PM"},
+    {"id": "N14", "text": "My ID number is eight seven two four.", "hint": "我的 ID 是 8724", "answer": "号码逐位读：eight, seven, two, four"},
+    {"id": "N15", "text": "It costs fifteen dollars and fifty cents.", "hint": "它要十五美元五十美分", "answer": "fifteen / fifty 重音区分：FIFteen 与 FIFty"},
+    {"id": "N16", "text": "The store opens at eight A.M.", "hint": "商店早上八点开门", "answer": "eight A.M. 读 /eɪt eɪ ɛm/"},
+    {"id": "N17", "text": "There are three thousand six hundred students.", "hint": "有三千六百名学生", "answer": "thousand 单数；six hundred"},
+    {"id": "N18", "text": "She's thirty-two and he's thirty-one.", "hint": "她三十二岁，他三十一岁", "answer": "twelve/one 词尾轻读不吞音"},
+    {"id": "N19", "text": "The train leaves at six forty-five.", "hint": "火车六点四十五发车", "answer": "six forty-five；也可 six forty-five o'clock"},
+    {"id": "N20", "text": "I sleep seven hours a night.", "hint": "我每晚睡七小时", "answer": "seven 读足 /ˈsɛvən/"}
+  ]
+}

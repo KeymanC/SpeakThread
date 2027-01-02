@@ -133,11 +133,12 @@ class TestG4G5G6G7G8(unittest.TestCase):
         self.assertTrue(stable)
 
     def test_g6_suggest_pattern(self):
+        # R12-WP1（v0.7.23，审计 C4）：输出补 should——裸虚拟语气会被下一轮三单规则改写错
         corrected, _, stable = close_rules("My doctor suggested me to rest more.")
-        self.assertEqual(corrected, "My doctor suggested that I rest more.")
+        self.assertEqual(corrected, "My doctor suggested that I should rest more.")
         self.assertTrue(stable)
         corrected2, _, stable2 = close_rules("She recommended him to see a specialist.")
-        self.assertEqual(corrected2, "She recommended that he see a specialist.")
+        self.assertEqual(corrected2, "She recommended that he should see a specialist.")
         self.assertTrue(stable2)
 
     def test_g7_no_will_in_condition(self):

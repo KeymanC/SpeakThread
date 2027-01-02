@@ -64,9 +64,9 @@ test('R10 WP3（§4.3）：卡片大标题显示点击原词 + lemma 小字「�
   assert.match(src, /word: clean \|\| lower, matchedWord:/, '本地词库命中须 word=查询词、matchedWord=命中词头');
 });
 
-test('R10 WP3（§4.6）：查词缓存键升级 r10-v2（老缓存不再命中）', () => {
+test('R10 WP3（§4.6）：查词缓存键已升级（老缓存不再命中；v0.7.20 升至 r11-v2）', () => {
   const src = rd('js/pages/chat/dict.js');
-  assert.match(src, /DICT_CACHE_VERSION = 'r10-v2'/, '缓存键版本须升级');
+  assert.match(src, /DICT_CACHE_VERSION = 'r11-v2'/, '缓存键版本须随 v0.7.20 升级（音标规范化/语境缓存键改造前）');
   assert.match(src, /dict-cache-\$\{DICT_CACHE_VERSION\}/, 'dictCacheKey 须带版本段');
   assert.match(src, /removeItem\(userStorageKey\('dict-cache'\)\)/, '首次用到须清掉旧版缓存键');
 });

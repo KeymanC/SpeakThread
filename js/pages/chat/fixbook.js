@@ -46,10 +46,16 @@ export function guessCatFromFix(orig, fixed) {
 
 // 采纳记账（session.js acceptWith 抽出）：fixedText 与原文相同 → 不计（返回 null）；
 // 返回 { before, after, why }；rows 里没有 why 时用 edited 标志兜底
+// R11-WP2：「相同」按 trim + 大小写归并判断——大小写/首尾空白差异视为无实质改动
+export function isNoChangeFix(f, fixedText) {
+  const before = String((f && f.original) || '').trim().toLowerCase();
+  const after = String(fixedText || '').trim().toLowerCase();
+  return !!before && after === before;
+}
 export function recordAcceptedFix(f, fixedText, edited) {
   const before = String((f && f.original) || '').trim();
   const after = String(fixedText || '').trim();
-  if (!before || after === before) return null;
+  if (!before || isNoChangeFix(f, fixedText)) return null;
   const rowWhy = (Array.isArray(f && f.rows) ? f.rows.find(r => r && r.why) : null)?.why || '';
   const why = rowWhy || (edited ? '采纳 AI 建议（用户修改）' : '采纳 AI 建议');
   return { before, after, why };

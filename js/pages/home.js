@@ -2,7 +2,7 @@
 import { TIMEOUT } from './../core/api.js';
 import { esc, openModal, toast } from './../core/dom.js';
 import { USER_KEY, VISITED_KEY } from './../core/store.js';
-import { getAuth, saveAuth } from './../core/auth.js'; // MU-3：登录态里的注册名作为昵称兜底；2026-12-30 切换用户用 saveAuth
+import { getAuth, saveAuth, createUserAndLogin } from './../core/auth.js'; // MU-3：登录态里的注册名作为昵称兜底；2026-12-30 切换用户用 saveAuth；v0.7.20（审计 F1）：弹窗内新建用户共用链路
 import { history, input } from '././chat.js';
 import { bindCourseClicks, courseCard, courseProgressStats, courses, homeCourses, loadData, renderCoursesPage } from '././courses.js';
 import { updateVocabSub, openMistakesModal } from '././vocab.js';
@@ -99,7 +99,10 @@ export async function openUserSwitchModal() {
   openModal({
     title: '🔁 切换用户',
     // 只读卡片（无 onConfirm）：列表内每个用户一个「切换」按钮，点选即登录并重载
+    // v0.7.20（审计 F1）：弹窗内直接「＋ 新建用户」——无需先去设置页
     bodyHtml: '<div id="switch-user-list"><span class="chip">⬇ 读取中…</span></div>'
+      + '<div id="switch-user-create" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="switch-user-create-btn">＋ 新建用户</button>'
+      + ' <input id="switch-user-create-name" class="text-input" placeholder="新用户名（1~20 字）" maxlength="20" autocomplete="off" /></div>'
       + '<div class="modal-hint" style="font-size:var(--fs-xs);color:var(--text-dim);margin-top:8px">切换后页面会重新加载，之后所有操作都在新用户的数据上进行。</div>',
   });
   const box = document.querySelector('#modal-mask #switch-user-list');
@@ -141,6 +144,21 @@ export async function openUserSwitchModal() {
       setTimeout(() => location.reload(), 800);
     } catch (err) {
       btn.disabled = false; btn.textContent = '切换';
+      toast('⚠️ ' + err.message, 'error');
+    }
+  });
+  // v0.7.20（审计 F1）：新建并登录——与设置页共用 createUserAndLogin
+  const createBtn = document.getElementById('switch-user-create-btn');
+  if (createBtn) createBtn.addEventListener('click', async () => {
+    const name = (document.getElementById('switch-user-create-name') || {}).value?.trim();
+    if (!name) { toast('请输入用户名（1~20 字）', 'error'); return; }
+    createBtn.disabled = true; createBtn.textContent = '创建中…';
+    try {
+      const d = await createUserAndLogin(name);
+      toast(`✅ 已创建并登录用户 ${d.name}，正在刷新页面…`, 'success');
+      setTimeout(() => location.reload(), 800);
+    } catch (err) {
+      createBtn.disabled = false; createBtn.textContent = '＋ 新建用户';
       toast('⚠️ ' + err.message, 'error');
     }
   });
@@ -287,7 +305,7 @@ export function markVisited() { localStorage.setItem(visitedKey(), '1'); refresh
 
 // ---------- round2 每日一句（P3）----------
 // hero 下方卡片：GET /api/daily 按 dayOfYear 取句（后端 data/daily_sentences.json 轮转）；
-// 🔊 听 = TTS 朗读（命中缓存响应带 X-TTS-Cache: hit）；🎤 跟读打分 = 录音 → /api/score
+// 🔊 听 = TTS 朗读（命中缓存响应带 X-TTS-Cache: hit）；🎤 跟读比对 = 录音 → /api/score
 // FE-16（pm-round3 M2）：卡片上移加大 + 「🔄 换一句」（/api/daily?offset=N 当天轮播，跨天归零）
 // + 「＋ 加入生词本」（已在生词本则预禁用，防重复）
 let dailyOffset = 0;   // 当天「换一句」的偏移量（跨天重置为 0）
